@@ -166,7 +166,6 @@ void paintRenderScene(
   RenderScene scene, {
   ui.Image? photoImage,
   Map<String, ui.Image> photoImages = const <String, ui.Image>{},
-  bool applyWatermark = false,
 }) {
   final double w = scene.pixelSize.width.toDouble();
   final double h = scene.pixelSize.height.toDouble();
@@ -293,23 +292,98 @@ void paintRenderScene(
         painter.dispose();
     }
   }
+}
 
-  if (applyWatermark) {
-    final double wmSize = (h * 0.036).clamp(12.0, 44.0);
-    final TextPainter wm = TextPainter(
-      text: TextSpan(
-        text: 'Made with GO Poster',
-        style: TextStyle(
-          color: const Color(0x99FFFFFF),
-          fontSize: wmSize,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    wm.paint(canvas, Offset(w - wm.width - 14, h - wm.height - 10));
-    wm.dispose();
+/// Paints the subtle **GO Poster** brand icon + `Made with GO Poster` badge
+/// strictly INSIDE [safeArea] (the card's trim rect, inside any bleed margin
+/// so cropping edges cannot strip it). Called ONLY by the export pipeline —
+/// never in live editor canvases or previews.
+void paintExportWatermark(
+  Canvas canvas,
+  Rect safeArea, {
+  required ui.Image watermarkIcon,
+  double opacity = 0.68,
+}) {
+  final double shortest =
+      safeArea.width < safeArea.height ? safeArea.width : safeArea.height;
+  if (shortest <= 0) {
+    return;
   }
+  final double safeAlpha = opacity.clamp(0.25, 0.85);
+  final double fontSize = (shortest * 0.024).clamp(11.0, 42.0);
+  final double iconSize = fontSize * 1.28;
+  final double gap = fontSize * 0.38;
+  final double padH = fontSize * 0.56;
+  final double padV = fontSize * 0.34;
+  final double edgeInset = (shortest * 0.038).clamp(12.0, 72.0);
+
+  final TextPainter tp = TextPainter(
+    text: TextSpan(
+      text: 'Made with GO Poster',
+      style: TextStyle(
+        color: Color.fromRGBO(255, 255, 255, (safeAlpha + 0.14).clamp(0.0, 1.0)),
+        fontSize: fontSize,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 0.15,
+      ),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
+
+  final double pillW = padH + iconSize + gap + tp.width + padH;
+  final double pillH =
+      (iconSize > tp.height ? iconSize : tp.height) + (padV * 2);
+  final double maxLeft = safeArea.right - pillW;
+  final double maxTop = safeArea.bottom - pillH;
+  final double left = (safeArea.right - edgeInset - pillW)
+      .clamp(safeArea.left, maxLeft < safeArea.left ? safeArea.left : maxLeft);
+  final double top = (safeArea.bottom - edgeInset - pillH)
+      .clamp(safeArea.top, maxTop < safeArea.top ? safeArea.top : maxTop);
+  final RRect pill = RRect.fromRectAndRadius(
+    Rect.fromLTWH(left, top, pillW, pillH),
+    Radius.circular(pillH / 2),
+  );
+
+  canvas.drawRRect(
+    pill,
+    Paint()..color = Color.fromRGBO(15, 23, 42, safeAlpha * 0.65),
+  );
+  canvas.drawRRect(
+    pill,
+    Paint()
+      ..color = Color.fromRGBO(255, 255, 255, safeAlpha * 0.25)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = (fontSize * 0.06).clamp(0.7, 2.0),
+  );
+
+  final Rect iconDst = Rect.fromLTWH(
+    left + padH,
+    top + ((pillH - iconSize) / 2),
+    iconSize,
+    iconSize,
+  );
+  canvas.drawImageRect(
+    watermarkIcon,
+    Rect.fromLTWH(
+      0,
+      0,
+      watermarkIcon.width.toDouble(),
+      watermarkIcon.height.toDouble(),
+    ),
+    iconDst,
+    Paint()
+      ..filterQuality = FilterQuality.high
+      ..color = Color.fromRGBO(255, 255, 255, (safeAlpha + 0.14).clamp(0.0, 1.0)),
+  );
+
+  tp.paint(
+    canvas,
+    Offset(
+      left + padH + iconSize + gap,
+      top + ((pillH - tp.height) / 2),
+    ),
+  );
+  tp.dispose();
 }
 
 void _drawCheckerBand(

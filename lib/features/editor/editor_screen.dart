@@ -969,6 +969,19 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     );
   }
 
+  // First red visiting card and first story card export cleanly without watermark.
+  static const Set<String> _watermarkExemptTemplates = <String>{
+    'tpl_visiting_card_burger',
+    'tpl_social_story_amber_spotlight',
+  };
+
+  bool _shouldApplyWatermark(TemplateCatalogItem tpl, bool isPro) {
+    if (isPro) {
+      return false;
+    }
+    return !_watermarkExemptTemplates.contains(tpl.id);
+  }
+
   Future<void> _exportPrint(ExportFormat format) async {
     final TemplateCatalogItem? tpl = _template;
     final EditorHistory<EditorSnapshot>? h = _history;
@@ -994,7 +1007,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         customTextBoxes: _customTextBoxes,
         orderLinkBar: _validatedOrderLinkBar,
         photoImages: _activePhotoMap(h.current),
-        applyWatermark: !isPro,
+        applyWatermark: _shouldApplyWatermark(tpl, isPro),
       );
       _showExportSuccess(result);
     } catch (_) {
@@ -1032,9 +1045,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         photoShapeOverride: h.current.photoShapeOverride,
         photoBorderWidthOverride: h.current.photoBorderWidthOverride,
         layerOffsets: _layerOffsets,
+        customTextBoxes: _customTextBoxes,
         orderLinkBar: _validatedOrderLinkBar,
         photoImages: _activePhotoMap(h.current),
-        applyWatermark: !isPro,
+        applyWatermark: _shouldApplyWatermark(tpl, isPro),
       );
       _showExportSuccess(result);
     } catch (_) {
@@ -1052,11 +1066,12 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
+        duration: const Duration(seconds: 8),
         content: Text(
           'Exported ${result.fileName} (${result.pixelWidth}×${result.pixelHeight} px)',
         ),
         action: SnackBarAction(
-          label: 'Share',
+          label: 'Download / Share',
           onPressed: () => _exportService.shareExport(result),
         ),
       ),
@@ -1092,9 +1107,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         layerTextColors: h.current.layerTextColors,
         photoShapeOverride: h.current.photoShapeOverride,
         photoBorderWidthOverride: h.current.photoBorderWidthOverride,
+        layerOffsets: _layerOffsets,
+        customTextBoxes: _customTextBoxes,
         orderLinkBar: _validatedOrderLinkBar,
         photoImages: _activePhotoMap(h.current),
-        applyWatermark: !isPro,
+        applyWatermark: _shouldApplyWatermark(tpl, isPro),
         onExportPrint: (ExportFormat fmt) {
           Navigator.of(ctx).pop();
           _exportPrint(fmt);
@@ -2397,6 +2414,8 @@ class _ExportBottomSheet extends StatefulWidget {
     required this.layerTextColors,
     required this.photoShapeOverride,
     required this.photoBorderWidthOverride,
+    required this.layerOffsets,
+    required this.customTextBoxes,
     required this.orderLinkBar,
     required this.photoImages,
     required this.applyWatermark,
@@ -2411,6 +2430,8 @@ class _ExportBottomSheet extends StatefulWidget {
   final Map<int, String> layerTextColors;
   final ShapeKind? photoShapeOverride;
   final double? photoBorderWidthOverride;
+  final Map<int, LayerOffset> layerOffsets;
+  final List<CustomTextBox> customTextBoxes;
   final OrderLinkBarConfig orderLinkBar;
   final Map<String, ui.Image> photoImages;
   final bool applyWatermark;
@@ -2439,6 +2460,7 @@ class _ExportBottomSheetState extends State<_ExportBottomSheet> {
       layerTextColors: widget.layerTextColors,
       photoShapeOverride: widget.photoShapeOverride,
       photoBorderWidthOverride: widget.photoBorderWidthOverride,
+      layerOffsets: widget.layerOffsets,
       emitImagePlaceholders: true,
       dpi: 96,
     );
@@ -2509,9 +2531,11 @@ class _ExportBottomSheetState extends State<_ExportBottomSheet> {
                       layout: _layout,
                       backdrop: _backdrop,
                       linkPalette: widget.paletteOverride ?? widget.schema.colors,
+                      customTextBoxes: widget.customTextBoxes,
                       orderLinkBar: widget.orderLinkBar,
                       photoImages: widget.photoImages,
-                      applyWatermark: widget.applyWatermark,
+                      // Never show watermark in live previews — export pipeline only.
+                      applyWatermark: false,
                     ),
                   ),
                 ),

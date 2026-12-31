@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:postermint_renderer/postermint_renderer.dart';
@@ -42,6 +43,21 @@ class ExportService {
   const ExportService();
 
   static const String exportsSubdir = 'exports';
+  static const String watermarkAssetPath = 'assets/images/watermark_icon.png';
+
+  Future<ui.Image?> _loadWatermarkIcon() async {
+    try {
+      final ByteData raw = await rootBundle.load(watermarkAssetPath);
+      final ui.Codec codec = await ui.instantiateImageCodec(
+        raw.buffer.asUint8List(),
+      );
+      final ui.FrameInfo frame = await codec.getNextFrame();
+      codec.dispose();
+      return frame.image;
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Renders PNG bytes at [dpi] and immediately disposes native GPU/CPU bitmaps.
   Future<(Uint8List, PixelSize)> renderPngBytes({
@@ -74,6 +90,8 @@ class ExportService {
       dpi: dpi,
     );
 
+    final ui.Image? watermarkIcon =
+        applyWatermark ? await _loadWatermarkIcon() : null;
     final ui.PictureRecorder recorder = ui.PictureRecorder();
     final Canvas canvas = Canvas(recorder);
     final Size fullSize = Size(
@@ -85,7 +103,6 @@ class ExportService {
       scene,
       photoImage: photoImage,
       photoImages: photoImages,
-      applyWatermark: applyWatermark,
     );
     if (customTextBoxes.isNotEmpty) {
       paintCustomTextBoxes(canvas, fullSize, customTextBoxes);
@@ -96,6 +113,18 @@ class ExportService {
         fullSize,
         orderLinkBar,
         palette: paletteOverride ?? schema.colors,
+      );
+    }
+    if (applyWatermark && watermarkIcon != null) {
+      paintExportWatermark(
+        canvas,
+        Rect.fromLTWH(
+          scene.trimRect.x,
+          scene.trimRect.y,
+          scene.trimRect.width,
+          scene.trimRect.height,
+        ),
+        watermarkIcon: watermarkIcon,
       );
     }
 
@@ -116,6 +145,7 @@ class ExportService {
     } finally {
       rendered?.dispose();
       picture.dispose();
+      watermarkIcon?.dispose();
     }
   }
 
@@ -132,6 +162,7 @@ class ExportService {
     ShapeKind? photoShapeOverride,
     double? photoBorderWidthOverride,
     Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
+    List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
     OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
     ui.Image? photoImage,
     Map<String, ui.Image> photoImages = const <String, ui.Image>{},
@@ -164,6 +195,8 @@ class ExportService {
       dpi: 240,
     );
 
+    final ui.Image? watermarkIcon =
+        applyWatermark ? await _loadWatermarkIcon() : null;
     final ui.PictureRecorder recorder = ui.PictureRecorder();
     final Canvas canvas = Canvas(recorder);
     paintMockupCanvas(
@@ -174,9 +207,11 @@ class ExportService {
       layout: layout,
       backdrop: backdrop,
       linkPalette: paletteOverride ?? schema.colors,
+      customTextBoxes: customTextBoxes,
       orderLinkBar: orderLinkBar,
       photoImage: photoImage,
       photoImages: photoImages,
+      watermarkIcon: watermarkIcon,
       applyWatermark: applyWatermark,
     );
 
@@ -194,6 +229,7 @@ class ExportService {
     } finally {
       rendered?.dispose();
       picture.dispose();
+      watermarkIcon?.dispose();
     }
   }
 
@@ -351,6 +387,7 @@ class ExportService {
     ShapeKind? photoShapeOverride,
     double? photoBorderWidthOverride,
     Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
+    List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
     OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
     ui.Image? photoImage,
     Map<String, ui.Image> photoImages = const <String, ui.Image>{},
@@ -367,6 +404,7 @@ class ExportService {
       photoShapeOverride: photoShapeOverride,
       photoBorderWidthOverride: photoBorderWidthOverride,
       layerOffsets: layerOffsets,
+      customTextBoxes: customTextBoxes,
       orderLinkBar: orderLinkBar,
       photoImage: photoImage,
       photoImages: photoImages,

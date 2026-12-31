@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:postermint_renderer/postermint_renderer.dart';
 
 import '../../core/security/order_link_validator.dart';
+import '../editor/custom_textbox.dart';
 import '../gallery/scene_canvas.dart';
 
 enum MockupLayout {
@@ -161,9 +162,11 @@ void paintMockupCanvas({
   required MockupLayout layout,
   required MockupBackdrop backdrop,
   ColorPalette? linkPalette,
+  List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
   OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
   ui.Image? photoImage,
   Map<String, ui.Image> photoImages = const <String, ui.Image>{},
+  ui.Image? watermarkIcon,
   bool applyWatermark = false,
 }) {
   _paintProceduralBackdrop(canvas, size, backdrop);
@@ -189,10 +192,12 @@ void paintMockupCanvas({
         photoImage: photoImage,
         photoImages: photoImages,
         linkPalette: linkPalette,
+        customTextBoxes: customTextBoxes,
         orderLinkBar: orderLinkBar,
         angleDeg: 0,
         cornerFrac: 0.045,
         shadowDarkness: backdrop == MockupBackdrop.darkSlateWood ? 0.62 : 0.28,
+        watermarkIcon: watermarkIcon,
         applyWatermark: applyWatermark,
       );
 
@@ -231,10 +236,12 @@ void paintMockupCanvas({
         photoImage: photoImage,
         photoImages: photoImages,
         linkPalette: linkPalette,
+        customTextBoxes: customTextBoxes,
         orderLinkBar: orderLinkBar,
         angleDeg: 0,
         cornerFrac: 0.055,
         shadowDarkness: darkness,
+        watermarkIcon: watermarkIcon,
         applyWatermark: applyWatermark,
       );
 
@@ -282,10 +289,12 @@ void paintMockupCanvas({
         photoImage: photoImage,
         photoImages: photoImages,
         linkPalette: linkPalette,
+        customTextBoxes: customTextBoxes,
         orderLinkBar: orderLinkBar,
         angleDeg: -14,
         cornerFrac: 0.055,
         shadowDarkness: darkness,
+        watermarkIcon: watermarkIcon,
         applyWatermark: applyWatermark,
       );
   }
@@ -308,10 +317,12 @@ void _drawElevatedCard({
   required ui.Image? photoImage,
   Map<String, ui.Image> photoImages = const <String, ui.Image>{},
   ColorPalette? linkPalette,
+  List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
   OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
   required double angleDeg,
   required double cornerFrac,
   required double shadowDarkness,
+  ui.Image? watermarkIcon,
   required bool applyWatermark,
 }) {
   final double radius = rect.shortestSide * cornerFrac;
@@ -352,14 +363,32 @@ void _drawElevatedCard({
     scene,
     photoImage: photoImage,
     photoImages: photoImages,
-    applyWatermark: applyWatermark,
   );
+  if (customTextBoxes.isNotEmpty) {
+    paintCustomTextBoxes(
+      canvas,
+      Size(scene.pixelSize.width.toDouble(), scene.pixelSize.height.toDouble()),
+      customTextBoxes,
+    );
+  }
   if (orderLinkBar.isNotEmpty) {
     paintOrderLinksBar(
       canvas,
       Size(scene.pixelSize.width.toDouble(), scene.pixelSize.height.toDouble()),
       orderLinkBar,
       palette: linkPalette,
+    );
+  }
+  if (applyWatermark && watermarkIcon != null) {
+    paintExportWatermark(
+      canvas,
+      Rect.fromLTWH(
+        scene.trimRect.x,
+        scene.trimRect.y,
+        scene.trimRect.width,
+        scene.trimRect.height,
+      ),
+      watermarkIcon: watermarkIcon,
     );
   }
   canvas.restore();
@@ -496,6 +525,7 @@ class MockupPreviewPainter extends CustomPainter {
     required this.layout,
     required this.backdrop,
     this.linkPalette,
+    this.customTextBoxes = const <CustomTextBox>[],
     this.orderLinkBar = const OrderLinkBarConfig(),
     this.photoImage,
     this.photoImages = const <String, ui.Image>{},
@@ -507,6 +537,7 @@ class MockupPreviewPainter extends CustomPainter {
   final MockupLayout layout;
   final MockupBackdrop backdrop;
   final ColorPalette? linkPalette;
+  final List<CustomTextBox> customTextBoxes;
   final OrderLinkBarConfig orderLinkBar;
   final ui.Image? photoImage;
   final Map<String, ui.Image> photoImages;
@@ -522,6 +553,7 @@ class MockupPreviewPainter extends CustomPainter {
       layout: layout,
       backdrop: backdrop,
       linkPalette: linkPalette,
+      customTextBoxes: customTextBoxes,
       orderLinkBar: orderLinkBar,
       photoImage: photoImage,
       photoImages: photoImages,
@@ -533,6 +565,7 @@ class MockupPreviewPainter extends CustomPainter {
   bool shouldRepaint(covariant MockupPreviewPainter oldDelegate) {
     return oldDelegate.layout != layout ||
         oldDelegate.backdrop != backdrop ||
+        oldDelegate.customTextBoxes != customTextBoxes ||
         oldDelegate.orderLinkBar != orderLinkBar ||
         oldDelegate.frontScene != frontScene ||
         oldDelegate.backScene != backScene ||
