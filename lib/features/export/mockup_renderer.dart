@@ -379,7 +379,7 @@ void _drawElevatedCard({
       palette: linkPalette,
     );
   }
-  if (applyWatermark && watermarkIcon != null) {
+  if (applyWatermark) {
     paintExportWatermark(
       canvas,
       Rect.fromLTWH(
@@ -388,7 +388,6 @@ void _drawElevatedCard({
         scene.trimRect.width,
         scene.trimRect.height,
       ),
-      watermarkIcon: watermarkIcon,
     );
   }
   canvas.restore();
@@ -529,6 +528,7 @@ class MockupPreviewPainter extends CustomPainter {
     this.orderLinkBar = const OrderLinkBarConfig(),
     this.photoImage,
     this.photoImages = const <String, ui.Image>{},
+    this.watermarkIcon,
     this.applyWatermark = false,
   });
 
@@ -541,6 +541,7 @@ class MockupPreviewPainter extends CustomPainter {
   final OrderLinkBarConfig orderLinkBar;
   final ui.Image? photoImage;
   final Map<String, ui.Image> photoImages;
+  final ui.Image? watermarkIcon;
   final bool applyWatermark;
 
   @override
@@ -557,6 +558,7 @@ class MockupPreviewPainter extends CustomPainter {
       orderLinkBar: orderLinkBar,
       photoImage: photoImage,
       photoImages: photoImages,
+      watermarkIcon: watermarkIcon,
       applyWatermark: applyWatermark,
     );
   }
@@ -571,6 +573,7 @@ class MockupPreviewPainter extends CustomPainter {
         oldDelegate.backScene != backScene ||
         oldDelegate.photoImage != photoImage ||
         oldDelegate.photoImages != photoImages ||
+        oldDelegate.watermarkIcon != watermarkIcon ||
         oldDelegate.applyWatermark != applyWatermark;
   }
 }

@@ -115,7 +115,7 @@ class ExportService {
         palette: paletteOverride ?? schema.colors,
       );
     }
-    if (applyWatermark && watermarkIcon != null) {
+    if (applyWatermark) {
       paintExportWatermark(
         canvas,
         Rect.fromLTWH(
@@ -124,7 +124,6 @@ class ExportService {
           scene.trimRect.width,
           scene.trimRect.height,
         ),
-        watermarkIcon: watermarkIcon,
       );
     }
 

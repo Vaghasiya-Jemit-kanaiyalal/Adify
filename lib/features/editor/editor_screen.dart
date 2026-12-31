@@ -2447,6 +2447,39 @@ class _ExportBottomSheetState extends State<_ExportBottomSheet> {
   int _mode = 1; // 0 = Print 300 DPI, 1 = Mockup Flat-Lay
   MockupLayout _layout = MockupLayout.stackedPair;
   MockupBackdrop _backdrop = MockupBackdrop.studioPaper;
+  ui.Image? _watermarkIcon;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.applyWatermark) {
+      _loadPreviewWatermark();
+    }
+  }
+
+  Future<void> _loadPreviewWatermark() async {
+    try {
+      final ByteData raw =
+          await rootBundle.load(ExportService.watermarkAssetPath);
+      final ui.Codec codec =
+          await ui.instantiateImageCodec(raw.buffer.asUint8List());
+      final ui.FrameInfo frame = await codec.getNextFrame();
+      codec.dispose();
+      if (!mounted) {
+        frame.image.dispose();
+        return;
+      }
+      setState(() => _watermarkIcon = frame.image);
+    } catch (_) {
+      // Non-fatal in preview; export pipeline loads independently.
+    }
+  }
+
+  @override
+  void dispose() {
+    _watermarkIcon?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -2534,8 +2567,8 @@ class _ExportBottomSheetState extends State<_ExportBottomSheet> {
                       customTextBoxes: widget.customTextBoxes,
                       orderLinkBar: widget.orderLinkBar,
                       photoImages: widget.photoImages,
-                      // Never show watermark in live previews — export pipeline only.
-                      applyWatermark: false,
+                      watermarkIcon: _watermarkIcon,
+                      applyWatermark: widget.applyWatermark,
                     ),
                   ),
                 ),

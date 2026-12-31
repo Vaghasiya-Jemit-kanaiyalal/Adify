@@ -294,14 +294,14 @@ void paintRenderScene(
   }
 }
 
-/// Paints the subtle **GO Poster** brand icon + `Made with GO Poster` badge
-/// strictly INSIDE [safeArea] (the card's trim rect, inside any bleed margin
-/// so cropping edges cannot strip it). Called ONLY by the export pipeline —
-/// never in live editor canvases or previews.
+/// Paints the subtle **`GO Poster`** text watermark strictly INSIDE
+/// [safeArea] (the card's trim rect, inside any bleed margin so cropping edges
+/// cannot strip it). Shown only on exports and the Export modal preview —
+/// never on the live editing canvas.
 void paintExportWatermark(
   Canvas canvas,
   Rect safeArea, {
-  required ui.Image watermarkIcon,
+  ui.Image? watermarkIcon,
   double opacity = 0.68,
 }) {
   final double shortest =
@@ -310,29 +310,28 @@ void paintExportWatermark(
     return;
   }
   final double safeAlpha = opacity.clamp(0.25, 0.85);
-  final double fontSize = (shortest * 0.024).clamp(11.0, 42.0);
-  final double iconSize = fontSize * 1.28;
-  final double gap = fontSize * 0.38;
-  final double padH = fontSize * 0.56;
-  final double padV = fontSize * 0.34;
-  final double edgeInset = (shortest * 0.038).clamp(12.0, 72.0);
+  // Scale cleanly across preview (small px) and 300 DPI print exports with no
+  // oversized lower clamp so the badge stays compact and never overlaps copy.
+  final double fontSize = (shortest * 0.025).clamp(4.5, 32.0);
+  final double padH = fontSize * 0.46;
+  final double padV = fontSize * 0.20;
+  final double edgeInset = (shortest * 0.012).clamp(3.0, 22.0);
 
   final TextPainter tp = TextPainter(
     text: TextSpan(
-      text: 'Made with GO Poster',
+      text: 'GO Poster',
       style: TextStyle(
-        color: Color.fromRGBO(255, 255, 255, (safeAlpha + 0.14).clamp(0.0, 1.0)),
+        color: Color.fromRGBO(255, 255, 255, (safeAlpha + 0.16).clamp(0.0, 1.0)),
         fontSize: fontSize,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.15,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.25,
       ),
     ),
     textDirection: TextDirection.ltr,
   )..layout();
 
-  final double pillW = padH + iconSize + gap + tp.width + padH;
-  final double pillH =
-      (iconSize > tp.height ? iconSize : tp.height) + (padV * 2);
+  final double pillW = padH + tp.width + padH;
+  final double pillH = tp.height + (padV * 2);
   final double maxLeft = safeArea.right - pillW;
   final double maxTop = safeArea.bottom - pillH;
   final double left = (safeArea.right - edgeInset - pillW)
@@ -346,40 +345,20 @@ void paintExportWatermark(
 
   canvas.drawRRect(
     pill,
-    Paint()..color = Color.fromRGBO(15, 23, 42, safeAlpha * 0.65),
+    Paint()..color = Color.fromRGBO(15, 23, 42, safeAlpha * 0.62),
   );
   canvas.drawRRect(
     pill,
     Paint()
-      ..color = Color.fromRGBO(255, 255, 255, safeAlpha * 0.25)
+      ..color = Color.fromRGBO(255, 255, 255, safeAlpha * 0.24)
       ..style = PaintingStyle.stroke
       ..strokeWidth = (fontSize * 0.06).clamp(0.7, 2.0),
-  );
-
-  final Rect iconDst = Rect.fromLTWH(
-    left + padH,
-    top + ((pillH - iconSize) / 2),
-    iconSize,
-    iconSize,
-  );
-  canvas.drawImageRect(
-    watermarkIcon,
-    Rect.fromLTWH(
-      0,
-      0,
-      watermarkIcon.width.toDouble(),
-      watermarkIcon.height.toDouble(),
-    ),
-    iconDst,
-    Paint()
-      ..filterQuality = FilterQuality.high
-      ..color = Color.fromRGBO(255, 255, 255, (safeAlpha + 0.14).clamp(0.0, 1.0)),
   );
 
   tp.paint(
     canvas,
     Offset(
-      left + padH + iconSize + gap,
+      left + padH,
       top + ((pillH - tp.height) / 2),
     ),
   );
