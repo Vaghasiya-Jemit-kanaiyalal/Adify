@@ -672,21 +672,22 @@ class SceneCanvas extends StatelessWidget {
 
     return AspectRatio(
       aspectRatio: aspect,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            final Size canvasSize = Size(
-              constraints.maxWidth,
-              constraints.maxHeight,
-            );
-            final double scaleX = canvasSize.width / scene.pixelSize.width;
-            final double scaleY = canvasSize.height / scene.pixelSize.height;
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final Size canvasSize = Size(
+            constraints.maxWidth,
+            constraints.maxHeight,
+          );
+          final double scaleX = canvasSize.width / scene.pixelSize.width;
+          final double scaleY = canvasSize.height / scene.pixelSize.height;
 
-            return Stack(
-              fit: StackFit.expand,
-              children: <Widget>[
-                CustomPaint(
+          return Stack(
+            clipBehavior: Clip.none,
+            fit: StackFit.expand,
+            children: <Widget>[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: CustomPaint(
                   painter: _RenderScenePainter(
                     scene,
                     palette: paletteOverride ?? schema.colors,
@@ -697,31 +698,31 @@ class SceneCanvas extends StatelessWidget {
                   ),
                   size: Size.infinite,
                 ),
-                if (interactiveMove) ...<Widget>[
-                  for (final RenderCommand cmd in scene.commands)
-                    if (cmd is DrawTextCommand || cmd is DrawImageCommand)
-                      _buildInteractiveLayerBox(
-                        cmd: cmd,
-                        scaleX: scaleX,
-                        scaleY: scaleY,
-                        canvasSize: canvasSize,
-                      ),
-                  for (final CustomTextBox box in customTextBoxes)
-                    _buildInteractiveCustomBox(
-                      box: box,
+              ),
+              if (interactiveMove) ...<Widget>[
+                for (final RenderCommand cmd in scene.commands)
+                  if (cmd is DrawTextCommand || cmd is DrawImageCommand)
+                    _buildInteractiveLayerBox(
+                      cmd: cmd,
+                      scaleX: scaleX,
+                      scaleY: scaleY,
                       canvasSize: canvasSize,
                     ),
-                ],
-                if (orderLinkBar.isNotEmpty)
-                  for (int i = 0; i < orderLinkBar.links.length; i++)
-                    _buildInteractiveOrderLinkBox(
-                      index: i,
-                      canvasSize: canvasSize,
-                    ),
+                for (final CustomTextBox box in customTextBoxes)
+                  _buildInteractiveCustomBox(
+                    box: box,
+                    canvasSize: canvasSize,
+                  ),
               ],
-            );
-          },
-        ),
+              if (orderLinkBar.isNotEmpty)
+                for (int i = 0; i < orderLinkBar.links.length; i++)
+                  _buildInteractiveOrderLinkBox(
+                    index: i,
+                    canvasSize: canvasSize,
+                  ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -734,17 +735,27 @@ class SceneCanvas extends StatelessWidget {
     final Rect r = computeOrderLinkRect(canvasSize, orderLinkBar, index);
     final bool selected =
         interactiveMove && selectedOrderLinkType == link.type;
+    const double minW = 36.0;
+    const double minH = 16.0;
+    final double maxH = canvasSize.height * 0.45;
+    // Pad the Positioned box so 100% of every corner dot and edge bar stays
+    // inside RenderBox hit-test bounds (Stack clipBehavior only affects paint).
+    const double pad = 12.0;
 
     void apply(double leftPx, double topPx, double wPx, double hPx) {
       if (canvasSize.width <= 0 || canvasSize.height <= 0) {
         return;
       }
-      final double nw = wPx.clamp(36.0, canvasSize.width);
-      final double nh = hPx.clamp(16.0, canvasSize.height * 0.45);
-      final double nl =
-          leftPx.clamp(0.0, (canvasSize.width - nw).clamp(0.0, canvasSize.width));
-      final double nt =
-          topPx.clamp(0.0, (canvasSize.height - nh).clamp(0.0, canvasSize.height));
+      final double nw = wPx.clamp(minW, canvasSize.width);
+      final double nh = hPx.clamp(minH, maxH);
+      final double nl = leftPx.clamp(
+        0.0,
+        (canvasSize.width - nw).clamp(0.0, sizeMax(canvasSize.width)),
+      );
+      final double nt = topPx.clamp(
+        0.0,
+        (canvasSize.height - nh).clamp(0.0, sizeMax(canvasSize.height)),
+      );
       onUpdateOrderLinkRect?.call(
         link.type,
         nl / canvasSize.width,
@@ -754,15 +765,53 @@ class SceneCanvas extends StatelessWidget {
       );
     }
 
+    // Canva-style uniform proportional scale via diagonal projection from any
+    // of the 4 round corner dots (scales button & text together smoothly with
+    // zero narrowing or aspect jump).
+    void scaleFromCorner({
+      required Offset delta,
+      required bool anchorRight,
+      required bool anchorBottom,
+    }) {
+      final double diagSq = (r.width * r.width) + (r.height * r.height);
+      if (diagSq <= 0 || r.height <= 0) {
+        return;
+      }
+      final double signedDx = anchorRight ? -delta.dx : delta.dx;
+      final double signedDy = anchorBottom ? -delta.dy : delta.dy;
+      final double rawScale =
+          1.0 + ((signedDx * r.width) + (signedDy * r.height)) / diagSq;
+      final double minScale = math.max(minW / r.width, minH / r.height);
+      final double maxScale =
+          math.min(canvasSize.width / r.width, maxH / r.height);
+      final double clampedScale = maxScale >= minScale
+          ? rawScale.clamp(minScale, maxScale)
+          : rawScale.clamp(0.5, 2.0);
+      final double newW = r.width * clampedScale;
+      final double newH = r.height * clampedScale;
+      final double newLeft = anchorRight ? (r.right - newW) : r.left;
+      final double newTop = anchorBottom ? (r.bottom - newH) : r.top;
+      apply(newLeft, newTop, newW, newH);
+    }
+
+    final bool showSidePills = r.height >= 20;
+    final bool showTopBottomPills = r.width >= 48;
+    final double sideBarLen = r.height < 30 ? 8.0 : 12.0;
+    final double horizBarLen = r.width < 72 ? 10.0 : 14.0;
+
     return Positioned(
-      left: r.left,
-      top: r.top,
-      width: r.width,
-      height: r.height,
+      left: r.left - pad,
+      top: r.top - pad,
+      width: r.width + (pad * 2),
+      height: r.height + (pad * 2),
       child: Stack(
         clipBehavior: Clip.none,
         children: <Widget>[
-          Positioned.fill(
+          Positioned(
+            left: pad,
+            top: pad,
+            width: r.width,
+            height: r.height,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () {
@@ -793,101 +842,138 @@ class SceneCanvas extends StatelessWidget {
                 decoration: selected
                     ? BoxDecoration(
                         border: Border.all(
-                          color: const Color(0xFF38BDF8),
-                          width: 1.8,
+                          color: const Color(0xFF0EA5E9),
+                          width: 1.5,
                         ),
-                        borderRadius: BorderRadius.circular(r.height / 2),
+                        borderRadius: BorderRadius.circular(2),
                       )
                     : null,
               ),
             ),
           ),
           if (selected) ...<Widget>[
+            // 4 round corners: uniform proportional scale (button + text together)
             Positioned(
-              left: -10,
-              top: -10,
+              left: pad - 10,
+              top: pad - 10,
               child: _ResizeHandleDot(
                 color: const Color(0xFF0284C7),
-                onDrag: (Offset d) => apply(
-                  r.left + d.dx,
-                  r.top + d.dy,
-                  r.width - d.dx,
-                  r.height - d.dy,
+                onDrag: (Offset d) => scaleFromCorner(
+                  delta: d,
+                  anchorRight: true,
+                  anchorBottom: true,
                 ),
               ),
             ),
             Positioned(
-              right: -10,
-              top: -10,
+              right: pad - 10,
+              top: pad - 10,
               child: _ResizeHandleDot(
                 color: const Color(0xFF0284C7),
-                onDrag: (Offset d) => apply(
-                  r.left,
-                  r.top + d.dy,
-                  r.width + d.dx,
-                  r.height - d.dy,
+                onDrag: (Offset d) => scaleFromCorner(
+                  delta: d,
+                  anchorRight: false,
+                  anchorBottom: true,
                 ),
               ),
             ),
             Positioned(
-              left: -10,
-              bottom: -10,
+              left: pad - 10,
+              bottom: pad - 10,
               child: _ResizeHandleDot(
                 color: const Color(0xFF0284C7),
-                onDrag: (Offset d) => apply(
-                  r.left + d.dx,
-                  r.top,
-                  r.width - d.dx,
-                  r.height + d.dy,
+                onDrag: (Offset d) => scaleFromCorner(
+                  delta: d,
+                  anchorRight: true,
+                  anchorBottom: false,
                 ),
               ),
             ),
             Positioned(
-              right: -10,
-              bottom: -10,
+              right: pad - 10,
+              bottom: pad - 10,
               child: _ResizeHandleDot(
                 color: const Color(0xFF0284C7),
-                onDrag: (Offset d) => apply(
-                  r.left,
-                  r.top,
-                  r.width + d.dx,
-                  r.height + d.dy,
+                onDrag: (Offset d) => scaleFromCorner(
+                  delta: d,
+                  anchorRight: false,
+                  anchorBottom: false,
                 ),
               ),
             ),
-            Positioned(
-              right: -9,
-              top: (r.height / 2) - 10,
-              child: _ResizeEdgeBar(
-                vertical: true,
-                color: const Color(0xFF0284C7),
-                onDrag: (Offset d) => apply(
-                  r.left,
-                  r.top,
-                  r.width + d.dx,
-                  r.height,
+            // Left / Right middle bars: narrow or widen box width only
+            if (showSidePills) ...<Widget>[
+              Positioned(
+                left: pad - 10,
+                top: pad + (r.height / 2) - 10,
+                child: _ResizeEdgeBar(
+                  vertical: true,
+                  length: sideBarLen,
+                  color: const Color(0xFF0284C7),
+                  onDrag: (Offset d) => apply(
+                    r.left + d.dx,
+                    r.top,
+                    r.width - d.dx,
+                    r.height,
+                  ),
                 ),
               ),
-            ),
-            Positioned(
-              bottom: -9,
-              left: (r.width / 2) - 10,
-              child: _ResizeEdgeBar(
-                vertical: false,
-                color: const Color(0xFF0284C7),
-                onDrag: (Offset d) => apply(
-                  r.left,
-                  r.top,
-                  r.width,
-                  r.height + d.dy,
+              Positioned(
+                right: pad - 10,
+                top: pad + (r.height / 2) - 10,
+                child: _ResizeEdgeBar(
+                  vertical: true,
+                  length: sideBarLen,
+                  color: const Color(0xFF0284C7),
+                  onDrag: (Offset d) => apply(
+                    r.left,
+                    r.top,
+                    r.width + d.dx,
+                    r.height,
+                  ),
                 ),
               ),
-            ),
+            ],
+            // Top / Bottom middle bars: adjust height only
+            if (showTopBottomPills) ...<Widget>[
+              Positioned(
+                top: pad - 10,
+                left: pad + (r.width / 2) - 10,
+                child: _ResizeEdgeBar(
+                  vertical: false,
+                  length: horizBarLen,
+                  color: const Color(0xFF0284C7),
+                  onDrag: (Offset d) => apply(
+                    r.left,
+                    r.top + d.dy,
+                    r.width,
+                    r.height - d.dy,
+                  ),
+                ),
+              ),
+              Positioned(
+                bottom: pad - 10,
+                left: pad + (r.width / 2) - 10,
+                child: _ResizeEdgeBar(
+                  vertical: false,
+                  length: horizBarLen,
+                  color: const Color(0xFF0284C7),
+                  onDrag: (Offset d) => apply(
+                    r.left,
+                    r.top,
+                    r.width,
+                    r.height + d.dy,
+                  ),
+                ),
+              ),
+            ],
           ],
         ],
       ),
     );
   }
+
+  double sizeMax(double v) => v > 0 ? v : 1.0;
 
   Widget _buildInteractiveLayerBox({
     required RenderCommand cmd,
@@ -900,6 +986,7 @@ class SceneCanvas extends StatelessWidget {
     final double top = cmd.bounds.y * scaleY;
     final double w = (cmd.bounds.width * scaleX).clamp(24.0, canvasSize.width);
     final double h = (cmd.bounds.height * scaleY).clamp(20.0, canvasSize.height);
+    const double pad = 12.0;
 
     void resize(double dxPx, double dyPx, double dwPx, double dhPx) {
       if (canvasSize.width <= 0 || canvasSize.height <= 0) {
@@ -914,22 +1001,67 @@ class SceneCanvas extends StatelessWidget {
       );
     }
 
+    // Proportional Canva-style scaling for template text & photo corners via
+    // diagonal projection so wide headings and square photos both scale smoothly.
+    void scaleLayerFromCorner({
+      required Offset delta,
+      required bool anchorRight,
+      required bool anchorBottom,
+    }) {
+      final double diagSq = (w * w) + (h * h);
+      if (diagSq <= 0 || h <= 0) {
+        return;
+      }
+      final double signedDx = anchorRight ? -delta.dx : delta.dx;
+      final double signedDy = anchorBottom ? -delta.dy : delta.dy;
+      final double rawScale = 1.0 + ((signedDx * w) + (signedDy * h)) / diagSq;
+      final double minW = 24.0;
+      final double minH = 20.0;
+      final double minScale = math.max(minW / w, minH / h);
+      final double maxScale = math.min(
+        (canvasSize.width * 1.4) / w,
+        (canvasSize.height * 1.4) / h,
+      );
+      final double clampedScale = maxScale >= minScale
+          ? rawScale.clamp(minScale, maxScale)
+          : rawScale.clamp(0.5, 2.0);
+      final double dwPx = w * (clampedScale - 1.0);
+      final double dhPx = h * (clampedScale - 1.0);
+      resize(
+        anchorRight ? -dwPx : 0,
+        anchorBottom ? -dhPx : 0,
+        dwPx,
+        dhPx,
+      );
+    }
+
+    final bool showSidePills = h >= 20;
+    final bool showTopBottomPills = w >= 40;
+    final double sideBarLen = h < 30 ? 8.0 : 12.0;
+    final double horizBarLen = w < 64 ? 10.0 : 14.0;
+
     return Positioned(
-      left: left,
-      top: top,
-      width: w,
-      height: h,
+      left: left - pad,
+      top: top - pad,
+      width: w + (pad * 2),
+      height: h + (pad * 2),
       child: Stack(
         clipBehavior: Clip.none,
         children: <Widget>[
-          Positioned.fill(
+          Positioned(
+            left: pad,
+            top: pad,
+            width: w,
+            height: h,
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
               onTap: () {
+                onSelectOrderLink?.call(null);
                 onSelectCustomBox?.call(null);
                 onSelectLayer?.call(cmd.layerIndex);
               },
               onPanStart: (_) {
+                onSelectOrderLink?.call(null);
                 onSelectCustomBox?.call(null);
                 onSelectLayer?.call(cmd.layerIndex);
               },
@@ -947,9 +1079,9 @@ class SceneCanvas extends StatelessWidget {
                     ? BoxDecoration(
                         border: Border.all(
                           color: const Color(0xFF818CF8),
-                          width: 1.8,
+                          width: 1.5,
                         ),
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(2),
                         color: const Color(0x146366F1),
                       )
                     : null,
@@ -957,65 +1089,101 @@ class SceneCanvas extends StatelessWidget {
             ),
           ),
           if (selected) ...<Widget>[
-            // Top-left corner handle
+            // 4 round corners: uniform proportional scale
             Positioned(
-              left: -10,
-              top: -10,
+              left: pad - 10,
+              top: pad - 10,
               child: _ResizeHandleDot(
                 color: const Color(0xFF4338CA),
-                onDrag: (Offset delta) =>
-                    resize(delta.dx, delta.dy, -delta.dx, -delta.dy),
+                onDrag: (Offset delta) => scaleLayerFromCorner(
+                  delta: delta,
+                  anchorRight: true,
+                  anchorBottom: true,
+                ),
               ),
             ),
-            // Top-right corner handle
             Positioned(
-              right: -10,
-              top: -10,
+              right: pad - 10,
+              top: pad - 10,
               child: _ResizeHandleDot(
                 color: const Color(0xFF4338CA),
-                onDrag: (Offset delta) =>
-                    resize(0, delta.dy, delta.dx, -delta.dy),
+                onDrag: (Offset delta) => scaleLayerFromCorner(
+                  delta: delta,
+                  anchorRight: false,
+                  anchorBottom: true,
+                ),
               ),
             ),
-            // Bottom-left corner handle
             Positioned(
-              left: -10,
-              bottom: -10,
+              left: pad - 10,
+              bottom: pad - 10,
               child: _ResizeHandleDot(
                 color: const Color(0xFF4338CA),
-                onDrag: (Offset delta) =>
-                    resize(delta.dx, 0, -delta.dx, delta.dy),
+                onDrag: (Offset delta) => scaleLayerFromCorner(
+                  delta: delta,
+                  anchorRight: true,
+                  anchorBottom: false,
+                ),
               ),
             ),
-            // Bottom-right corner handle
             Positioned(
-              right: -10,
-              bottom: -10,
+              right: pad - 10,
+              bottom: pad - 10,
               child: _ResizeHandleDot(
                 color: const Color(0xFF4338CA),
-                onDrag: (Offset delta) => resize(0, 0, delta.dx, delta.dy),
+                onDrag: (Offset delta) => scaleLayerFromCorner(
+                  delta: delta,
+                  anchorRight: false,
+                  anchorBottom: false,
+                ),
               ),
             ),
-            // Right edge pill (squeeze / stretch width)
-            Positioned(
-              right: -9,
-              top: (h / 2) - 10,
-              child: _ResizeEdgeBar(
-                vertical: true,
-                color: const Color(0xFF4338CA),
-                onDrag: (Offset delta) => resize(0, 0, delta.dx, 0),
+            // Left / Right middle bars: narrow or widen text/frame box width only
+            if (showSidePills) ...<Widget>[
+              Positioned(
+                left: pad - 10,
+                top: pad + (h / 2) - 10,
+                child: _ResizeEdgeBar(
+                  vertical: true,
+                  length: sideBarLen,
+                  color: const Color(0xFF4338CA),
+                  onDrag: (Offset delta) => resize(delta.dx, 0, -delta.dx, 0),
+                ),
               ),
-            ),
-            // Bottom edge pill (stretch / squeeze height)
-            Positioned(
-              bottom: -9,
-              left: (w / 2) - 10,
-              child: _ResizeEdgeBar(
-                vertical: false,
-                color: const Color(0xFF4338CA),
-                onDrag: (Offset delta) => resize(0, 0, 0, delta.dy),
+              Positioned(
+                right: pad - 10,
+                top: pad + (h / 2) - 10,
+                child: _ResizeEdgeBar(
+                  vertical: true,
+                  length: sideBarLen,
+                  color: const Color(0xFF4338CA),
+                  onDrag: (Offset delta) => resize(0, 0, delta.dx, 0),
+                ),
               ),
-            ),
+            ],
+            // Top / Bottom middle bars: adjust vertical box height only
+            if (showTopBottomPills) ...<Widget>[
+              Positioned(
+                top: pad - 10,
+                left: pad + (w / 2) - 10,
+                child: _ResizeEdgeBar(
+                  vertical: false,
+                  length: horizBarLen,
+                  color: const Color(0xFF4338CA),
+                  onDrag: (Offset delta) => resize(0, delta.dy, 0, -delta.dy),
+                ),
+              ),
+              Positioned(
+                bottom: pad - 10,
+                left: pad + (w / 2) - 10,
+                child: _ResizeEdgeBar(
+                  vertical: false,
+                  length: horizBarLen,
+                  color: const Color(0xFF4338CA),
+                  onDrag: (Offset delta) => resize(0, 0, 0, delta.dy),
+                ),
+              ),
+            ],
           ],
         ],
       ),
@@ -1027,22 +1195,31 @@ class SceneCanvas extends StatelessWidget {
     required Size canvasSize,
   }) {
     final bool selected = selectedCustomBoxId == box.id;
+    const double pad = 12.0;
+    const double bw = 112.0;
+    const double bh = 40.0;
     return Positioned(
-      left: (box.x * canvasSize.width) - 56,
-      top: (box.y * canvasSize.height) - 20,
-      width: 112,
-      height: 40,
+      left: (box.x * canvasSize.width) - (bw / 2) - pad,
+      top: (box.y * canvasSize.height) - (bh / 2) - pad,
+      width: bw + (pad * 2),
+      height: bh + (pad * 2),
       child: Stack(
         clipBehavior: Clip.none,
         children: <Widget>[
-          Positioned.fill(
+          Positioned(
+            left: pad,
+            top: pad,
+            width: bw,
+            height: bh,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () {
+                onSelectOrderLink?.call(null);
                 onSelectLayer?.call(null);
                 onSelectCustomBox?.call(box.id);
               },
               onPanStart: (_) {
+                onSelectOrderLink?.call(null);
                 onSelectLayer?.call(null);
                 onSelectCustomBox?.call(box.id);
               },
@@ -1060,31 +1237,73 @@ class SceneCanvas extends StatelessWidget {
                     ? BoxDecoration(
                         border: Border.all(
                           color: const Color(0xFFFACC15),
-                          width: 1.8,
+                          width: 1.5,
                         ),
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(2),
                         color: const Color(0x22FACC15),
                       )
                     : null,
               ),
             ),
           ),
-          if (selected)
+          if (selected) ...<Widget>[
             Positioned(
-              right: -10,
-              bottom: -10,
+              left: pad - 10,
+              top: pad - 10,
               child: _ResizeHandleDot(
                 color: const Color(0xFFFACC15),
-                onDrag: (Offset delta) {
+                onDrag: (Offset d) {
                   final double minSide = canvasSize.shortestSide <= 0
                       ? 200
                       : canvasSize.shortestSide;
-                  final double fracDelta =
-                      ((delta.dx + delta.dy) * 0.5) / minSide;
+                  final double fracDelta = ((-d.dx - d.dy) * 0.5) / minSide;
                   onResizeCustomBoxDelta?.call(box.id, fracDelta);
                 },
               ),
             ),
+            Positioned(
+              right: pad - 10,
+              top: pad - 10,
+              child: _ResizeHandleDot(
+                color: const Color(0xFFFACC15),
+                onDrag: (Offset d) {
+                  final double minSide = canvasSize.shortestSide <= 0
+                      ? 200
+                      : canvasSize.shortestSide;
+                  final double fracDelta = ((d.dx - d.dy) * 0.5) / minSide;
+                  onResizeCustomBoxDelta?.call(box.id, fracDelta);
+                },
+              ),
+            ),
+            Positioned(
+              left: pad - 10,
+              bottom: pad - 10,
+              child: _ResizeHandleDot(
+                color: const Color(0xFFFACC15),
+                onDrag: (Offset d) {
+                  final double minSide = canvasSize.shortestSide <= 0
+                      ? 200
+                      : canvasSize.shortestSide;
+                  final double fracDelta = ((-d.dx + d.dy) * 0.5) / minSide;
+                  onResizeCustomBoxDelta?.call(box.id, fracDelta);
+                },
+              ),
+            ),
+            Positioned(
+              right: pad - 10,
+              bottom: pad - 10,
+              child: _ResizeHandleDot(
+                color: const Color(0xFFFACC15),
+                onDrag: (Offset d) {
+                  final double minSide = canvasSize.shortestSide <= 0
+                      ? 200
+                      : canvasSize.shortestSide;
+                  final double fracDelta = ((d.dx + d.dy) * 0.5) / minSide;
+                  onResizeCustomBoxDelta?.call(box.id, fracDelta);
+                },
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -1110,16 +1329,16 @@ class _ResizeHandleDot extends StatelessWidget {
         height: 20,
         child: Center(
           child: Container(
-            width: 10,
-            height: 10,
+            width: 8,
+            height: 8,
             decoration: BoxDecoration(
               color: Colors.white,
               shape: BoxShape.circle,
-              border: Border.all(color: color, width: 2),
+              border: Border.all(color: color, width: 1.5),
               boxShadow: const <BoxShadow>[
                 BoxShadow(
                   color: Color(0x55000000),
-                  blurRadius: 3,
+                  blurRadius: 2.5,
                 ),
               ],
             ),
@@ -1135,10 +1354,12 @@ class _ResizeEdgeBar extends StatelessWidget {
     required this.vertical,
     required this.color,
     required this.onDrag,
+    this.length = 12.0,
   });
 
   final bool vertical;
   final Color color;
+  final double length;
   final void Function(Offset delta) onDrag;
 
   @override
@@ -1151,16 +1372,16 @@ class _ResizeEdgeBar extends StatelessWidget {
         height: 20,
         child: Center(
           child: Container(
-            width: vertical ? 5 : 14,
-            height: vertical ? 14 : 5,
+            width: vertical ? 4 : length,
+            height: vertical ? length : 4,
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: color, width: 1.5),
+              border: Border.all(color: color, width: 1.4),
               boxShadow: const <BoxShadow>[
                 BoxShadow(
                   color: Color(0x44000000),
-                  blurRadius: 3,
+                  blurRadius: 2.5,
                 ),
               ],
             ),
