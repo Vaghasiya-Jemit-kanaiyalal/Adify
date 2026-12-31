@@ -287,6 +287,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   OrderLinkStyle _linkStyle = OrderLinkStyle.button;
   OrderLinkSize _linkSize = OrderLinkSize.medium;
+  OrderLinkColorMode _linkColorMode = OrderLinkColorMode.matchCard;
+  String? _linkCustomColorHex;
+  Map<OrderLinkType, (double, double, double, double)> _linkRects =
+      <OrderLinkType, (double, double, double, double)>{};
+  OrderLinkType? _selectedOrderLinkType;
   String _websiteLabel = '';
   String _swiggyLabel = '';
   String _zomatoLabel = '';
@@ -300,11 +305,16 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       final OrderLinkValidation res = OrderLinkValidator.validate(type, rawUrl);
       if (res is ValidOrderLink) {
         final String cleanLabel = TemplateValidator.sanitizeText(rawLabel).trim();
+        final (double, double, double, double)? rect = _linkRects[type];
         out.add(
           OrderLink(
             type: type,
             url: res.normalizedUrl,
             customLabel: cleanLabel.isEmpty ? null : cleanLabel,
+            xFrac: rect?.$1,
+            yFrac: rect?.$2,
+            wFrac: rect?.$3,
+            hFrac: rect?.$4,
           ),
         );
       }
@@ -317,7 +327,23 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       links: List<OrderLink>.unmodifiable(out),
       style: _linkStyle,
       size: _linkSize,
+      colorMode: _linkColorMode,
+      customColorHex: _linkCustomColorHex,
     );
+  }
+
+  void _onUpdateOrderLinkRect(
+    OrderLinkType type,
+    double xFrac,
+    double yFrac,
+    double wFrac,
+    double hFrac,
+  ) {
+    setState(() {
+      _linkRects = Map<OrderLinkType, (double, double, double, double)>.from(
+        _linkRects,
+      )..[type] = (xFrac, yFrac, wFrac, hFrac);
+    });
   }
 
   Future<void> _handleTapOrderLink(OrderLink link) async {
@@ -805,16 +831,26 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                   customTextBoxes: _customTextBoxes,
                                   photoImage: _photoImage,
                                   orderLinkBar: _validatedOrderLinkBar,
+                                  selectedOrderLinkType: _selectedOrderLinkType,
                                   onTapOrderLink: _handleTapOrderLink,
+                                  onSelectOrderLink: (OrderLinkType? t) =>
+                                      setState(() => _selectedOrderLinkType = t),
+                                  onUpdateOrderLinkRect: _onUpdateOrderLinkRect,
                                   interactiveMove: _moveMode,
                                   selectedLayerIndex: _selectedLayerIndex,
                                   selectedCustomBoxId: _selectedCustomBoxId,
-                                  onSelectLayer: (int? idx) => setState(
-                                    () => _selectedLayerIndex = idx,
-                                  ),
-                                  onSelectCustomBox: (String? id) => setState(
-                                    () => _selectedCustomBoxId = id,
-                                  ),
+                                  onSelectLayer: (int? idx) => setState(() {
+                                    _selectedLayerIndex = idx;
+                                    if (idx != null) {
+                                      _selectedOrderLinkType = null;
+                                    }
+                                  }),
+                                  onSelectCustomBox: (String? id) => setState(() {
+                                    _selectedCustomBoxId = id;
+                                    if (id != null) {
+                                      _selectedOrderLinkType = null;
+                                    }
+                                  }),
                                   onDragLayerDelta: _onDragLayerDelta,
                                   onResizeLayerDelta: _onResizeLayerDelta,
                                   onDragCustomBoxDelta: _onDragCustomBoxDelta,
@@ -884,7 +920,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                     tooltip: 'Zoom in',
                                     onTap: () => _setZoom(_zoomScale + 0.25),
                                   ),
-                                  if (_layerOffsets.isNotEmpty) ...<Widget>[
+                                  if (_layerOffsets.isNotEmpty ||
+                                      _linkRects.isNotEmpty) ...<Widget>[
                                     const SizedBox(width: 2),
                                     _StageIconBtn(
                                       icon: Icons.restart_alt,
@@ -892,6 +929,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                       onTap: () => setState(() {
                                         _layerOffsets = <int, LayerOffset>{};
                                         _selectedLayerIndex = null;
+                                        _linkRects = <OrderLinkType,
+                                            (double, double, double, double)>{};
+                                        _selectedOrderLinkType = null;
                                       }),
                                     ),
                                   ],
@@ -990,6 +1030,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                   enabled: _showOrderButtons,
                                   style: _linkStyle,
                                   size: _linkSize,
+                                  colorMode: _linkColorMode,
+                                  customColorHex: _linkCustomColorHex,
                                   websiteUrl: _websiteUrl,
                                   swiggyUrl: _swiggyUrl,
                                   zomatoUrl: _zomatoUrl,
@@ -1002,6 +1044,13 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                       setState(() => _linkStyle = s),
                                   onSizeChanged: (OrderLinkSize sz) =>
                                       setState(() => _linkSize = sz),
+                                  onColorModeChanged: (OrderLinkColorMode m) =>
+                                      setState(() => _linkColorMode = m),
+                                  onCustomColorChanged: (String hex) =>
+                                      setState(() {
+                                    _linkColorMode = OrderLinkColorMode.custom;
+                                    _linkCustomColorHex = hex;
+                                  }),
                                   onUrlChanged: (OrderLinkType t, String v) {
                                     setState(() {
                                       switch (t) {
@@ -1876,6 +1925,7 @@ class _ExportBottomSheetState extends State<_ExportBottomSheet> {
                       backScene: backScene,
                       layout: _layout,
                       backdrop: _backdrop,
+                      linkPalette: widget.paletteOverride ?? widget.schema.colors,
                       orderLinkBar: widget.orderLinkBar,
                       photoImage: widget.photoImage,
                       applyWatermark: widget.applyWatermark,
@@ -1950,6 +2000,8 @@ class _LinksToolPanel extends StatelessWidget {
     required this.enabled,
     required this.style,
     required this.size,
+    required this.colorMode,
+    required this.customColorHex,
     required this.websiteUrl,
     required this.swiggyUrl,
     required this.zomatoUrl,
@@ -1959,6 +2011,8 @@ class _LinksToolPanel extends StatelessWidget {
     required this.onToggle,
     required this.onStyleChanged,
     required this.onSizeChanged,
+    required this.onColorModeChanged,
+    required this.onCustomColorChanged,
     required this.onUrlChanged,
     required this.onLabelChanged,
   });
@@ -1966,6 +2020,8 @@ class _LinksToolPanel extends StatelessWidget {
   final bool enabled;
   final OrderLinkStyle style;
   final OrderLinkSize size;
+  final OrderLinkColorMode colorMode;
+  final String? customColorHex;
   final String websiteUrl;
   final String swiggyUrl;
   final String zomatoUrl;
@@ -1975,8 +2031,22 @@ class _LinksToolPanel extends StatelessWidget {
   final void Function(bool value) onToggle;
   final void Function(OrderLinkStyle style) onStyleChanged;
   final void Function(OrderLinkSize size) onSizeChanged;
+  final void Function(OrderLinkColorMode mode) onColorModeChanged;
+  final void Function(String hex) onCustomColorChanged;
   final void Function(OrderLinkType type, String value) onUrlChanged;
   final void Function(OrderLinkType type, String value) onLabelChanged;
+
+  static const List<String> _buttonColorSwatches = <String>[
+    '#FACC15',
+    '#FFFFFF',
+    '#0F172A',
+    '#FC8019',
+    '#E23744',
+    '#10B981',
+    '#38BDF8',
+    '#4338CA',
+    '#EC4899',
+  ];
 
   String? _errorFor(OrderLinkType type, String raw) {
     if (raw.trim().isEmpty) {
@@ -2149,6 +2219,65 @@ class _LinksToolPanel extends StatelessWidget {
                 ),
               )
               .toList(growable: false),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          'Button Color (drag bar anywhere in Move mode)',
+          style: theme.textTheme.bodySmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: AppTheme.inkPrimary,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: <Widget>[
+            ChoiceChip(
+              label: const Text('Match Card', style: TextStyle(fontSize: 11)),
+              selected: colorMode == OrderLinkColorMode.matchCard,
+              onSelected: (_) =>
+                  onColorModeChanged(OrderLinkColorMode.matchCard),
+            ),
+            ChoiceChip(
+              label: const Text('Brand', style: TextStyle(fontSize: 11)),
+              selected: colorMode == OrderLinkColorMode.brand,
+              onSelected: (_) => onColorModeChanged(OrderLinkColorMode.brand),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 28,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: _buttonColorSwatches.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (BuildContext context, int index) {
+              final String hex = _buttonColorSwatches[index];
+              final bool active = colorMode == OrderLinkColorMode.custom &&
+                  customColorHex == hex;
+              return GestureDetector(
+                onTap: () => onCustomColorChanged(hex),
+                child: Container(
+                  width: 26,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    color: Color(
+                      0xFF000000 | ContrastResolver.parseHexColor(hex),
+                    ),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: active
+                          ? AppTheme.brandIndigo
+                          : AppTheme.borderStrong,
+                      width: active ? 2.5 : 1.2,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
         ),
         const SizedBox(height: AppSpacing.md),
         _buildLinkEntry(

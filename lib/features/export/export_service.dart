@@ -87,7 +87,12 @@ class ExportService {
       paintCustomTextBoxes(canvas, fullSize, customTextBoxes);
     }
     if (orderLinkBar.isNotEmpty) {
-      paintOrderLinksBar(canvas, fullSize, orderLinkBar);
+      paintOrderLinksBar(
+        canvas,
+        fullSize,
+        orderLinkBar,
+        palette: paletteOverride ?? schema.colors,
+      );
     }
 
     final ui.Picture picture = recorder.endRecording();
@@ -161,6 +166,7 @@ class ExportService {
       backScene: backScene,
       layout: layout,
       backdrop: backdrop,
+      linkPalette: paletteOverride ?? schema.colors,
       orderLinkBar: orderLinkBar,
       photoImage: photoImage,
       applyWatermark: applyWatermark,
@@ -210,7 +216,14 @@ class ExportService {
         )
         .toList(growable: false);
     final pw.MemoryImage img = pw.MemoryImage(pngBytes);
-    final double barH = pageFormat.height * orderLinkBar.size.barHeightFrac;
+    final Size pageSize = Size(pageFormat.width, pageFormat.height);
+    final OrderLinkBarConfig safeConfig = OrderLinkBarConfig(
+      links: safeLinks,
+      style: orderLinkBar.style,
+      size: orderLinkBar.size,
+      colorMode: orderLinkBar.colorMode,
+      customColorHex: orderLinkBar.customColorHex,
+    );
     doc.addPage(
       pw.Page(
         pageFormat: pageFormat,
@@ -218,27 +231,29 @@ class ExportService {
         build: (_) => pw.Stack(
           children: <pw.Widget>[
             pw.Positioned.fill(child: pw.Image(img, fit: pw.BoxFit.fill)),
-            if (safeLinks.isNotEmpty)
-              pw.Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: pw.SizedBox(
-                  height: barH,
-                  child: pw.Row(
-                    children: safeLinks
-                        .map(
-                          (OrderLink link) => pw.Expanded(
-                            child: pw.UrlLink(
-                              destination: link.url,
-                              child: pw.SizedBox(height: barH),
-                            ),
-                          ),
-                        )
-                        .toList(growable: false),
+            for (int i = 0; i < safeConfig.links.length; i++)
+              () {
+                final Rect btnRect = computeOrderLinkRect(
+                  pageSize,
+                  safeConfig,
+                  i,
+                );
+                return pw.Positioned(
+                  left: btnRect.left,
+                  top: btnRect.top,
+                  child: pw.SizedBox(
+                    width: btnRect.width,
+                    height: btnRect.height,
+                    child: pw.UrlLink(
+                      destination: safeConfig.links[i].url,
+                      child: pw.SizedBox(
+                        width: btnRect.width,
+                        height: btnRect.height,
+                      ),
+                    ),
                   ),
-                ),
-              ),
+                );
+              }(),
           ],
         ),
       ),

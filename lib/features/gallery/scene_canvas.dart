@@ -410,60 +410,116 @@ TextAlign _mapAlign(TextAlignMode mode) => switch (mode) {
       TextAlignMode.right => TextAlign.right,
     };
 
-/// Renders sleek pill button(s) OR underlined text link(s)
-/// (`Order on Swiggy`, `Order on Zomato`, `Visit Website` or custom labels)
-/// pinned along the bottom edge of ANY card, poster, menu, story, or square post.
+/// Computes the exact pixel rectangle of an individual [OrderLink] button inside [size].
+/// Uses its independent `(xFrac, yFrac, wFrac, hFrac)` when moved/resized,
+/// otherwise auto-arranges evenly along the bottom strip.
+Rect computeOrderLinkRect(
+  Size size,
+  OrderLinkBarConfig config,
+  int index,
+) {
+  final int count = config.links.length;
+  final double defaultBarH =
+      (size.height * config.size.barHeightFrac).clamp(18.0, 260.0);
+  final double defaultBtnH = defaultBarH * 0.84;
+  final double barW = size.width * 0.92;
+  final double gap = barW * 0.03;
+  final double defaultBtnW =
+      count > 0 ? (barW - (gap * (count - 1))) / count : barW;
+  final double barLeft = (size.width - barW) / 2;
+  final double defaultLeft = barLeft + (index * (defaultBtnW + gap));
+  final double defaultTop =
+      size.height - defaultBarH - (size.height * 0.015) + ((defaultBarH - defaultBtnH) / 2);
+
+  final OrderLink link = config.links[index];
+  final double w = link.wFrac != null && link.wFrac!.isFinite
+      ? (link.wFrac! * size.width).clamp(36.0, size.width)
+      : defaultBtnW;
+  final double h = link.hFrac != null && link.hFrac!.isFinite
+      ? (link.hFrac! * size.height).clamp(16.0, size.height * 0.45)
+      : defaultBtnH;
+  final double left = link.xFrac != null && link.xFrac!.isFinite
+      ? (link.xFrac! * size.width).clamp(0.0, (size.width - w).clamp(0.0, size.width))
+      : defaultLeft.clamp(0.0, (size.width - w).clamp(0.0, size.width));
+  final double top = link.yFrac != null && link.yFrac!.isFinite
+      ? (link.yFrac! * size.height).clamp(0.0, (size.height - h).clamp(0.0, size.height))
+      : defaultTop.clamp(0.0, (size.height - h).clamp(0.0, size.height));
+  return Rect.fromLTWH(left, top, w, h);
+}
+
+Color _resolveOrderLinkColor(
+  OrderLink link,
+  OrderLinkBarConfig config,
+  ColorPalette? palette,
+) {
+  switch (config.colorMode) {
+    case OrderLinkColorMode.matchCard:
+      final String hex = palette?.accent ?? '#4338CA';
+      return Color(0xFF000000 | ContrastResolver.parseHexColor(hex));
+    case OrderLinkColorMode.custom:
+      final String? custom = config.customColorHex;
+      if (custom != null && custom.trim().isNotEmpty) {
+        return Color(0xFF000000 | ContrastResolver.parseHexColor(custom));
+      }
+      return Color(link.type.colorValue);
+    case OrderLinkColorMode.brand:
+      return Color(link.type.colorValue);
+  }
+}
+
+/// Renders each [OrderLink] independently as a sleek pill button OR underlined
+/// text link (`Swiggy`, `Zomato`, `Website` or custom label).
 void paintOrderLinksBar(
   Canvas canvas,
   Size size,
-  OrderLinkBarConfig config,
-) {
+  OrderLinkBarConfig config, {
+  ColorPalette? palette,
+}) {
   final List<OrderLink> links = config.links;
   if (links.isEmpty) {
     return;
   }
-  final double barH = (size.height * config.size.barHeightFrac).clamp(18.0, 260.0);
-  final Rect barRect = Rect.fromLTWH(0, size.height - barH, size.width, barH);
-  canvas.drawRect(
-    barRect,
-    Paint()
-      ..color = config.style == OrderLinkStyle.button
-          ? const Color(0xD90F172A)
-          : const Color(0xCC0F172A),
-  );
 
-  final double padX = size.width * 0.04;
-  final double gap = size.width * 0.025;
-  final int count = links.length;
-  final double availW = size.width - (padX * 2) - (gap * (count - 1));
-  final double itemW = availW / count;
-  final double btnH = barH * 0.68;
-  final double topY = barRect.top + ((barH - btnH) / 2);
-  final double fontSize = (btnH * config.size.fontFactor).clamp(7.0, 54.0);
-
-  for (int i = 0; i < count; i++) {
+  for (int i = 0; i < links.length; i++) {
     final OrderLink link = links[i];
-    final Rect slotRect = Rect.fromLTWH(
-      padX + (i * (itemW + gap)),
-      topY,
-      itemW,
-      btnH,
-    );
+    final Rect slotRect = computeOrderLinkRect(size, config, i);
+    final double fontSize =
+        (slotRect.height * config.size.fontFactor).clamp(7.0, 64.0);
+    final Color accentColor = _resolveOrderLinkColor(link, config, palette);
+    final String accentHex =
+        '#${(accentColor.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
-    if (config.style == OrderLinkStyle.button) {
+    if (config.style == OrderLinkStyle.text) {
+      final RRect strip = RRect.fromRectAndRadius(
+        slotRect,
+        Radius.circular(slotRect.height * 0.35),
+      );
+      canvas.drawRRect(strip, Paint()..color = const Color(0xCC0F172A));
+    } else {
       final RRect pill = RRect.fromRectAndRadius(
         slotRect,
-        Radius.circular(btnH / 2),
+        Radius.circular(slotRect.height / 2),
       );
-      canvas.drawRRect(pill, Paint()..color = Color(link.type.colorValue));
+      canvas.drawRRect(
+        pill.shift(const Offset(0, 2)),
+        Paint()
+          ..color = const Color(0x44000000)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      );
+      canvas.drawRRect(pill, Paint()..color = accentColor);
     }
 
     final Color textColor = config.style == OrderLinkStyle.button
-        ? const Color(0xFFFFFFFF)
-        : Color(link.type.colorValue);
+        ? Color(
+            0xFF000000 |
+                ContrastResolver.parseHexColor(
+                  ContrastResolver.pickReadableTextHex(accentHex),
+                ),
+          )
+        : accentColor;
     final TextPainter tp = TextPainter(
       text: TextSpan(
-        text: '${link.displayLabel} ↗',
+        text: '${link.displayLabel} →',
         style: TextStyle(
           color: textColor,
           fontSize: fontSize,
@@ -478,7 +534,7 @@ void paintOrderLinksBar(
       maxLines: 1,
       ellipsis: '…',
       textDirection: TextDirection.ltr,
-    )..layout(maxWidth: itemW - 8);
+    )..layout(maxWidth: (slotRect.width - 8).clamp(8.0, size.width));
     tp.paint(
       canvas,
       Offset(
@@ -542,7 +598,10 @@ class SceneCanvas extends StatelessWidget {
     this.layerOffsets = const <int, LayerOffset>{},
     this.customTextBoxes = const <CustomTextBox>[],
     this.orderLinkBar = const OrderLinkBarConfig(),
+    this.selectedOrderLinkType,
     this.onTapOrderLink,
+    this.onSelectOrderLink,
+    this.onUpdateOrderLinkRect,
     this.interactiveMove = false,
     this.selectedLayerIndex,
     this.selectedCustomBoxId,
@@ -566,7 +625,16 @@ class SceneCanvas extends StatelessWidget {
   final Map<int, LayerOffset> layerOffsets;
   final List<CustomTextBox> customTextBoxes;
   final OrderLinkBarConfig orderLinkBar;
+  final OrderLinkType? selectedOrderLinkType;
   final void Function(OrderLink link)? onTapOrderLink;
+  final void Function(OrderLinkType? type)? onSelectOrderLink;
+  final void Function(
+    OrderLinkType type,
+    double xFrac,
+    double yFrac,
+    double wFrac,
+    double hFrac,
+  )? onUpdateOrderLinkRect;
   final bool interactiveMove;
   final int? selectedLayerIndex;
   final String? selectedCustomBoxId;
@@ -621,6 +689,7 @@ class SceneCanvas extends StatelessWidget {
                 CustomPaint(
                   painter: _RenderScenePainter(
                     scene,
+                    palette: paletteOverride ?? schema.colors,
                     photoImage: photoImage,
                     customTextBoxes: customTextBoxes,
                     orderLinkBar: orderLinkBar,
@@ -643,33 +712,179 @@ class SceneCanvas extends StatelessWidget {
                       canvasSize: canvasSize,
                     ),
                 ],
-                if (orderLinkBar.isNotEmpty && onTapOrderLink != null)
-                  Align(
-                    alignment: Alignment.bottomCenter,
-                    child: FractionallySizedBox(
-                      heightFactor: orderLinkBar.size.barHeightFrac,
-                      widthFactor: 1,
-                      child: Row(
-                        children: orderLinkBar.links
-                            .map(
-                              (OrderLink link) => Expanded(
-                                child: Material(
-                                  color: Colors.transparent,
-                                  child: InkWell(
-                                    onTap: () => onTapOrderLink!(link),
-                                    child: const SizedBox.expand(),
-                                  ),
-                                ),
-                              ),
-                            )
-                            .toList(growable: false),
-                      ),
+                if (orderLinkBar.isNotEmpty)
+                  for (int i = 0; i < orderLinkBar.links.length; i++)
+                    _buildInteractiveOrderLinkBox(
+                      index: i,
+                      canvasSize: canvasSize,
                     ),
-                  ),
               ],
             );
           },
         ),
+      ),
+    );
+  }
+
+  Widget _buildInteractiveOrderLinkBox({
+    required int index,
+    required Size canvasSize,
+  }) {
+    final OrderLink link = orderLinkBar.links[index];
+    final Rect r = computeOrderLinkRect(canvasSize, orderLinkBar, index);
+    final bool selected =
+        interactiveMove && selectedOrderLinkType == link.type;
+
+    void apply(double leftPx, double topPx, double wPx, double hPx) {
+      if (canvasSize.width <= 0 || canvasSize.height <= 0) {
+        return;
+      }
+      final double nw = wPx.clamp(36.0, canvasSize.width);
+      final double nh = hPx.clamp(16.0, canvasSize.height * 0.45);
+      final double nl =
+          leftPx.clamp(0.0, (canvasSize.width - nw).clamp(0.0, canvasSize.width));
+      final double nt =
+          topPx.clamp(0.0, (canvasSize.height - nh).clamp(0.0, canvasSize.height));
+      onUpdateOrderLinkRect?.call(
+        link.type,
+        nl / canvasSize.width,
+        nt / canvasSize.height,
+        nw / canvasSize.width,
+        nh / canvasSize.height,
+      );
+    }
+
+    return Positioned(
+      left: r.left,
+      top: r.top,
+      width: r.width,
+      height: r.height,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                if (interactiveMove) {
+                  onSelectLayer?.call(null);
+                  onSelectCustomBox?.call(null);
+                  onSelectOrderLink?.call(link.type);
+                } else {
+                  onTapOrderLink?.call(link);
+                }
+              },
+              onPanStart: interactiveMove
+                  ? (_) {
+                      onSelectLayer?.call(null);
+                      onSelectCustomBox?.call(null);
+                      onSelectOrderLink?.call(link.type);
+                    }
+                  : null,
+              onPanUpdate: interactiveMove
+                  ? (DragUpdateDetails d) => apply(
+                        r.left + d.delta.dx,
+                        r.top + d.delta.dy,
+                        r.width,
+                        r.height,
+                      )
+                  : null,
+              child: Container(
+                decoration: selected
+                    ? BoxDecoration(
+                        border: Border.all(
+                          color: const Color(0xFF38BDF8),
+                          width: 1.8,
+                        ),
+                        borderRadius: BorderRadius.circular(r.height / 2),
+                      )
+                    : null,
+              ),
+            ),
+          ),
+          if (selected) ...<Widget>[
+            Positioned(
+              left: -10,
+              top: -10,
+              child: _ResizeHandleDot(
+                color: const Color(0xFF0284C7),
+                onDrag: (Offset d) => apply(
+                  r.left + d.dx,
+                  r.top + d.dy,
+                  r.width - d.dx,
+                  r.height - d.dy,
+                ),
+              ),
+            ),
+            Positioned(
+              right: -10,
+              top: -10,
+              child: _ResizeHandleDot(
+                color: const Color(0xFF0284C7),
+                onDrag: (Offset d) => apply(
+                  r.left,
+                  r.top + d.dy,
+                  r.width + d.dx,
+                  r.height - d.dy,
+                ),
+              ),
+            ),
+            Positioned(
+              left: -10,
+              bottom: -10,
+              child: _ResizeHandleDot(
+                color: const Color(0xFF0284C7),
+                onDrag: (Offset d) => apply(
+                  r.left + d.dx,
+                  r.top,
+                  r.width - d.dx,
+                  r.height + d.dy,
+                ),
+              ),
+            ),
+            Positioned(
+              right: -10,
+              bottom: -10,
+              child: _ResizeHandleDot(
+                color: const Color(0xFF0284C7),
+                onDrag: (Offset d) => apply(
+                  r.left,
+                  r.top,
+                  r.width + d.dx,
+                  r.height + d.dy,
+                ),
+              ),
+            ),
+            Positioned(
+              right: -9,
+              top: (r.height / 2) - 10,
+              child: _ResizeEdgeBar(
+                vertical: true,
+                color: const Color(0xFF0284C7),
+                onDrag: (Offset d) => apply(
+                  r.left,
+                  r.top,
+                  r.width + d.dx,
+                  r.height,
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: -9,
+              left: (r.width / 2) - 10,
+              child: _ResizeEdgeBar(
+                vertical: false,
+                color: const Color(0xFF0284C7),
+                onDrag: (Offset d) => apply(
+                  r.left,
+                  r.top,
+                  r.width,
+                  r.height + d.dy,
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -959,6 +1174,7 @@ class _ResizeEdgeBar extends StatelessWidget {
 class _RenderScenePainter extends CustomPainter {
   const _RenderScenePainter(
     this.scene, {
+    required this.palette,
     this.photoImage,
     this.customTextBoxes = const <CustomTextBox>[],
     this.orderLinkBar = const OrderLinkBarConfig(),
@@ -966,6 +1182,7 @@ class _RenderScenePainter extends CustomPainter {
   });
 
   final RenderScene scene;
+  final ColorPalette palette;
   final ui.Image? photoImage;
   final List<CustomTextBox> customTextBoxes;
   final OrderLinkBarConfig orderLinkBar;
@@ -984,13 +1201,14 @@ class _RenderScenePainter extends CustomPainter {
       paintCustomTextBoxes(canvas, size, customTextBoxes);
     }
     if (orderLinkBar.isNotEmpty) {
-      paintOrderLinksBar(canvas, size, orderLinkBar);
+      paintOrderLinksBar(canvas, size, orderLinkBar, palette: palette);
     }
   }
 
   @override
   bool shouldRepaint(covariant _RenderScenePainter oldDelegate) {
     return oldDelegate.scene != scene ||
+        oldDelegate.palette != palette ||
         oldDelegate.photoImage != photoImage ||
         oldDelegate.customTextBoxes != customTextBoxes ||
         oldDelegate.orderLinkBar != orderLinkBar ||

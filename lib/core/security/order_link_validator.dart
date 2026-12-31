@@ -34,11 +34,22 @@ class OrderLink {
     required this.type,
     required this.url,
     this.customLabel,
+    this.xFrac,
+    this.yFrac,
+    this.wFrac,
+    this.hFrac,
   });
 
   final OrderLinkType type;
   final String url;
   final String? customLabel;
+
+  /// Optional independent top-left + size fractions (`0..1`).
+  /// When null, buttons auto-arrange evenly across the bottom strip.
+  final double? xFrac;
+  final double? yFrac;
+  final double? wFrac;
+  final double? hFrac;
 
   static const int maxLabelLength = 40;
 
@@ -51,16 +62,29 @@ class OrderLink {
   }
 }
 
+enum OrderLinkColorMode {
+  matchCard('Match Card'),
+  brand('Brand'),
+  custom('Custom');
+
+  const OrderLinkColorMode(this.label);
+  final String label;
+}
+
 class OrderLinkBarConfig {
   const OrderLinkBarConfig({
     this.links = const <OrderLink>[],
     this.style = OrderLinkStyle.button,
     this.size = OrderLinkSize.medium,
+    this.colorMode = OrderLinkColorMode.matchCard,
+    this.customColorHex,
   });
 
   final List<OrderLink> links;
   final OrderLinkStyle style;
   final OrderLinkSize size;
+  final OrderLinkColorMode colorMode;
+  final String? customColorHex;
 
   bool get isEmpty => links.isEmpty;
   bool get isNotEmpty => links.isNotEmpty;

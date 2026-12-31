@@ -160,6 +160,7 @@ void paintMockupCanvas({
   required RenderScene backScene,
   required MockupLayout layout,
   required MockupBackdrop backdrop,
+  ColorPalette? linkPalette,
   OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
   ui.Image? photoImage,
   bool applyWatermark = false,
@@ -185,6 +186,7 @@ void paintMockupCanvas({
         rect: cardRect,
         scene: backScene,
         photoImage: photoImage,
+        linkPalette: linkPalette,
         orderLinkBar: orderLinkBar,
         angleDeg: 0,
         cornerFrac: 0.045,
@@ -224,6 +226,7 @@ void paintMockupCanvas({
         rect: botRect,
         scene: backScene,
         photoImage: photoImage,
+        linkPalette: linkPalette,
         orderLinkBar: orderLinkBar,
         angleDeg: 0,
         cornerFrac: 0.055,
@@ -272,6 +275,7 @@ void paintMockupCanvas({
         rect: backRect,
         scene: backScene,
         photoImage: photoImage,
+        linkPalette: linkPalette,
         orderLinkBar: orderLinkBar,
         angleDeg: -14,
         cornerFrac: 0.055,
@@ -296,6 +300,7 @@ void _drawElevatedCard({
   required Rect rect,
   required RenderScene scene,
   required ui.Image? photoImage,
+  ColorPalette? linkPalette,
   OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
   required double angleDeg,
   required double cornerFrac,
@@ -346,6 +351,7 @@ void _drawElevatedCard({
       canvas,
       Size(scene.pixelSize.width.toDouble(), scene.pixelSize.height.toDouble()),
       orderLinkBar,
+      palette: linkPalette,
     );
   }
   canvas.restore();
@@ -481,6 +487,7 @@ class MockupPreviewPainter extends CustomPainter {
     required this.backScene,
     required this.layout,
     required this.backdrop,
+    this.linkPalette,
     this.orderLinkBar = const OrderLinkBarConfig(),
     this.photoImage,
     this.applyWatermark = false,
@@ -490,6 +497,7 @@ class MockupPreviewPainter extends CustomPainter {
   final RenderScene backScene;
   final MockupLayout layout;
   final MockupBackdrop backdrop;
+  final ColorPalette? linkPalette;
   final OrderLinkBarConfig orderLinkBar;
   final ui.Image? photoImage;
   final bool applyWatermark;
@@ -503,6 +511,7 @@ class MockupPreviewPainter extends CustomPainter {
       backScene: backScene,
       layout: layout,
       backdrop: backdrop,
+      linkPalette: linkPalette,
       orderLinkBar: orderLinkBar,
       photoImage: photoImage,
       applyWatermark: applyWatermark,
