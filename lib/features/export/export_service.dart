@@ -7,6 +7,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:postermint_renderer/postermint_renderer.dart';
 
 import '../../core/security/order_link_validator.dart';
+import '../editor/custom_textbox.dart';
 import '../gallery/scene_canvas.dart';
 import 'export_storage.dart';
 import 'mockup_renderer.dart';
@@ -47,9 +48,12 @@ class ExportService {
     required TemplateSchema schema,
     required TemplateBindings bindings,
     ColorPalette? paletteOverride,
+    String? textColorOverride,
     ShapeKind? photoShapeOverride,
     double? photoBorderWidthOverride,
-    List<OrderLink> orderLinks = const <OrderLink>[],
+    Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
+    List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
+    OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
     ui.Image? photoImage,
     int dpi = 300,
     bool applyWatermark = false,
@@ -59,26 +63,31 @@ class ExportService {
       bindings: bindings,
       measurer: const FlutterTextMeasurer(),
       paletteOverride: paletteOverride,
+      textColorOverride: textColorOverride,
       photoShapeOverride: photoShapeOverride,
       photoBorderWidthOverride: photoBorderWidthOverride,
+      layerOffsets: layerOffsets,
       emitImagePlaceholders: true,
       dpi: dpi,
     );
 
     final ui.PictureRecorder recorder = ui.PictureRecorder();
     final Canvas canvas = Canvas(recorder);
+    final Size fullSize = Size(
+      scene.pixelSize.width.toDouble(),
+      scene.pixelSize.height.toDouble(),
+    );
     paintRenderScene(
       canvas,
       scene,
       photoImage: photoImage,
       applyWatermark: applyWatermark,
     );
-    if (orderLinks.isNotEmpty) {
-      paintOrderLinksBar(
-        canvas,
-        Size(scene.pixelSize.width.toDouble(), scene.pixelSize.height.toDouble()),
-        orderLinks,
-      );
+    if (customTextBoxes.isNotEmpty) {
+      paintCustomTextBoxes(canvas, fullSize, customTextBoxes);
+    }
+    if (orderLinkBar.isNotEmpty) {
+      paintOrderLinksBar(canvas, fullSize, orderLinkBar);
     }
 
     final ui.Picture picture = recorder.endRecording();
@@ -109,8 +118,11 @@ class ExportService {
     required MockupLayout layout,
     required MockupBackdrop backdrop,
     ColorPalette? paletteOverride,
+    String? textColorOverride,
     ShapeKind? photoShapeOverride,
     double? photoBorderWidthOverride,
+    Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
+    OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
     ui.Image? photoImage,
     bool applyWatermark = false,
   }) async {
@@ -123,8 +135,10 @@ class ExportService {
       bindings: bindings,
       measurer: const FlutterTextMeasurer(),
       paletteOverride: paletteOverride,
+      textColorOverride: textColorOverride,
       photoShapeOverride: photoShapeOverride,
       photoBorderWidthOverride: photoBorderWidthOverride,
+      layerOffsets: layerOffsets,
       emitImagePlaceholders: true,
       dpi: 240,
     );
@@ -132,6 +146,7 @@ class ExportService {
       schema: schema,
       bindings: bindings,
       paletteOverride: paletteOverride,
+      textColorOverride: textColorOverride,
       photoShapeOverride: photoShapeOverride,
       photoBorderWidthOverride: photoBorderWidthOverride,
       dpi: 240,
@@ -146,6 +161,7 @@ class ExportService {
       backScene: backScene,
       layout: layout,
       backdrop: backdrop,
+      orderLinkBar: orderLinkBar,
       photoImage: photoImage,
       applyWatermark: applyWatermark,
     );
@@ -168,11 +184,11 @@ class ExportService {
   }
 
   /// Wraps a rendered high-res PNG inside a print-sized PDF (preserves Indic shaping)
-  /// and overlays real clickable PDF link annotations for any validated [orderLinks].
+  /// and overlays real clickable PDF link annotations for any validated [orderLinkBar].
   Future<Uint8List> wrapPngInPdf({
     required Uint8List pngBytes,
     required CanvasSize canvasSize,
-    List<OrderLink> orderLinks = const <OrderLink>[],
+    OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
   }) async {
     final pw.Document doc = pw.Document(title: 'PosterMint Print Export');
     final PdfPageFormat pageFormat;
@@ -187,14 +203,14 @@ class ExportService {
         canvasSize.h + (canvasSize.bleed * 2),
       );
     }
-    final List<OrderLink> safeLinks = orderLinks
+    final List<OrderLink> safeLinks = orderLinkBar.links
         .where(
           (OrderLink link) =>
               OrderLinkValidator.validate(link.type, link.url) is ValidOrderLink,
         )
         .toList(growable: false);
     final pw.MemoryImage img = pw.MemoryImage(pngBytes);
-    final double barH = pageFormat.height * kOrderLinkBarHeightFrac;
+    final double barH = pageFormat.height * orderLinkBar.size.barHeightFrac;
     doc.addPage(
       pw.Page(
         pageFormat: pageFormat,
@@ -237,9 +253,12 @@ class ExportService {
     required TemplateSchema schema,
     required TemplateBindings bindings,
     ColorPalette? paletteOverride,
+    String? textColorOverride,
     ShapeKind? photoShapeOverride,
     double? photoBorderWidthOverride,
-    List<OrderLink> orderLinks = const <OrderLink>[],
+    Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
+    List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
+    OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
     ui.Image? photoImage,
     bool applyWatermark = false,
   }) async {
@@ -247,9 +266,12 @@ class ExportService {
       schema: schema,
       bindings: bindings,
       paletteOverride: paletteOverride,
+      textColorOverride: textColorOverride,
       photoShapeOverride: photoShapeOverride,
       photoBorderWidthOverride: photoBorderWidthOverride,
-      orderLinks: orderLinks,
+      layerOffsets: layerOffsets,
+      customTextBoxes: customTextBoxes,
+      orderLinkBar: orderLinkBar,
       photoImage: photoImage,
       dpi: 300,
       applyWatermark: applyWatermark,
@@ -262,7 +284,7 @@ class ExportService {
         ? await wrapPngInPdf(
             pngBytes: pngBytes,
             canvasSize: schema.size,
-            orderLinks: orderLinks,
+            orderLinkBar: orderLinkBar,
           )
         : pngBytes;
 
@@ -297,8 +319,11 @@ class ExportService {
     required TemplateSchema schema,
     required TemplateBindings bindings,
     ColorPalette? paletteOverride,
+    String? textColorOverride,
     ShapeKind? photoShapeOverride,
     double? photoBorderWidthOverride,
+    Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
+    OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
     ui.Image? photoImage,
     bool applyWatermark = false,
   }) async {
@@ -308,8 +333,11 @@ class ExportService {
       layout: layout,
       backdrop: backdrop,
       paletteOverride: paletteOverride,
+      textColorOverride: textColorOverride,
       photoShapeOverride: photoShapeOverride,
       photoBorderWidthOverride: photoBorderWidthOverride,
+      layerOffsets: layerOffsets,
+      orderLinkBar: orderLinkBar,
       photoImage: photoImage,
       applyWatermark: applyWatermark,
     );

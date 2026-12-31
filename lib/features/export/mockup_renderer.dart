@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:postermint_renderer/postermint_renderer.dart';
 
+import '../../core/security/order_link_validator.dart';
 import '../gallery/scene_canvas.dart';
 
 enum MockupLayout {
@@ -31,6 +32,7 @@ RenderScene buildCompanionFrontScene({
   required TemplateSchema schema,
   required TemplateBindings bindings,
   ColorPalette? paletteOverride,
+  String? textColorOverride,
   ShapeKind? photoShapeOverride,
   double? photoBorderWidthOverride,
   int dpi = 180,
@@ -143,6 +145,7 @@ RenderScene buildCompanionFrontScene({
     bindings: bindings,
     measurer: const FlutterTextMeasurer(),
     paletteOverride: palette,
+    textColorOverride: textColorOverride,
     emitImagePlaceholders: true,
     dpi: dpi,
   );
@@ -157,6 +160,7 @@ void paintMockupCanvas({
   required RenderScene backScene,
   required MockupLayout layout,
   required MockupBackdrop backdrop,
+  OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
   ui.Image? photoImage,
   bool applyWatermark = false,
 }) {
@@ -181,6 +185,7 @@ void paintMockupCanvas({
         rect: cardRect,
         scene: backScene,
         photoImage: photoImage,
+        orderLinkBar: orderLinkBar,
         angleDeg: 0,
         cornerFrac: 0.045,
         shadowDarkness: backdrop == MockupBackdrop.darkSlateWood ? 0.62 : 0.28,
@@ -219,6 +224,7 @@ void paintMockupCanvas({
         rect: botRect,
         scene: backScene,
         photoImage: photoImage,
+        orderLinkBar: orderLinkBar,
         angleDeg: 0,
         cornerFrac: 0.055,
         shadowDarkness: darkness,
@@ -266,6 +272,7 @@ void paintMockupCanvas({
         rect: backRect,
         scene: backScene,
         photoImage: photoImage,
+        orderLinkBar: orderLinkBar,
         angleDeg: -14,
         cornerFrac: 0.055,
         shadowDarkness: darkness,
@@ -289,6 +296,7 @@ void _drawElevatedCard({
   required Rect rect,
   required RenderScene scene,
   required ui.Image? photoImage,
+  OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
   required double angleDeg,
   required double cornerFrac,
   required double shadowDarkness,
@@ -333,6 +341,13 @@ void _drawElevatedCard({
     photoImage: photoImage,
     applyWatermark: applyWatermark,
   );
+  if (orderLinkBar.isNotEmpty) {
+    paintOrderLinksBar(
+      canvas,
+      Size(scene.pixelSize.width.toDouble(), scene.pixelSize.height.toDouble()),
+      orderLinkBar,
+    );
+  }
   canvas.restore();
 
   // Crisp subtle paper rim highlight.
@@ -466,6 +481,7 @@ class MockupPreviewPainter extends CustomPainter {
     required this.backScene,
     required this.layout,
     required this.backdrop,
+    this.orderLinkBar = const OrderLinkBarConfig(),
     this.photoImage,
     this.applyWatermark = false,
   });
@@ -474,6 +490,7 @@ class MockupPreviewPainter extends CustomPainter {
   final RenderScene backScene;
   final MockupLayout layout;
   final MockupBackdrop backdrop;
+  final OrderLinkBarConfig orderLinkBar;
   final ui.Image? photoImage;
   final bool applyWatermark;
 
@@ -486,6 +503,7 @@ class MockupPreviewPainter extends CustomPainter {
       backScene: backScene,
       layout: layout,
       backdrop: backdrop,
+      orderLinkBar: orderLinkBar,
       photoImage: photoImage,
       applyWatermark: applyWatermark,
     );
@@ -495,6 +513,7 @@ class MockupPreviewPainter extends CustomPainter {
   bool shouldRepaint(covariant MockupPreviewPainter oldDelegate) {
     return oldDelegate.layout != layout ||
         oldDelegate.backdrop != backdrop ||
+        oldDelegate.orderLinkBar != orderLinkBar ||
         oldDelegate.frontScene != frontScene ||
         oldDelegate.backScene != backScene ||
         oldDelegate.photoImage != photoImage ||

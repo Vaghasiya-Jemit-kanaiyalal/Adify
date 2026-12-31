@@ -10,14 +10,60 @@ enum OrderLinkType {
   final int colorValue;
 }
 
+enum OrderLinkStyle {
+  button('Button'),
+  text('Text link');
+
+  const OrderLinkStyle(this.label);
+  final String label;
+}
+
+enum OrderLinkSize {
+  small('Small', 0.072, 0.40),
+  medium('Medium', 0.095, 0.44),
+  large('Large', 0.125, 0.48);
+
+  const OrderLinkSize(this.label, this.barHeightFrac, this.fontFactor);
+  final String label;
+  final double barHeightFrac;
+  final double fontFactor;
+}
+
 class OrderLink {
   const OrderLink({
     required this.type,
     required this.url,
+    this.customLabel,
   });
 
   final OrderLinkType type;
   final String url;
+  final String? customLabel;
+
+  static const int maxLabelLength = 40;
+
+  String get displayLabel {
+    final String raw = (customLabel ?? '').trim();
+    if (raw.isEmpty) {
+      return type.label;
+    }
+    return raw.length <= maxLabelLength ? raw : raw.substring(0, maxLabelLength);
+  }
+}
+
+class OrderLinkBarConfig {
+  const OrderLinkBarConfig({
+    this.links = const <OrderLink>[],
+    this.style = OrderLinkStyle.button,
+    this.size = OrderLinkSize.medium,
+  });
+
+  final List<OrderLink> links;
+  final OrderLinkStyle style;
+  final OrderLinkSize size;
+
+  bool get isEmpty => links.isEmpty;
+  bool get isNotEmpty => links.isNotEmpty;
 }
 
 sealed class OrderLinkValidation {

@@ -299,5 +299,90 @@ void main() {
         throwsA(isA<TemplateValidationException>()),
       );
     });
+
+    test('applies valid textColorOverride and rejects invalid hex', () {
+      final TemplateSchema schema = TemplateValidator.parseJson(
+        jsonEncode(_baseValidTemplate()),
+      );
+      final RenderScene scene = SceneBuilder.build(
+        schema: schema,
+        bindings: const TemplateBindings(
+          texts: <String, String>{'business.name': 'Spice Bite'},
+        ),
+        measurer: _FakeTextMeasurer(),
+        textColorOverride: '#facc15',
+      );
+      final DrawTextCommand txt = scene.commands.last as DrawTextCommand;
+      expect(txt.colorHex, '#FACC15');
+
+      expect(
+        () => SceneBuilder.build(
+          schema: schema,
+          bindings: const TemplateBindings(),
+          measurer: _FakeTextMeasurer(),
+          textColorOverride: 'javascript:alert(1)',
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('clamps layerOffsets safely against huge or NaN drag deltas', () {
+      final TemplateSchema schema = TemplateValidator.parseJson(
+        jsonEncode(_baseValidTemplate()),
+      );
+      final RenderScene base = SceneBuilder.build(
+        schema: schema,
+        bindings: const TemplateBindings(
+          texts: <String, String>{'business.name': 'Spice Bite'},
+        ),
+        measurer: _FakeTextMeasurer(),
+      );
+      final RenderScene clamped = SceneBuilder.build(
+        schema: schema,
+        bindings: const TemplateBindings(
+          texts: <String, String>{'business.name': 'Spice Bite'},
+        ),
+        measurer: _FakeTextMeasurer(),
+        layerOffsets: const <int, LayerOffset>{
+          1: LayerOffset(dx: 999.0, dy: double.nan),
+        },
+      );
+      final double baseX = base.commands.last.bounds.x;
+      final double movedX = clamped.commands.last.bounds.x;
+      expect(movedX, greaterThan(baseX));
+      expect(movedX.isFinite, isTrue);
+      expect(clamped.commands.last.bounds.y, base.commands.last.bounds.y);
+    });
+
+    test('supports Canva-style dw/dh resize deltas safely', () {
+      final TemplateSchema schema = TemplateValidator.parseJson(
+        jsonEncode(_baseValidTemplate()),
+      );
+      final RenderScene base = SceneBuilder.build(
+        schema: schema,
+        bindings: const TemplateBindings(
+          texts: <String, String>{'business.name': 'Maa Fast Food'},
+        ),
+        measurer: _FakeTextMeasurer(),
+      );
+      final RenderScene resized = SceneBuilder.build(
+        schema: schema,
+        bindings: const TemplateBindings(
+          texts: <String, String>{'business.name': 'Maa Fast Food'},
+        ),
+        measurer: _FakeTextMeasurer(),
+        layerOffsets: const <int, LayerOffset>{
+          1: LayerOffset(dx: 0, dy: 0, dw: 0.25, dh: 0.15),
+        },
+      );
+      expect(
+        resized.commands.last.bounds.width,
+        greaterThan(base.commands.last.bounds.width),
+      );
+      expect(
+        resized.commands.last.bounds.height,
+        greaterThan(base.commands.last.bounds.height),
+      );
+    });
   });
 }

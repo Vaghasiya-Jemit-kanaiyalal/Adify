@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:postermint_renderer/postermint_renderer.dart';
 
 import '../../core/security/order_link_validator.dart';
+import '../editor/custom_textbox.dart';
 
 /// Thin Flutter `TextMeasurer` adapter delegating shaping/measurement to
 /// Flutter's HarfBuzz-backed `TextPainter` (supports EN/HI/GU conjuncts).
@@ -409,67 +410,120 @@ TextAlign _mapAlign(TextAlignMode mode) => switch (mode) {
       TextAlignMode.right => TextAlign.right,
     };
 
-/// Computes the normalized bottom strip height occupied by clickable order links.
-const double kOrderLinkBarHeightFrac = 0.095;
-
-/// Renders sleek pill button(s) (`Order on Swiggy`, `Order on Zomato`,
-/// `Visit Website`) pinned along the bottom edge of a card/poster/story.
+/// Renders sleek pill button(s) OR underlined text link(s)
+/// (`Order on Swiggy`, `Order on Zomato`, `Visit Website` or custom labels)
+/// pinned along the bottom edge of ANY card, poster, menu, story, or square post.
 void paintOrderLinksBar(
   Canvas canvas,
   Size size,
-  List<OrderLink> links,
+  OrderLinkBarConfig config,
 ) {
+  final List<OrderLink> links = config.links;
   if (links.isEmpty) {
     return;
   }
-  final double barH = (size.height * kOrderLinkBarHeightFrac).clamp(24.0, 220.0);
+  final double barH = (size.height * config.size.barHeightFrac).clamp(18.0, 260.0);
   final Rect barRect = Rect.fromLTWH(0, size.height - barH, size.width, barH);
-  canvas.drawRect(barRect, Paint()..color = const Color(0xD90F172A));
+  canvas.drawRect(
+    barRect,
+    Paint()
+      ..color = config.style == OrderLinkStyle.button
+          ? const Color(0xD90F172A)
+          : const Color(0xCC0F172A),
+  );
 
   final double padX = size.width * 0.04;
   final double gap = size.width * 0.025;
   final int count = links.length;
   final double availW = size.width - (padX * 2) - (gap * (count - 1));
-  final double btnW = availW / count;
+  final double itemW = availW / count;
   final double btnH = barH * 0.68;
   final double topY = barRect.top + ((barH - btnH) / 2);
-  final double fontSize = (btnH * 0.42).clamp(8.0, 44.0);
+  final double fontSize = (btnH * config.size.fontFactor).clamp(7.0, 54.0);
 
   for (int i = 0; i < count; i++) {
     final OrderLink link = links[i];
-    final Rect btnRect = Rect.fromLTWH(
-      padX + (i * (btnW + gap)),
+    final Rect slotRect = Rect.fromLTWH(
+      padX + (i * (itemW + gap)),
       topY,
-      btnW,
+      itemW,
       btnH,
     );
-    final RRect pill = RRect.fromRectAndRadius(
-      btnRect,
-      Radius.circular(btnH / 2),
-    );
-    canvas.drawRRect(pill, Paint()..color = Color(link.type.colorValue));
 
+    if (config.style == OrderLinkStyle.button) {
+      final RRect pill = RRect.fromRectAndRadius(
+        slotRect,
+        Radius.circular(btnH / 2),
+      );
+      canvas.drawRRect(pill, Paint()..color = Color(link.type.colorValue));
+    }
+
+    final Color textColor = config.style == OrderLinkStyle.button
+        ? const Color(0xFFFFFFFF)
+        : Color(link.type.colorValue);
     final TextPainter tp = TextPainter(
       text: TextSpan(
-        text: '${link.type.label} ↗',
+        text: '${link.displayLabel} ↗',
         style: TextStyle(
-          color: const Color(0xFFFFFFFF),
+          color: textColor,
           fontSize: fontSize,
           fontWeight: FontWeight.w700,
+          decoration: config.style == OrderLinkStyle.text
+              ? TextDecoration.underline
+              : TextDecoration.none,
+          decorationColor: textColor,
         ),
       ),
       textAlign: TextAlign.center,
       maxLines: 1,
       ellipsis: '…',
       textDirection: TextDirection.ltr,
-    )..layout(maxWidth: btnW - 10);
+    )..layout(maxWidth: itemW - 8);
     tp.paint(
       canvas,
       Offset(
-        btnRect.center.dx - (tp.width / 2),
-        btnRect.center.dy - (tp.height / 2),
+        slotRect.center.dx - (tp.width / 2),
+        slotRect.center.dy - (tp.height / 2),
       ),
     );
+    tp.dispose();
+  }
+}
+
+/// Renders user-added extra free-floating textboxes at their exact dragged coordinates.
+void paintCustomTextBoxes(
+  Canvas canvas,
+  Size size,
+  List<CustomTextBox> boxes,
+) {
+  if (boxes.isEmpty) {
+    return;
+  }
+  final double minSide = size.width < size.height ? size.width : size.height;
+  for (final CustomTextBox box in boxes) {
+    if (box.text.trim().isEmpty) {
+      continue;
+    }
+    final double fontSize = (box.fontSizeFrac * minSide).clamp(6.0, 220.0);
+    final TextPainter tp = TextPainter(
+      text: TextSpan(
+        text: box.text,
+        style: TextStyle(
+          color: _parseColor(box.colorHex),
+          fontSize: fontSize,
+          fontWeight: FontWeight.w700,
+          height: 1.15,
+        ),
+      ),
+      textAlign: TextAlign.center,
+      textDirection: TextDirection.ltr,
+      maxLines: 4,
+    )..layout(maxWidth: size.width * 0.88);
+    final Offset topLeft = Offset(
+      (box.x * size.width) - (tp.width / 2),
+      (box.y * size.height) - (tp.height / 2),
+    );
+    tp.paint(canvas, topLeft);
     tp.dispose();
   }
 }
@@ -481,11 +535,23 @@ class SceneCanvas extends StatelessWidget {
     required this.schema,
     required this.bindings,
     this.paletteOverride,
+    this.textColorOverride,
     this.photoImage,
     this.photoShapeOverride,
     this.photoBorderWidthOverride,
-    this.orderLinks = const <OrderLink>[],
+    this.layerOffsets = const <int, LayerOffset>{},
+    this.customTextBoxes = const <CustomTextBox>[],
+    this.orderLinkBar = const OrderLinkBarConfig(),
     this.onTapOrderLink,
+    this.interactiveMove = false,
+    this.selectedLayerIndex,
+    this.selectedCustomBoxId,
+    this.onSelectLayer,
+    this.onSelectCustomBox,
+    this.onDragLayerDelta,
+    this.onResizeLayerDelta,
+    this.onDragCustomBoxDelta,
+    this.onResizeCustomBoxDelta,
     this.dpi = 120,
     super.key,
   });
@@ -493,11 +559,31 @@ class SceneCanvas extends StatelessWidget {
   final TemplateSchema schema;
   final TemplateBindings bindings;
   final ColorPalette? paletteOverride;
+  final String? textColorOverride;
   final ui.Image? photoImage;
   final ShapeKind? photoShapeOverride;
   final double? photoBorderWidthOverride;
-  final List<OrderLink> orderLinks;
+  final Map<int, LayerOffset> layerOffsets;
+  final List<CustomTextBox> customTextBoxes;
+  final OrderLinkBarConfig orderLinkBar;
   final void Function(OrderLink link)? onTapOrderLink;
+  final bool interactiveMove;
+  final int? selectedLayerIndex;
+  final String? selectedCustomBoxId;
+  final void Function(int? layerIndex)? onSelectLayer;
+  final void Function(String? boxId)? onSelectCustomBox;
+  final void Function(int layerIndex, double dxFrac, double dyFrac)?
+      onDragLayerDelta;
+  final void Function(
+    int layerIndex,
+    double dxFrac,
+    double dyFrac,
+    double dwFrac,
+    double dhFrac,
+  )? onResizeLayerDelta;
+  final void Function(String boxId, double dxFrac, double dyFrac)?
+      onDragCustomBoxDelta;
+  final void Function(String boxId, double sizeDelta)? onResizeCustomBoxDelta;
   final int dpi;
 
   @override
@@ -507,8 +593,10 @@ class SceneCanvas extends StatelessWidget {
       bindings: bindings,
       measurer: const FlutterTextMeasurer(),
       paletteOverride: paletteOverride,
+      textColorOverride: textColorOverride,
       photoShapeOverride: photoShapeOverride,
       photoBorderWidthOverride: photoBorderWidthOverride,
+      layerOffsets: layerOffsets,
       emitImagePlaceholders: true,
       dpi: dpi,
     );
@@ -518,41 +606,350 @@ class SceneCanvas extends StatelessWidget {
       aspectRatio: aspect,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(8),
-        child: Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            CustomPaint(
-              painter: _RenderScenePainter(
-                scene,
-                photoImage: photoImage,
-                orderLinks: orderLinks,
-              ),
-              size: Size.infinite,
-            ),
-            if (orderLinks.isNotEmpty && onTapOrderLink != null)
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: FractionallySizedBox(
-                  heightFactor: kOrderLinkBarHeightFrac,
-                  widthFactor: 1,
-                  child: Row(
-                    children: orderLinks
-                        .map(
-                          (OrderLink link) => Expanded(
-                            child: Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                onTap: () => onTapOrderLink!(link),
-                                child: const SizedBox.expand(),
-                              ),
-                            ),
-                          ),
-                        )
-                        .toList(growable: false),
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final Size canvasSize = Size(
+              constraints.maxWidth,
+              constraints.maxHeight,
+            );
+            final double scaleX = canvasSize.width / scene.pixelSize.width;
+            final double scaleY = canvasSize.height / scene.pixelSize.height;
+
+            return Stack(
+              fit: StackFit.expand,
+              children: <Widget>[
+                CustomPaint(
+                  painter: _RenderScenePainter(
+                    scene,
+                    photoImage: photoImage,
+                    customTextBoxes: customTextBoxes,
+                    orderLinkBar: orderLinkBar,
+                    selectedLayerIndex: selectedLayerIndex,
                   ),
+                  size: Size.infinite,
                 ),
+                if (interactiveMove) ...<Widget>[
+                  for (final RenderCommand cmd in scene.commands)
+                    if (cmd is DrawTextCommand || cmd is DrawImageCommand)
+                      _buildInteractiveLayerBox(
+                        cmd: cmd,
+                        scaleX: scaleX,
+                        scaleY: scaleY,
+                        canvasSize: canvasSize,
+                      ),
+                  for (final CustomTextBox box in customTextBoxes)
+                    _buildInteractiveCustomBox(
+                      box: box,
+                      canvasSize: canvasSize,
+                    ),
+                ],
+                if (orderLinkBar.isNotEmpty && onTapOrderLink != null)
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: FractionallySizedBox(
+                      heightFactor: orderLinkBar.size.barHeightFrac,
+                      widthFactor: 1,
+                      child: Row(
+                        children: orderLinkBar.links
+                            .map(
+                              (OrderLink link) => Expanded(
+                                child: Material(
+                                  color: Colors.transparent,
+                                  child: InkWell(
+                                    onTap: () => onTapOrderLink!(link),
+                                    child: const SizedBox.expand(),
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(growable: false),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInteractiveLayerBox({
+    required RenderCommand cmd,
+    required double scaleX,
+    required double scaleY,
+    required Size canvasSize,
+  }) {
+    final bool selected = selectedLayerIndex == cmd.layerIndex;
+    final double left = cmd.bounds.x * scaleX;
+    final double top = cmd.bounds.y * scaleY;
+    final double w = (cmd.bounds.width * scaleX).clamp(24.0, canvasSize.width);
+    final double h = (cmd.bounds.height * scaleY).clamp(20.0, canvasSize.height);
+
+    void resize(double dxPx, double dyPx, double dwPx, double dhPx) {
+      if (canvasSize.width <= 0 || canvasSize.height <= 0) {
+        return;
+      }
+      onResizeLayerDelta?.call(
+        cmd.layerIndex,
+        dxPx / canvasSize.width,
+        dyPx / canvasSize.height,
+        dwPx / canvasSize.width,
+        dhPx / canvasSize.height,
+      );
+    }
+
+    return Positioned(
+      left: left,
+      top: top,
+      width: w,
+      height: h,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () {
+                onSelectCustomBox?.call(null);
+                onSelectLayer?.call(cmd.layerIndex);
+              },
+              onPanStart: (_) {
+                onSelectCustomBox?.call(null);
+                onSelectLayer?.call(cmd.layerIndex);
+              },
+              onPanUpdate: (DragUpdateDetails d) {
+                if (canvasSize.width > 0 && canvasSize.height > 0) {
+                  onDragLayerDelta?.call(
+                    cmd.layerIndex,
+                    d.delta.dx / canvasSize.width,
+                    d.delta.dy / canvasSize.height,
+                  );
+                }
+              },
+              child: Container(
+                decoration: selected
+                    ? BoxDecoration(
+                        border: Border.all(
+                          color: const Color(0xFF818CF8),
+                          width: 1.8,
+                        ),
+                        borderRadius: BorderRadius.circular(4),
+                        color: const Color(0x146366F1),
+                      )
+                    : null,
               ),
+            ),
+          ),
+          if (selected) ...<Widget>[
+            // Top-left corner handle
+            Positioned(
+              left: -10,
+              top: -10,
+              child: _ResizeHandleDot(
+                color: const Color(0xFF4338CA),
+                onDrag: (Offset delta) =>
+                    resize(delta.dx, delta.dy, -delta.dx, -delta.dy),
+              ),
+            ),
+            // Top-right corner handle
+            Positioned(
+              right: -10,
+              top: -10,
+              child: _ResizeHandleDot(
+                color: const Color(0xFF4338CA),
+                onDrag: (Offset delta) =>
+                    resize(0, delta.dy, delta.dx, -delta.dy),
+              ),
+            ),
+            // Bottom-left corner handle
+            Positioned(
+              left: -10,
+              bottom: -10,
+              child: _ResizeHandleDot(
+                color: const Color(0xFF4338CA),
+                onDrag: (Offset delta) =>
+                    resize(delta.dx, 0, -delta.dx, delta.dy),
+              ),
+            ),
+            // Bottom-right corner handle
+            Positioned(
+              right: -10,
+              bottom: -10,
+              child: _ResizeHandleDot(
+                color: const Color(0xFF4338CA),
+                onDrag: (Offset delta) => resize(0, 0, delta.dx, delta.dy),
+              ),
+            ),
+            // Right edge pill (squeeze / stretch width)
+            Positioned(
+              right: -9,
+              top: (h / 2) - 10,
+              child: _ResizeEdgeBar(
+                vertical: true,
+                color: const Color(0xFF4338CA),
+                onDrag: (Offset delta) => resize(0, 0, delta.dx, 0),
+              ),
+            ),
+            // Bottom edge pill (stretch / squeeze height)
+            Positioned(
+              bottom: -9,
+              left: (w / 2) - 10,
+              child: _ResizeEdgeBar(
+                vertical: false,
+                color: const Color(0xFF4338CA),
+                onDrag: (Offset delta) => resize(0, 0, 0, delta.dy),
+              ),
+            ),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInteractiveCustomBox({
+    required CustomTextBox box,
+    required Size canvasSize,
+  }) {
+    final bool selected = selectedCustomBoxId == box.id;
+    return Positioned(
+      left: (box.x * canvasSize.width) - 56,
+      top: (box.y * canvasSize.height) - 20,
+      width: 112,
+      height: 40,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                onSelectLayer?.call(null);
+                onSelectCustomBox?.call(box.id);
+              },
+              onPanStart: (_) {
+                onSelectLayer?.call(null);
+                onSelectCustomBox?.call(box.id);
+              },
+              onPanUpdate: (DragUpdateDetails d) {
+                if (canvasSize.width > 0 && canvasSize.height > 0) {
+                  onDragCustomBoxDelta?.call(
+                    box.id,
+                    d.delta.dx / canvasSize.width,
+                    d.delta.dy / canvasSize.height,
+                  );
+                }
+              },
+              child: Container(
+                decoration: selected
+                    ? BoxDecoration(
+                        border: Border.all(
+                          color: const Color(0xFFFACC15),
+                          width: 1.8,
+                        ),
+                        borderRadius: BorderRadius.circular(4),
+                        color: const Color(0x22FACC15),
+                      )
+                    : null,
+              ),
+            ),
+          ),
+          if (selected)
+            Positioned(
+              right: -10,
+              bottom: -10,
+              child: _ResizeHandleDot(
+                color: const Color(0xFFFACC15),
+                onDrag: (Offset delta) {
+                  final double minSide = canvasSize.shortestSide <= 0
+                      ? 200
+                      : canvasSize.shortestSide;
+                  final double fracDelta =
+                      ((delta.dx + delta.dy) * 0.5) / minSide;
+                  onResizeCustomBoxDelta?.call(box.id, fracDelta);
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ResizeHandleDot extends StatelessWidget {
+  const _ResizeHandleDot({
+    required this.color,
+    required this.onDrag,
+  });
+
+  final Color color;
+  final void Function(Offset delta) onDrag;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onPanUpdate: (DragUpdateDetails d) => onDrag(d.delta),
+      child: SizedBox(
+        width: 20,
+        height: 20,
+        child: Center(
+          child: Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: 2),
+              boxShadow: const <BoxShadow>[
+                BoxShadow(
+                  color: Color(0x55000000),
+                  blurRadius: 3,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ResizeEdgeBar extends StatelessWidget {
+  const _ResizeEdgeBar({
+    required this.vertical,
+    required this.color,
+    required this.onDrag,
+  });
+
+  final bool vertical;
+  final Color color;
+  final void Function(Offset delta) onDrag;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onPanUpdate: (DragUpdateDetails d) => onDrag(d.delta),
+      child: SizedBox(
+        width: 20,
+        height: 20,
+        child: Center(
+          child: Container(
+            width: vertical ? 5 : 14,
+            height: vertical ? 14 : 5,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: color, width: 1.5),
+              boxShadow: const <BoxShadow>[
+                BoxShadow(
+                  color: Color(0x44000000),
+                  blurRadius: 3,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -563,12 +960,16 @@ class _RenderScenePainter extends CustomPainter {
   const _RenderScenePainter(
     this.scene, {
     this.photoImage,
-    this.orderLinks = const <OrderLink>[],
+    this.customTextBoxes = const <CustomTextBox>[],
+    this.orderLinkBar = const OrderLinkBarConfig(),
+    this.selectedLayerIndex,
   });
 
   final RenderScene scene;
   final ui.Image? photoImage;
-  final List<OrderLink> orderLinks;
+  final List<CustomTextBox> customTextBoxes;
+  final OrderLinkBarConfig orderLinkBar;
+  final int? selectedLayerIndex;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -579,8 +980,11 @@ class _RenderScenePainter extends CustomPainter {
     paintRenderScene(canvas, scene, photoImage: photoImage);
     canvas.restore();
 
-    if (orderLinks.isNotEmpty) {
-      paintOrderLinksBar(canvas, size, orderLinks);
+    if (customTextBoxes.isNotEmpty) {
+      paintCustomTextBoxes(canvas, size, customTextBoxes);
+    }
+    if (orderLinkBar.isNotEmpty) {
+      paintOrderLinksBar(canvas, size, orderLinkBar);
     }
   }
 
@@ -588,6 +992,8 @@ class _RenderScenePainter extends CustomPainter {
   bool shouldRepaint(covariant _RenderScenePainter oldDelegate) {
     return oldDelegate.scene != scene ||
         oldDelegate.photoImage != photoImage ||
-        oldDelegate.orderLinks != orderLinks;
+        oldDelegate.customTextBoxes != customTextBoxes ||
+        oldDelegate.orderLinkBar != orderLinkBar ||
+        oldDelegate.selectedLayerIndex != selectedLayerIndex;
   }
 }

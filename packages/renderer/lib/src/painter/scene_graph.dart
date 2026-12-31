@@ -1,17 +1,58 @@
 import '../layout/layout_engine.dart';
+import '../schema/contrast.dart';
 import '../schema/template_schema.dart';
 import '../schema/template_validator.dart';
 
-/// Base class for pure-Dart render commands emitted into a [RenderScene].
+/// Fractional translation + resize transform applied to an individual template
+/// layer during interactive editing (Canva-style move & squeeze/stretch).
+/// All deltas are strictly finite and clamped to safe bounds.
+class LayerOffset {
+  const LayerOffset({
+    required this.dx,
+    required this.dy,
+    this.dw = 0,
+    this.dh = 0,
+  });
+
+  final double dx;
+  final double dy;
+  final double dw;
+  final double dh;
+
+  static const LayerOffset zero = LayerOffset(dx: 0, dy: 0);
+
+  LayerOffset clamped() {
+    final double sx = dx.isFinite ? dx.clamp(-0.8, 0.8) : 0.0;
+    final double sy = dy.isFinite ? dy.clamp(-0.8, 0.8) : 0.0;
+    final double sw = dw.isFinite ? dw.clamp(-0.9, 1.2) : 0.0;
+    final double sh = dh.isFinite ? dh.clamp(-0.9, 1.2) : 0.0;
+    return LayerOffset(dx: sx, dy: sy, dw: sw, dh: sh);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is LayerOffset &&
+      other.dx == dx &&
+      other.dy == dy &&
+      other.dw == dw &&
+      other.dh == dh;
+
+  @override
+  int get hashCode => Object.hash(dx, dy, dw, dh);
+}
+
+/// Base class for all pure-Dart render commands emitted into a [RenderScene].
 sealed class RenderCommand {
-  const RenderCommand({required this.bounds});
+  const RenderCommand({required this.bounds, this.layerIndex = -1});
 
   final PixelRect bounds;
+  final int layerIndex;
 }
 
 final class DrawRectCommand extends RenderCommand {
   const DrawRectCommand({
     required super.bounds,
+    super.layerIndex = -1,
     required this.fillHex,
     required this.cornerRadiusPx,
     this.shape = ShapeKind.rect,
@@ -31,6 +72,7 @@ final class DrawRectCommand extends RenderCommand {
 final class DrawImageCommand extends RenderCommand {
   const DrawImageCommand({
     required super.bounds,
+    super.layerIndex = -1,
     required this.assetId,
     required this.fit,
     this.shape = ShapeKind.rect,
@@ -48,6 +90,7 @@ final class DrawImageCommand extends RenderCommand {
 final class DrawTextCommand extends RenderCommand {
   const DrawTextCommand({
     required super.bounds,
+    super.layerIndex = -1,
     required this.text,
     required this.colorHex,
     required this.font,
@@ -92,12 +135,19 @@ class SceneBuilder {
     required TemplateBindings bindings,
     required TextMeasurer measurer,
     ColorPalette? paletteOverride,
+    String? textColorOverride,
     ShapeKind? photoShapeOverride,
     double? photoBorderWidthOverride,
+    Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
     bool emitImagePlaceholders = false,
     int dpi = 300,
   }) {
     final ColorPalette palette = paletteOverride ?? schema.colors;
+    String? safeTextColorHex;
+    if (textColorOverride != null && textColorOverride.trim().isNotEmpty) {
+      ContrastResolver.parseHexColor(textColorOverride);
+      safeTextColorHex = textColorOverride.trim().toUpperCase();
+    }
     final PixelSize pixelSize = LayoutEngine.canvasPixelSize(
       schema.size,
       dpi: dpi,
@@ -105,10 +155,25 @@ class SceneBuilder {
     final PixelRect trim = LayoutEngine.trimRect(schema.size, dpi: dpi);
     final List<RenderCommand> commands = <RenderCommand>[];
 
-    for (final TemplateLayer layer in schema.layers) {
+    for (int i = 0; i < schema.layers.length; i++) {
+      final TemplateLayer layer = schema.layers[i];
+      final LayerOffset offset =
+          (layerOffsets[i] ?? LayerOffset.zero).clamped();
+      final bool isUnchanged = offset.dx == 0 &&
+          offset.dy == 0 &&
+          offset.dw == 0 &&
+          offset.dh == 0;
+      final FractionalBox movedBox = isUnchanged
+          ? layer.box
+          : FractionalBox(
+              x: layer.box.x + offset.dx,
+              y: layer.box.y + offset.dy,
+              w: (layer.box.w + offset.dw).clamp(0.06, 1.4),
+              h: (layer.box.h + offset.dh).clamp(0.04, 1.4),
+            );
       final PixelRect bounds = LayoutEngine.resolveBox(
         schema.size,
-        layer.box,
+        movedBox,
         dpi: dpi,
       );
 
@@ -120,6 +185,7 @@ class SceneBuilder {
           commands.add(
             DrawRectCommand(
               bounds: bounds,
+              layerIndex: i,
               fillHex: palette.resolve(layer.fill),
               cornerRadiusPx: layer.cornerRadius * minSide,
               shape: layer.shape,
@@ -162,6 +228,7 @@ class SceneBuilder {
           commands.add(
             DrawImageCommand(
               bounds: bounds,
+              layerIndex: i,
               assetId: safeAssetId,
               fit: layer.fit,
               shape: effectiveShape,
@@ -189,8 +256,9 @@ class SceneBuilder {
           commands.add(
             DrawTextCommand(
               bounds: bounds,
+              layerIndex: i,
               text: safeText,
-              colorHex: palette.resolve(layer.color),
+              colorHex: safeTextColorHex ?? palette.resolve(layer.color),
               font: layer.font,
               fontSize: fit.fontSize,
               maxLines: layer.maxLines,
