@@ -45,9 +45,9 @@ class MyDesignsScreen extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.lg),
-                      const Text(
-                        'No designs yet',
-                        style: TextStyle(
+                      Text(
+                        strings.noDesignsTitle,
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: AppTheme.inkPrimary,

@@ -192,7 +192,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('PosterMint'), findsOneWidget);
+      expect(find.bySemanticsLabel('GO Poster'), findsOneWidget);
       expect(find.text('Privacy & DPDP Consent'), findsOneWidget);
 
       await tester.tap(find.text('Templates'));

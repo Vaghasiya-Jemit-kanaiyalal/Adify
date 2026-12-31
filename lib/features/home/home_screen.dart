@@ -58,20 +58,20 @@ class HomeScreen extends ConsumerWidget {
       backgroundColor: AppTheme.surfaceSubtle,
       appBar: AppBar(
         titleSpacing: AppSpacing.lg,
-        title: Row(
-          children: <Widget>[
-            const PosterMintLogoMark(size: 28),
-            const SizedBox(width: AppSpacing.sm),
-            Text(
-              strings.appName,
-              style: const TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.w800,
-                color: AppTheme.inkPrimary,
-                letterSpacing: -0.4,
-              ),
+        title: Image.asset(
+          'assets/images/logo.png',
+          height: 34,
+          fit: BoxFit.contain,
+          semanticLabel: strings.appName,
+          errorBuilder: (_, __, ___) => Text(
+            strings.appName,
+            style: const TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.inkPrimary,
+              letterSpacing: -0.4,
             ),
-          ],
+          ),
         ),
         actions: <Widget>[
           Padding(
@@ -227,7 +227,7 @@ class HomeScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.xl),
           SectionHeader(
             title: strings.quickStartTitle,
-            metaLabel: '$completedSteps / 3 Steps Completed',
+            metaLabel: strings.stepsCompleted(completedSteps),
           ),
           const SizedBox(height: AppSpacing.md),
           _WorkflowStepCard(
@@ -274,9 +274,9 @@ class HomeScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            const Text(
-                              'No designs yet',
-                              style: TextStyle(
+                            Text(
+                              strings.noDesignsTitle,
+                              style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 color: AppTheme.inkPrimary,
@@ -498,40 +498,42 @@ class _HeroBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                // Stacked poster headline: CREATE ✨ / FAST-FOOD / POSTERS IN MINUTES
+                // Stacked poster headline localized for EN / HI / GU.
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.center,
-                  children: const <Widget>[
+                  children: <Widget>[
                     Text(
-                      'CREATE',
-                      style: TextStyle(
+                      strings.heroLine1,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 22,
                         fontWeight: FontWeight.w900,
                         letterSpacing: 0.2,
-                        height: 1.05,
+                        height: 1.08,
                       ),
                     ),
-                    SizedBox(width: 6),
-                    Icon(
+                    const SizedBox(width: 6),
+                    const Icon(
                       Icons.auto_awesome,
                       color: Color(0xFFFACC15),
                       size: 20,
                     ),
                   ],
                 ),
-                const SizedBox(height: 1),
-                const Text(
-                  'FAST-FOOD',
+                const SizedBox(height: 2),
+                Text(
+                  strings.heroHighlight,
                   style: TextStyle(
-                    color: Color(0xFFFBBF24),
-                    fontSize: 31,
+                    color: const Color(0xFFFBBF24),
+                    fontSize: strings.language == AppLanguage.en ? 31 : 28,
                     fontWeight: FontWeight.w900,
-                    fontStyle: FontStyle.italic,
-                    letterSpacing: -0.4,
-                    height: 1.02,
-                    shadows: <Shadow>[
+                    fontStyle: strings.language == AppLanguage.en
+                        ? FontStyle.italic
+                        : FontStyle.normal,
+                    letterSpacing: -0.3,
+                    height: 1.08,
+                    shadows: const <Shadow>[
                       Shadow(
                         color: Color(0x70F59E0B),
                         blurRadius: 14,
@@ -545,14 +547,14 @@ class _HeroBanner extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                const Text(
-                  'POSTERS IN MINUTES',
-                  style: TextStyle(
+                Text(
+                  strings.heroLine3,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 18,
                     fontWeight: FontWeight.w900,
-                    letterSpacing: -0.2,
-                    height: 1.1,
+                    letterSpacing: -0.1,
+                    height: 1.15,
                     shadows: <Shadow>[
                       Shadow(
                         color: Color(0x99000000),
@@ -563,12 +565,12 @@ class _HeroBanner extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                // 3 compact golden-checkmark bullets.
-                const _HeroCheckRow(text: 'Pick a ready template'),
+                // 3 compact golden-checkmark bullets (EN / HI / GU).
+                _HeroCheckRow(text: strings.heroBullet1),
                 const SizedBox(height: 4),
-                const _HeroCheckRow(text: 'Add your shop details'),
+                _HeroCheckRow(text: strings.heroBullet2),
                 const SizedBox(height: 4),
-                const _HeroCheckRow(text: 'Save offline'),
+                _HeroCheckRow(text: strings.heroBullet3),
                 const SizedBox(height: 16),
                 // Side-by-side primary + frosted glassmorphic CTA buttons.
                 Row(

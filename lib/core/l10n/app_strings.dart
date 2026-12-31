@@ -24,7 +24,7 @@ class AppStrings {
 
   final AppLanguage language;
 
-  String get appName => 'PosterMint';
+  String get appName => 'GO Poster';
 
   String get navHome => switch (language) {
         AppLanguage.en => 'Home',
@@ -60,6 +60,54 @@ class AppStrings {
         AppLanguage.en => 'Pick a ready template, add your shop details, and save offline.',
         AppLanguage.hi => 'तैयार टेम्पलेट चुनें, दुकान की जानकारी जोड़ें और ऑफ़लाइन सेव करें।',
         AppLanguage.gu => 'તૈયાર ટેમ્પ્લેટ પસંદ કરો, દુકાનની માહિતી ઉમેરો અને ઓફલાઇન સેવ કરો.',
+      };
+
+  String get heroLine1 => switch (language) {
+        AppLanguage.en => 'CREATE',
+        AppLanguage.hi => 'बनाएं',
+        AppLanguage.gu => 'બનાવો',
+      };
+
+  String get heroHighlight => switch (language) {
+        AppLanguage.en => 'FAST-FOOD',
+        AppLanguage.hi => 'फ़ास्ट-फ़ूड',
+        AppLanguage.gu => 'ફાસ્ટ-ફૂડ',
+      };
+
+  String get heroLine3 => switch (language) {
+        AppLanguage.en => 'POSTERS IN MINUTES',
+        AppLanguage.hi => 'पोस्टर मिनटों में',
+        AppLanguage.gu => 'પોસ્ટર મિનિટોમાં',
+      };
+
+  String get heroBullet1 => switch (language) {
+        AppLanguage.en => 'Pick a ready template',
+        AppLanguage.hi => 'तैयार टेम्पलेट चुनें',
+        AppLanguage.gu => 'તૈયાર ટેમ્પ્લેટ પસંદ કરો',
+      };
+
+  String get heroBullet2 => switch (language) {
+        AppLanguage.en => 'Add your shop details',
+        AppLanguage.hi => 'दुकान की जानकारी जोड़ें',
+        AppLanguage.gu => 'દુકાનની માહિતી ઉમેરો',
+      };
+
+  String get heroBullet3 => switch (language) {
+        AppLanguage.en => 'Save offline',
+        AppLanguage.hi => 'ऑफ़लाइन सेव करें',
+        AppLanguage.gu => 'ઓફલાઇન સેવ કરો',
+      };
+
+  String get noDesignsTitle => switch (language) {
+        AppLanguage.en => 'No designs yet',
+        AppLanguage.hi => 'अभी कोई डिज़ाइन नहीं',
+        AppLanguage.gu => 'હજુ કોઈ ડિઝાઇન નથી',
+      };
+
+  String stepsCompleted(int done) => switch (language) {
+        AppLanguage.en => '$done / 3 Steps Completed',
+        AppLanguage.hi => '$done / 3 चरण पूरे',
+        AppLanguage.gu => '$done / 3 પગલાં પૂર્ણ',
       };
 
   String get browseTemplates => switch (language) {
@@ -165,9 +213,9 @@ class AppStrings {
       };
 
   String get proBannerTitle => switch (language) {
-        AppLanguage.en => 'Upgrade to PosterMint Pro',
-        AppLanguage.hi => 'PosterMint Pro लें',
-        AppLanguage.gu => 'PosterMint Pro લો',
+        AppLanguage.en => 'Upgrade to GO Poster Pro',
+        AppLanguage.hi => 'GO Poster Pro लें',
+        AppLanguage.gu => 'GO Poster Pro લો',
       };
 
   String get proBannerSubtitle => switch (language) {
@@ -268,11 +316,11 @@ class AppStrings {
 
   String get privacyConsentBody => switch (language) {
         AppLanguage.en =>
-          'PosterMint stores only the shop details and designs you choose to save. You can withdraw consent or delete your account anytime.',
+          'GO Poster stores only the shop details and designs you choose to save. You can withdraw consent or delete your account anytime.',
         AppLanguage.hi =>
-          'PosterMint केवल वही दुकान जानकारी और डिज़ाइन सेव करता है जिन्हें आप चुनते हैं। आप कभी भी सहमति वापस ले सकते हैं या खाता हटा सकते हैं।',
+          'GO Poster केवल वही दुकान जानकारी और डिज़ाइन सेव करता है जिन्हें आप चुनते हैं। आप कभी भी सहमति वापस ले सकते हैं या खाता हटा सकते हैं।',
         AppLanguage.gu =>
-          'PosterMint ફક્ત તમે પસંદ કરેલી દુકાનની માહિતી અને ડિઝાઇન જ સેવ કરે છે. તમે ગમે ત્યારે સંમતિ પાછી ખેંચી શકો છો અથવા એકાઉન્ટ કાઢી શકો છો.',
+          'GO Poster ફક્ત તમે પસંદ કરેલી દુકાનની માહિતી અને ડિઝાઇન જ સેવ કરે છે. તમે ગમે ત્યારે સંમતિ પાછી ખેંચી શકો છો અથવા એકાઉન્ટ કાઢી શકો છો.',
       };
 
   String get acceptConsent => switch (language) {

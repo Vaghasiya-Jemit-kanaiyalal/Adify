@@ -298,7 +298,7 @@ void paintRenderScene(
     final double wmSize = (h * 0.036).clamp(12.0, 44.0);
     final TextPainter wm = TextPainter(
       text: TextSpan(
-        text: 'Made with PosterMint',
+        text: 'Made with GO Poster',
         style: TextStyle(
           color: const Color(0x99FFFFFF),
           fontSize: wmSize,

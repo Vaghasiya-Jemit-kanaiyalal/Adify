@@ -114,7 +114,7 @@ class MobilePreviewFrame extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               const Text(
-                'PosterMint • Mobile Preview (390×844)',
+                'GO Poster • Mobile Preview (390×844)',
                 style: TextStyle(
                   color: Color(0xFF64748B),
                   fontSize: 12,

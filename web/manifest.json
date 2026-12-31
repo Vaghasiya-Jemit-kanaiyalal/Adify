@@ -1,6 +1,6 @@
 {
-    "name": "PosterMint",
-    "short_name": "PosterMint",
+    "name": "GO Poster",
+    "short_name": "GO Poster",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FFFFFF",

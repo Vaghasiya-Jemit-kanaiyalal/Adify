@@ -204,7 +204,7 @@ class ExportService {
     required CanvasSize canvasSize,
     OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
   }) async {
-    final pw.Document doc = pw.Document(title: 'PosterMint Print Export');
+    final pw.Document doc = pw.Document(title: 'GO Poster Print Export');
     final PdfPageFormat pageFormat;
     if (canvasSize.unit == CanvasUnit.mm) {
       pageFormat = PdfPageFormat(
@@ -405,7 +405,7 @@ class ExportService {
         mimeType: result.mimeType,
         memoryBytes: result.memoryBytes,
       ),
-      subject: subject ?? 'PosterMint Design',
+      subject: subject ?? 'GO Poster Design',
     );
   }
 

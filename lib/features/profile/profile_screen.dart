@@ -348,7 +348,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ),
                   title: const Text(
-                    'PosterMint Pro',
+                    'GO Poster Pro',
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
                   subtitle: const Text('Watermark-free 300 DPI exports'),

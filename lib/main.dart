@@ -39,7 +39,7 @@ class PosterMintApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLanguage language = ref.watch(appLanguageProvider);
     return MaterialApp.router(
-      title: 'PosterMint',
+      title: 'GO Poster',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       locale: Locale(language.code),

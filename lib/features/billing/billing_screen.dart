@@ -19,7 +19,7 @@ class BillingScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppTheme.surfaceSubtle,
-      appBar: AppBar(title: const Text('PosterMint Pro')),
+      appBar: AppBar(title: const Text('GO Poster Pro')),
       body: entitlementAsync.when(
         data: (EntitlementInfo info) => ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -74,8 +74,8 @@ class BillingScreen extends ConsumerWidget {
                   const SizedBox(height: AppSpacing.md),
                   Text(
                     info.isPro
-                        ? 'PosterMint Pro Unlocked'
-                        : 'Upgrade to PosterMint Pro',
+                        ? 'GO Poster Pro Unlocked'
+                        : 'Upgrade to GO Poster Pro',
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
