@@ -20,10 +20,15 @@ class FlutterTextMeasurer implements TextMeasurer {
     required double maxWidth,
     required int maxLines,
   }) {
+    final bool isListBlock = maxLines >= 4;
     final TextPainter painter = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(fontSize: fontSize, height: 1.15),
+        style: TextStyle(
+          fontSize: fontSize,
+          fontWeight: isListBlock ? FontWeight.w600 : FontWeight.w700,
+          height: isListBlock ? 1.48 : 1.15,
+        ),
       ),
       textDirection: TextDirection.ltr,
       maxLines: maxLines,
@@ -160,6 +165,7 @@ void paintRenderScene(
   Canvas canvas,
   RenderScene scene, {
   ui.Image? photoImage,
+  Map<String, ui.Image> photoImages = const <String, ui.Image>{},
   bool applyWatermark = false,
 }) {
   final double w = scene.pixelSize.width.toDouble();
@@ -232,21 +238,22 @@ void paintRenderScene(
         );
         canvas.save();
         canvas.clipPath(clipPath);
-        if (photoImage != null && cmd.assetId.isNotEmpty) {
+        final ui.Image? slotImage = photoImages[cmd.bind] ?? photoImage;
+        if (slotImage != null && cmd.assetId.isNotEmpty) {
           final BoxFit fit =
               cmd.fit == ImageFit.cover ? BoxFit.cover : BoxFit.contain;
           final FittedSizes fitted = applyBoxFit(
             fit,
-            Size(photoImage.width.toDouble(), photoImage.height.toDouble()),
+            Size(slotImage.width.toDouble(), slotImage.height.toDouble()),
             rect.size,
           );
           final Rect src = Alignment.center.inscribe(
             fitted.source,
             Offset.zero &
-                Size(photoImage.width.toDouble(), photoImage.height.toDouble()),
+                Size(slotImage.width.toDouble(), slotImage.height.toDouble()),
           );
           final Rect dst = Alignment.center.inscribe(fitted.destination, rect);
-          canvas.drawImageRect(photoImage, src, dst, Paint());
+          canvas.drawImageRect(slotImage, src, dst, Paint());
         } else {
           _drawStyledPhotoPlaceholder(canvas, rect);
         }
@@ -454,7 +461,7 @@ Color _resolveOrderLinkColor(
 ) {
   switch (config.colorMode) {
     case OrderLinkColorMode.matchCard:
-      final String hex = palette?.accent ?? '#4338CA';
+      final String hex = palette?.accent ?? '#2563EB';
       return Color(0xFF000000 | ContrastResolver.parseHexColor(hex));
     case OrderLinkColorMode.custom:
       final String? custom = config.customColorHex;
@@ -592,7 +599,9 @@ class SceneCanvas extends StatelessWidget {
     required this.bindings,
     this.paletteOverride,
     this.textColorOverride,
+    this.layerTextColors = const <int, String>{},
     this.photoImage,
+    this.photoImages = const <String, ui.Image>{},
     this.photoShapeOverride,
     this.photoBorderWidthOverride,
     this.layerOffsets = const <int, LayerOffset>{},
@@ -602,6 +611,7 @@ class SceneCanvas extends StatelessWidget {
     this.onTapOrderLink,
     this.onSelectOrderLink,
     this.onUpdateOrderLinkRect,
+    this.onTapImageSlot,
     this.interactiveMove = false,
     this.selectedLayerIndex,
     this.selectedCustomBoxId,
@@ -619,7 +629,9 @@ class SceneCanvas extends StatelessWidget {
   final TemplateBindings bindings;
   final ColorPalette? paletteOverride;
   final String? textColorOverride;
+  final Map<int, String> layerTextColors;
   final ui.Image? photoImage;
+  final Map<String, ui.Image> photoImages;
   final ShapeKind? photoShapeOverride;
   final double? photoBorderWidthOverride;
   final Map<int, LayerOffset> layerOffsets;
@@ -635,6 +647,7 @@ class SceneCanvas extends StatelessWidget {
     double wFrac,
     double hFrac,
   )? onUpdateOrderLinkRect;
+  final void Function(String bind)? onTapImageSlot;
   final bool interactiveMove;
   final int? selectedLayerIndex;
   final String? selectedCustomBoxId;
@@ -662,6 +675,7 @@ class SceneCanvas extends StatelessWidget {
       measurer: const FlutterTextMeasurer(),
       paletteOverride: paletteOverride,
       textColorOverride: textColorOverride,
+      layerTextColors: layerTextColors,
       photoShapeOverride: photoShapeOverride,
       photoBorderWidthOverride: photoBorderWidthOverride,
       layerOffsets: layerOffsets,
@@ -692,6 +706,7 @@ class SceneCanvas extends StatelessWidget {
                     scene,
                     palette: paletteOverride ?? schema.colors,
                     photoImage: photoImage,
+                    photoImages: photoImages,
                     customTextBoxes: customTextBoxes,
                     orderLinkBar: orderLinkBar,
                     selectedLayerIndex: selectedLayerIndex,
@@ -699,6 +714,21 @@ class SceneCanvas extends StatelessWidget {
                   size: Size.infinite,
                 ),
               ),
+              if (!interactiveMove && onTapImageSlot != null)
+                for (final RenderCommand cmd in scene.commands)
+                  if (cmd is DrawImageCommand)
+                    Positioned(
+                      left: cmd.bounds.x * scaleX,
+                      top: cmd.bounds.y * scaleY,
+                      width: (cmd.bounds.width * scaleX)
+                          .clamp(24.0, canvasSize.width),
+                      height: (cmd.bounds.height * scaleY)
+                          .clamp(20.0, canvasSize.height),
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onTapImageSlot!(cmd.bind),
+                      ),
+                    ),
               if (interactiveMove) ...<Widget>[
                 for (final RenderCommand cmd in scene.commands)
                   if (cmd is DrawTextCommand || cmd is DrawImageCommand)
@@ -1059,7 +1089,13 @@ class SceneCanvas extends StatelessWidget {
                 onSelectOrderLink?.call(null);
                 onSelectCustomBox?.call(null);
                 onSelectLayer?.call(cmd.layerIndex);
+                if (cmd is DrawImageCommand && onTapImageSlot != null) {
+                  onTapImageSlot!(cmd.bind);
+                }
               },
+              onDoubleTap: cmd is DrawImageCommand && onTapImageSlot != null
+                  ? () => onTapImageSlot!(cmd.bind)
+                  : null,
               onPanStart: (_) {
                 onSelectOrderLink?.call(null);
                 onSelectCustomBox?.call(null);
@@ -1078,11 +1114,11 @@ class SceneCanvas extends StatelessWidget {
                 decoration: selected
                     ? BoxDecoration(
                         border: Border.all(
-                          color: const Color(0xFF818CF8),
+                          color: const Color(0xFF60A5FA),
                           width: 1.5,
                         ),
                         borderRadius: BorderRadius.circular(2),
-                        color: const Color(0x146366F1),
+                        color: const Color(0x142563EB),
                       )
                     : null,
               ),
@@ -1094,7 +1130,7 @@ class SceneCanvas extends StatelessWidget {
               left: pad - 10,
               top: pad - 10,
               child: _ResizeHandleDot(
-                color: const Color(0xFF4338CA),
+                color: const Color(0xFF2563EB),
                 onDrag: (Offset delta) => scaleLayerFromCorner(
                   delta: delta,
                   anchorRight: true,
@@ -1106,7 +1142,7 @@ class SceneCanvas extends StatelessWidget {
               right: pad - 10,
               top: pad - 10,
               child: _ResizeHandleDot(
-                color: const Color(0xFF4338CA),
+                color: const Color(0xFF2563EB),
                 onDrag: (Offset delta) => scaleLayerFromCorner(
                   delta: delta,
                   anchorRight: false,
@@ -1118,7 +1154,7 @@ class SceneCanvas extends StatelessWidget {
               left: pad - 10,
               bottom: pad - 10,
               child: _ResizeHandleDot(
-                color: const Color(0xFF4338CA),
+                color: const Color(0xFF2563EB),
                 onDrag: (Offset delta) => scaleLayerFromCorner(
                   delta: delta,
                   anchorRight: true,
@@ -1130,7 +1166,7 @@ class SceneCanvas extends StatelessWidget {
               right: pad - 10,
               bottom: pad - 10,
               child: _ResizeHandleDot(
-                color: const Color(0xFF4338CA),
+                color: const Color(0xFF2563EB),
                 onDrag: (Offset delta) => scaleLayerFromCorner(
                   delta: delta,
                   anchorRight: false,
@@ -1146,7 +1182,7 @@ class SceneCanvas extends StatelessWidget {
                 child: _ResizeEdgeBar(
                   vertical: true,
                   length: sideBarLen,
-                  color: const Color(0xFF4338CA),
+                  color: const Color(0xFF2563EB),
                   onDrag: (Offset delta) => resize(delta.dx, 0, -delta.dx, 0),
                 ),
               ),
@@ -1156,7 +1192,7 @@ class SceneCanvas extends StatelessWidget {
                 child: _ResizeEdgeBar(
                   vertical: true,
                   length: sideBarLen,
-                  color: const Color(0xFF4338CA),
+                  color: const Color(0xFF2563EB),
                   onDrag: (Offset delta) => resize(0, 0, delta.dx, 0),
                 ),
               ),
@@ -1169,7 +1205,7 @@ class SceneCanvas extends StatelessWidget {
                 child: _ResizeEdgeBar(
                   vertical: false,
                   length: horizBarLen,
-                  color: const Color(0xFF4338CA),
+                  color: const Color(0xFF2563EB),
                   onDrag: (Offset delta) => resize(0, delta.dy, 0, -delta.dy),
                 ),
               ),
@@ -1179,7 +1215,7 @@ class SceneCanvas extends StatelessWidget {
                 child: _ResizeEdgeBar(
                   vertical: false,
                   length: horizBarLen,
-                  color: const Color(0xFF4338CA),
+                  color: const Color(0xFF2563EB),
                   onDrag: (Offset delta) => resize(0, 0, 0, delta.dy),
                 ),
               ),
@@ -1397,6 +1433,7 @@ class _RenderScenePainter extends CustomPainter {
     this.scene, {
     required this.palette,
     this.photoImage,
+    this.photoImages = const <String, ui.Image>{},
     this.customTextBoxes = const <CustomTextBox>[],
     this.orderLinkBar = const OrderLinkBarConfig(),
     this.selectedLayerIndex,
@@ -1405,6 +1442,7 @@ class _RenderScenePainter extends CustomPainter {
   final RenderScene scene;
   final ColorPalette palette;
   final ui.Image? photoImage;
+  final Map<String, ui.Image> photoImages;
   final List<CustomTextBox> customTextBoxes;
   final OrderLinkBarConfig orderLinkBar;
   final int? selectedLayerIndex;
@@ -1415,7 +1453,12 @@ class _RenderScenePainter extends CustomPainter {
     final double scaleY = size.height / scene.pixelSize.height;
     canvas.save();
     canvas.scale(scaleX, scaleY);
-    paintRenderScene(canvas, scene, photoImage: photoImage);
+    paintRenderScene(
+      canvas,
+      scene,
+      photoImage: photoImage,
+      photoImages: photoImages,
+    );
     canvas.restore();
 
     if (customTextBoxes.isNotEmpty) {
@@ -1431,6 +1474,7 @@ class _RenderScenePainter extends CustomPainter {
     return oldDelegate.scene != scene ||
         oldDelegate.palette != palette ||
         oldDelegate.photoImage != photoImage ||
+        oldDelegate.photoImages != photoImages ||
         oldDelegate.customTextBoxes != customTextBoxes ||
         oldDelegate.orderLinkBar != orderLinkBar ||
         oldDelegate.selectedLayerIndex != selectedLayerIndex;

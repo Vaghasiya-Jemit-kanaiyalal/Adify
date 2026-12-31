@@ -21,23 +21,50 @@ class _DpdpConsentSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final AppStrings strings = ref.watch(appStringsProvider);
-    final ThemeData theme = Theme.of(context);
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xl,
+          AppSpacing.md,
+          AppSpacing.xl,
+          AppSpacing.xl,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppTheme.borderStrong,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
             Row(
               children: <Widget>[
-                const Icon(Icons.privacy_tip_outlined, color: AppTheme.brandIndigo),
-                const SizedBox(width: AppSpacing.sm),
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AppTheme.brandBlueSoft,
+                    borderRadius: BorderRadius.circular(AppRadii.control),
+                  ),
+                  child: const Icon(
+                    Icons.privacy_tip_outlined,
+                    color: AppTheme.brandBlue,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Text(
                     strings.privacyConsentTitle,
-                    style: theme.textTheme.titleLarge,
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
               ],
@@ -45,7 +72,10 @@ class _DpdpConsentSheet extends ConsumerWidget {
             const SizedBox(height: AppSpacing.md),
             Text(
               strings.privacyConsentBody,
-              style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: AppTheme.inkMuted,
+                    height: 1.45,
+                  ),
             ),
             const SizedBox(height: AppSpacing.xl),
             ElevatedButton(

@@ -75,6 +75,7 @@ final class DrawImageCommand extends RenderCommand {
     super.layerIndex = -1,
     required this.assetId,
     required this.fit,
+    this.bind = 'photo',
     this.shape = ShapeKind.rect,
     this.borderColorHex,
     this.borderWidthPx = 0,
@@ -82,6 +83,7 @@ final class DrawImageCommand extends RenderCommand {
 
   final String assetId;
   final ImageFit fit;
+  final String bind;
   final ShapeKind shape;
   final String? borderColorHex;
   final double borderWidthPx;
@@ -136,6 +138,7 @@ class SceneBuilder {
     required TextMeasurer measurer,
     ColorPalette? paletteOverride,
     String? textColorOverride,
+    Map<int, String> layerTextColors = const <int, String>{},
     ShapeKind? photoShapeOverride,
     double? photoBorderWidthOverride,
     Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
@@ -147,6 +150,14 @@ class SceneBuilder {
     if (textColorOverride != null && textColorOverride.trim().isNotEmpty) {
       ContrastResolver.parseHexColor(textColorOverride);
       safeTextColorHex = textColorOverride.trim().toUpperCase();
+    }
+    final Map<int, String> safeLayerTextColors = <int, String>{};
+    for (final MapEntry<int, String> entry in layerTextColors.entries) {
+      final String rawHex = entry.value.trim();
+      if (rawHex.isNotEmpty) {
+        ContrastResolver.parseHexColor(rawHex);
+        safeLayerTextColors[entry.key] = rawHex.toUpperCase();
+      }
     }
     final PixelSize pixelSize = LayoutEngine.canvasPixelSize(
       schema.size,
@@ -231,6 +242,7 @@ class SceneBuilder {
               layerIndex: i,
               assetId: safeAssetId,
               fit: layer.fit,
+              bind: layer.bind,
               shape: effectiveShape,
               borderColorHex: effectiveBorderHex,
               borderWidthPx: effectiveBorderFrac * minSide,
@@ -258,7 +270,9 @@ class SceneBuilder {
               bounds: bounds,
               layerIndex: i,
               text: safeText,
-              colorHex: safeTextColorHex ?? palette.resolve(layer.color),
+              colorHex: safeLayerTextColors[i] ??
+                  safeTextColorHex ??
+                  palette.resolve(layer.color),
               font: layer.font,
               fontSize: fit.fontSize,
               maxLines: layer.maxLines,

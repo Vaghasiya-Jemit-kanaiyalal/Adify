@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show listEquals, mapEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,22 +23,57 @@ import 'custom_textbox.dart';
 import 'editor_history.dart';
 
 /// Immutable snapshot tracked inside the editor's undo/redo stack.
+/// Captures text, colors, photo frames, positions/sizes, custom textboxes,
+/// link button config/positions, and picked-photo token IDs so Undo/Redo works
+/// across every editing action.
 class EditorSnapshot {
   const EditorSnapshot({
     required this.title,
     required this.texts,
     required this.paletteIndex,
     this.textColorOverride,
+    this.layerTextColors = const <int, String>{},
     this.photoShapeOverride,
     this.photoBorderWidthOverride,
+    this.layerOffsets = const <int, LayerOffset>{},
+    this.customTextBoxes = const <CustomTextBox>[],
+    this.photoTokens = const <String, int>{},
+    this.showOrderButtons = false,
+    this.linkStyle = OrderLinkStyle.button,
+    this.linkSize = OrderLinkSize.medium,
+    this.linkColorMode = OrderLinkColorMode.matchCard,
+    this.linkCustomColorHex,
+    this.websiteUrl = '',
+    this.swiggyUrl = '',
+    this.zomatoUrl = '',
+    this.websiteLabel = '',
+    this.swiggyLabel = '',
+    this.zomatoLabel = '',
+    this.linkRects = const <OrderLinkType, (double, double, double, double)>{},
   });
 
   final String title;
   final Map<String, String> texts;
   final int paletteIndex;
   final String? textColorOverride;
+  final Map<int, String> layerTextColors;
   final ShapeKind? photoShapeOverride;
   final double? photoBorderWidthOverride;
+  final Map<int, LayerOffset> layerOffsets;
+  final List<CustomTextBox> customTextBoxes;
+  final Map<String, int> photoTokens;
+  final bool showOrderButtons;
+  final OrderLinkStyle linkStyle;
+  final OrderLinkSize linkSize;
+  final OrderLinkColorMode linkColorMode;
+  final String? linkCustomColorHex;
+  final String websiteUrl;
+  final String swiggyUrl;
+  final String zomatoUrl;
+  final String websiteLabel;
+  final String swiggyLabel;
+  final String zomatoLabel;
+  final Map<OrderLinkType, (double, double, double, double)> linkRects;
 
   EditorSnapshot copyWith({
     String? title,
@@ -45,10 +81,27 @@ class EditorSnapshot {
     int? paletteIndex,
     String? textColorOverride,
     bool clearTextColor = false,
+    Map<int, String>? layerTextColors,
     ShapeKind? photoShapeOverride,
     bool clearPhotoShape = false,
     double? photoBorderWidthOverride,
     bool clearPhotoBorder = false,
+    Map<int, LayerOffset>? layerOffsets,
+    List<CustomTextBox>? customTextBoxes,
+    Map<String, int>? photoTokens,
+    bool? showOrderButtons,
+    OrderLinkStyle? linkStyle,
+    OrderLinkSize? linkSize,
+    OrderLinkColorMode? linkColorMode,
+    String? linkCustomColorHex,
+    bool clearLinkCustomColor = false,
+    String? websiteUrl,
+    String? swiggyUrl,
+    String? zomatoUrl,
+    String? websiteLabel,
+    String? swiggyLabel,
+    String? zomatoLabel,
+    Map<OrderLinkType, (double, double, double, double)>? linkRects,
   }) {
     return EditorSnapshot(
       title: title ?? this.title,
@@ -56,11 +109,29 @@ class EditorSnapshot {
       paletteIndex: paletteIndex ?? this.paletteIndex,
       textColorOverride:
           clearTextColor ? null : (textColorOverride ?? this.textColorOverride),
+      layerTextColors: layerTextColors ?? this.layerTextColors,
       photoShapeOverride:
           clearPhotoShape ? null : (photoShapeOverride ?? this.photoShapeOverride),
       photoBorderWidthOverride: clearPhotoBorder
           ? null
           : (photoBorderWidthOverride ?? this.photoBorderWidthOverride),
+      layerOffsets: layerOffsets ?? this.layerOffsets,
+      customTextBoxes: customTextBoxes ?? this.customTextBoxes,
+      photoTokens: photoTokens ?? this.photoTokens,
+      showOrderButtons: showOrderButtons ?? this.showOrderButtons,
+      linkStyle: linkStyle ?? this.linkStyle,
+      linkSize: linkSize ?? this.linkSize,
+      linkColorMode: linkColorMode ?? this.linkColorMode,
+      linkCustomColorHex: clearLinkCustomColor
+          ? null
+          : (linkCustomColorHex ?? this.linkCustomColorHex),
+      websiteUrl: websiteUrl ?? this.websiteUrl,
+      swiggyUrl: swiggyUrl ?? this.swiggyUrl,
+      zomatoUrl: zomatoUrl ?? this.zomatoUrl,
+      websiteLabel: websiteLabel ?? this.websiteLabel,
+      swiggyLabel: swiggyLabel ?? this.swiggyLabel,
+      zomatoLabel: zomatoLabel ?? this.zomatoLabel,
+      linkRects: linkRects ?? this.linkRects,
     );
   }
 
@@ -69,20 +140,28 @@ class EditorSnapshot {
     if (other is! EditorSnapshot) {
       return false;
     }
-    if (other.title != title ||
-        other.paletteIndex != paletteIndex ||
-        other.textColorOverride != textColorOverride ||
-        other.photoShapeOverride != photoShapeOverride ||
-        other.photoBorderWidthOverride != photoBorderWidthOverride ||
-        other.texts.length != texts.length) {
-      return false;
-    }
-    for (final MapEntry<String, String> e in texts.entries) {
-      if (other.texts[e.key] != e.value) {
-        return false;
-      }
-    }
-    return true;
+    return other.title == title &&
+        other.paletteIndex == paletteIndex &&
+        other.textColorOverride == textColorOverride &&
+        other.photoShapeOverride == photoShapeOverride &&
+        other.photoBorderWidthOverride == photoBorderWidthOverride &&
+        other.showOrderButtons == showOrderButtons &&
+        other.linkStyle == linkStyle &&
+        other.linkSize == linkSize &&
+        other.linkColorMode == linkColorMode &&
+        other.linkCustomColorHex == linkCustomColorHex &&
+        other.websiteUrl == websiteUrl &&
+        other.swiggyUrl == swiggyUrl &&
+        other.zomatoUrl == zomatoUrl &&
+        other.websiteLabel == websiteLabel &&
+        other.swiggyLabel == swiggyLabel &&
+        other.zomatoLabel == zomatoLabel &&
+        mapEquals(other.texts, texts) &&
+        mapEquals(other.layerTextColors, layerTextColors) &&
+        mapEquals(other.layerOffsets, layerOffsets) &&
+        listEquals(other.customTextBoxes, customTextBoxes) &&
+        mapEquals(other.photoTokens, photoTokens) &&
+        mapEquals(other.linkRects, linkRects);
   }
 
   @override
@@ -93,6 +172,19 @@ class EditorSnapshot {
         photoShapeOverride,
         photoBorderWidthOverride,
         texts.length,
+        layerTextColors.length,
+        layerOffsets.length,
+        customTextBoxes.length,
+        photoTokens.length,
+        showOrderButtons,
+        linkStyle,
+        linkSize,
+        linkColorMode,
+        linkCustomColorHex,
+        websiteUrl,
+        swiggyUrl,
+        zomatoUrl,
+        linkRects.length,
       );
 }
 
@@ -155,7 +247,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   TemplateCatalogItem? _template;
   EditorHistory<EditorSnapshot>? _history;
-  ui.Image? _photoImage;
+  // Retained decoded photos keyed by monotonic token so Undo/Redo restores
+  // replaced or removed photos instantaneously (disposed on exit).
+  final Map<int, ui.Image> _photoArchive = <int, ui.Image>{};
+  int _nextPhotoToken = 1;
+  String _activePhotoBind = 'photo';
   String? _designId;
   int _revision = 0;
   int _activeTool = 0; // 0 = Text, 1 = Colors, 2 = Photo, 3 = Links
@@ -175,6 +271,136 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   int? _selectedLayerIndex;
   String? _selectedCustomBoxId;
 
+  // Coalescing trackers for word/drag-level Undo instead of 1-char / 1-px steps.
+  String? _lastCoalesceKey;
+  DateTime? _lastCoalesceAt;
+
+  List<String> get _imageSlotBinds {
+    final TemplateCatalogItem? tpl = _template;
+    if (tpl == null) {
+      return const <String>['photo'];
+    }
+    final List<String> binds = <String>[];
+    for (final TemplateLayer layer in tpl.schema.layers) {
+      if (layer is ImageLayer && !binds.contains(layer.bind)) {
+        binds.add(layer.bind);
+      }
+    }
+    return binds.isEmpty ? const <String>['photo'] : binds;
+  }
+
+  Map<String, ui.Image> _activePhotoMap(EditorSnapshot snap) {
+    final Map<String, ui.Image> map = <String, ui.Image>{};
+    for (final MapEntry<String, int> e in snap.photoTokens.entries) {
+      final ui.Image? img = _photoArchive[e.value];
+      if (img != null) {
+        map[e.key] = img;
+      }
+    }
+    return map;
+  }
+
+  EditorSnapshot _snapshotWithRuntimeState(EditorSnapshot base) {
+    return base.copyWith(
+      layerOffsets: Map<int, LayerOffset>.unmodifiable(_layerOffsets),
+      customTextBoxes: List<CustomTextBox>.unmodifiable(_customTextBoxes),
+      showOrderButtons: _showOrderButtons,
+      linkStyle: _linkStyle,
+      linkSize: _linkSize,
+      linkColorMode: _linkColorMode,
+      linkCustomColorHex: _linkCustomColorHex,
+      clearLinkCustomColor: _linkCustomColorHex == null,
+      websiteUrl: _websiteUrl,
+      swiggyUrl: _swiggyUrl,
+      zomatoUrl: _zomatoUrl,
+      websiteLabel: _websiteLabel,
+      swiggyLabel: _swiggyLabel,
+      zomatoLabel: _zomatoLabel,
+      linkRects:
+          Map<OrderLinkType, (double, double, double, double)>.unmodifiable(
+        _linkRects,
+      ),
+    );
+  }
+
+  void _restoreRuntimeFromSnapshot(EditorSnapshot snap) {
+    _layerOffsets = Map<int, LayerOffset>.from(snap.layerOffsets);
+    _customTextBoxes = List<CustomTextBox>.from(snap.customTextBoxes);
+    _showOrderButtons = snap.showOrderButtons;
+    _linkStyle = snap.linkStyle;
+    _linkSize = snap.linkSize;
+    _linkColorMode = snap.linkColorMode;
+    _linkCustomColorHex = snap.linkCustomColorHex;
+    _websiteUrl = snap.websiteUrl;
+    _swiggyUrl = snap.swiggyUrl;
+    _zomatoUrl = snap.zomatoUrl;
+    _websiteLabel = snap.websiteLabel;
+    _swiggyLabel = snap.swiggyLabel;
+    _zomatoLabel = snap.zomatoLabel;
+    _linkRects =
+        Map<OrderLinkType, (double, double, double, double)>.from(snap.linkRects);
+    _selectedLayerIndex = null;
+    _selectedCustomBoxId = null;
+    _selectedOrderLinkType = null;
+  }
+
+  void _commitHistory(
+    EditorSnapshot next, {
+    String? coalesceKey,
+    Duration window = const Duration(milliseconds: 700),
+  }) {
+    final EditorHistory<EditorSnapshot>? h = _history;
+    if (h == null) {
+      return;
+    }
+    final DateTime now = DateTime.now();
+    final bool shouldCoalesce = coalesceKey != null &&
+        _lastCoalesceKey == coalesceKey &&
+        _lastCoalesceAt != null &&
+        now.difference(_lastCoalesceAt!) <= window;
+    if (shouldCoalesce) {
+      h.replaceCurrent(next);
+    } else {
+      h.push(next);
+    }
+    _lastCoalesceKey = coalesceKey;
+    _lastCoalesceAt = now;
+  }
+
+  void _undo() {
+    final EditorHistory<EditorSnapshot>? h = _history;
+    if (h == null || !h.canUndo) {
+      return;
+    }
+    final EditorSnapshot? prev = h.undo();
+    if (prev == null) {
+      return;
+    }
+    _lastCoalesceKey = null;
+    _lastCoalesceAt = null;
+    setState(() {
+      _restoreRuntimeFromSnapshot(prev);
+      _textResetTick++;
+    });
+  }
+
+  void _redo() {
+    final EditorHistory<EditorSnapshot>? h = _history;
+    if (h == null || !h.canRedo) {
+      return;
+    }
+    final EditorSnapshot? next = h.redo();
+    if (next == null) {
+      return;
+    }
+    _lastCoalesceKey = null;
+    _lastCoalesceAt = null;
+    setState(() {
+      _restoreRuntimeFromSnapshot(next);
+      _textResetTick++;
+    });
+  }
+
   void _setZoom(double target) {
     final double clamped = target.clamp(0.6, 3.5);
     setState(() {
@@ -185,6 +411,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   }
 
   void _onDragLayerDelta(int layerIndex, double dxFrac, double dyFrac) {
+    final EditorHistory<EditorSnapshot>? h = _history;
+    if (h == null) {
+      return;
+    }
     final LayerOffset current = _layerOffsets[layerIndex] ?? LayerOffset.zero;
     final LayerOffset updated = LayerOffset(
       dx: current.dx + dxFrac,
@@ -195,6 +425,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     setState(() {
       _layerOffsets = Map<int, LayerOffset>.from(_layerOffsets)
         ..[layerIndex] = updated;
+      _commitHistory(
+        _snapshotWithRuntimeState(h.current),
+        coalesceKey: 'drag_layer_$layerIndex',
+        window: const Duration(milliseconds: 500),
+      );
     });
   }
 
@@ -205,6 +440,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     double dwFrac,
     double dhFrac,
   ) {
+    final EditorHistory<EditorSnapshot>? h = _history;
+    if (h == null) {
+      return;
+    }
     final LayerOffset current = _layerOffsets[layerIndex] ?? LayerOffset.zero;
     final LayerOffset updated = LayerOffset(
       dx: current.dx + dxFrac,
@@ -215,10 +454,19 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     setState(() {
       _layerOffsets = Map<int, LayerOffset>.from(_layerOffsets)
         ..[layerIndex] = updated;
+      _commitHistory(
+        _snapshotWithRuntimeState(h.current),
+        coalesceKey: 'resize_layer_$layerIndex',
+        window: const Duration(milliseconds: 500),
+      );
     });
   }
 
   void _onResizeCustomBoxDelta(String boxId, double sizeDelta) {
+    final EditorHistory<EditorSnapshot>? h = _history;
+    if (h == null) {
+      return;
+    }
     setState(() {
       _customTextBoxes = _customTextBoxes
           .map(
@@ -227,10 +475,19 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                 : b,
           )
           .toList(growable: false);
+      _commitHistory(
+        _snapshotWithRuntimeState(h.current),
+        coalesceKey: 'resize_tb_$boxId',
+        window: const Duration(milliseconds: 500),
+      );
     });
   }
 
   void _onDragCustomBoxDelta(String boxId, double dxFrac, double dyFrac) {
+    final EditorHistory<EditorSnapshot>? h = _history;
+    if (h == null) {
+      return;
+    }
     setState(() {
       _customTextBoxes = _customTextBoxes
           .map(
@@ -238,10 +495,19 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                 b.id == boxId ? b.copyWith(x: b.x + dxFrac, y: b.y + dyFrac) : b,
           )
           .toList(growable: false);
+      _commitHistory(
+        _snapshotWithRuntimeState(h.current),
+        coalesceKey: 'drag_tb_$boxId',
+        window: const Duration(milliseconds: 500),
+      );
     });
   }
 
   void _addCustomTextBox() {
+    final EditorHistory<EditorSnapshot>? h = _history;
+    if (h == null) {
+      return;
+    }
     if (_customTextBoxes.length >= CustomTextBox.maxBoxes) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Maximum 12 extra textboxes per design.')),
@@ -263,18 +529,31 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       _selectedLayerIndex = null;
       _selectedCustomBoxId = id;
       _moveMode = true;
+      _commitHistory(_snapshotWithRuntimeState(h.current));
     });
   }
 
-  void _updateCustomTextBox(CustomTextBox updated) {
+  void _updateCustomTextBox(CustomTextBox updated, {String? coalesceKey}) {
+    final EditorHistory<EditorSnapshot>? h = _history;
+    if (h == null) {
+      return;
+    }
     setState(() {
       _customTextBoxes = _customTextBoxes
           .map((CustomTextBox b) => b.id == updated.id ? updated : b)
           .toList(growable: false);
+      _commitHistory(
+        _snapshotWithRuntimeState(h.current),
+        coalesceKey: coalesceKey,
+      );
     });
   }
 
   void _deleteCustomTextBox(String boxId) {
+    final EditorHistory<EditorSnapshot>? h = _history;
+    if (h == null) {
+      return;
+    }
     setState(() {
       _customTextBoxes = _customTextBoxes
           .where((CustomTextBox b) => b.id != boxId)
@@ -282,6 +561,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       if (_selectedCustomBoxId == boxId) {
         _selectedCustomBoxId = null;
       }
+      _commitHistory(_snapshotWithRuntimeState(h.current));
     });
   }
 
@@ -339,10 +619,19 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     double wFrac,
     double hFrac,
   ) {
+    final EditorHistory<EditorSnapshot>? h = _history;
+    if (h == null) {
+      return;
+    }
     setState(() {
       _linkRects = Map<OrderLinkType, (double, double, double, double)>.from(
         _linkRects,
       )..[type] = (xFrac, yFrac, wFrac, hFrac);
+      _commitHistory(
+        _snapshotWithRuntimeState(h.current),
+        coalesceKey: 'link_rect_${type.name}',
+        window: const Duration(milliseconds: 500),
+      );
     });
   }
 
@@ -370,7 +659,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   @override
   void dispose() {
     _transformCtrl.dispose();
-    _photoImage?.dispose();
+    for (final ui.Image img in _photoArchive.values) {
+      img.dispose();
+    }
+    _photoArchive.clear();
     super.dispose();
   }
 
@@ -444,7 +736,12 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       next[key] = clean;
     }
     setState(() {
-      h.push(h.current.copyWith(texts: Map<String, String>.unmodifiable(next)));
+      _commitHistory(
+        _snapshotWithRuntimeState(
+          h.current.copyWith(texts: Map<String, String>.unmodifiable(next)),
+        ),
+        coalesceKey: 'text_$key',
+      );
     });
   }
 
@@ -454,21 +751,49 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       return;
     }
     setState(() {
-      h.push(h.current.copyWith(paletteIndex: index));
+      _commitHistory(
+        _snapshotWithRuntimeState(h.current.copyWith(paletteIndex: index)),
+      );
     });
   }
 
-  void _selectTextColor(String? hex) {
+  void _selectTextColor(String? hex, {int? targetLayerIndex}) {
     final EditorHistory<EditorSnapshot>? h = _history;
     if (h == null) {
       return;
     }
     setState(() {
-      h.push(
-        hex == null
-            ? h.current.copyWith(clearTextColor: true)
-            : h.current.copyWith(textColorOverride: hex),
-      );
+      if (targetLayerIndex != null) {
+        final Map<int, String> next =
+            Map<int, String>.from(h.current.layerTextColors);
+        if (hex == null) {
+          next.remove(targetLayerIndex);
+        } else {
+          next[targetLayerIndex] = hex;
+        }
+        _commitHistory(
+          _snapshotWithRuntimeState(
+            h.current.copyWith(
+              layerTextColors: Map<int, String>.unmodifiable(next),
+            ),
+          ),
+        );
+      } else {
+        // "All text" clears any per-layer overrides so the global choice applies cleanly.
+        _commitHistory(
+          _snapshotWithRuntimeState(
+            hex == null
+                ? h.current.copyWith(
+                    clearTextColor: true,
+                    layerTextColors: const <int, String>{},
+                  )
+                : h.current.copyWith(
+                    textColorOverride: hex,
+                    layerTextColors: const <int, String>{},
+                  ),
+          ),
+        );
+      }
     });
   }
 
@@ -478,10 +803,12 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       return;
     }
     setState(() {
-      h.push(
-        shape == null
-            ? h.current.copyWith(clearPhotoShape: true)
-            : h.current.copyWith(photoShapeOverride: shape),
+      _commitHistory(
+        _snapshotWithRuntimeState(
+          shape == null
+              ? h.current.copyWith(clearPhotoShape: true)
+              : h.current.copyWith(photoShapeOverride: shape),
+        ),
       );
     });
   }
@@ -492,15 +819,22 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       return;
     }
     setState(() {
-      h.push(
-        widthFrac == null
-            ? h.current.copyWith(clearPhotoBorder: true)
-            : h.current.copyWith(photoBorderWidthOverride: widthFrac),
+      _commitHistory(
+        _snapshotWithRuntimeState(
+          widthFrac == null
+              ? h.current.copyWith(clearPhotoBorder: true)
+              : h.current.copyWith(photoBorderWidthOverride: widthFrac),
+        ),
       );
     });
   }
 
-  Future<void> _pickPhoto() async {
+  Future<void> _pickPhoto({String? bind}) async {
+    final EditorHistory<EditorSnapshot>? h = _history;
+    if (h == null) {
+      return;
+    }
+    final String targetBind = bind ?? _activePhotoBind;
     final XFile? file = await _picker.pickImage(
       source: ImageSource.gallery,
       maxWidth: 2048,
@@ -533,9 +867,39 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       frame.image.dispose();
       return;
     }
+    final int token = _nextPhotoToken++;
+    _photoArchive[token] = frame.image;
+    final Map<String, int> nextTokens = Map<String, int>.from(
+      h.current.photoTokens,
+    )..[targetBind] = token;
     setState(() {
-      _photoImage?.dispose();
-      _photoImage = frame.image;
+      _activePhotoBind = targetBind;
+      _commitHistory(
+        _snapshotWithRuntimeState(
+          h.current.copyWith(
+            photoTokens: Map<String, int>.unmodifiable(nextTokens),
+          ),
+        ),
+      );
+    });
+  }
+
+  void _removePhoto(String bind) {
+    final EditorHistory<EditorSnapshot>? h = _history;
+    if (h == null) {
+      return;
+    }
+    final Map<String, int> nextTokens = Map<String, int>.from(
+      h.current.photoTokens,
+    )..remove(bind);
+    setState(() {
+      _commitHistory(
+        _snapshotWithRuntimeState(
+          h.current.copyWith(
+            photoTokens: Map<String, int>.unmodifiable(nextTokens),
+          ),
+        ),
+      );
     });
   }
 
@@ -593,11 +957,15 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   }
 
   TemplateBindings _currentBindings(EditorSnapshot snap) {
+    final Map<String, String> imageIds = <String, String>{};
+    for (final MapEntry<String, int> e in snap.photoTokens.entries) {
+      if (_photoArchive.containsKey(e.value)) {
+        imageIds[e.key] = 'local_photo_${e.value}';
+      }
+    }
     return TemplateBindings(
       texts: snap.texts,
-      imageAssetIds: _photoImage != null
-          ? const <String, String>{'photo': 'local_picked_photo'}
-          : const <String, String>{},
+      imageAssetIds: imageIds,
     );
   }
 
@@ -619,12 +987,13 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
             ? null
             : _palettePresets[h.current.paletteIndex],
         textColorOverride: h.current.textColorOverride,
+        layerTextColors: h.current.layerTextColors,
         photoShapeOverride: h.current.photoShapeOverride,
         photoBorderWidthOverride: h.current.photoBorderWidthOverride,
         layerOffsets: _layerOffsets,
         customTextBoxes: _customTextBoxes,
         orderLinkBar: _validatedOrderLinkBar,
-        photoImage: _photoImage,
+        photoImages: _activePhotoMap(h.current),
         applyWatermark: !isPro,
       );
       _showExportSuccess(result);
@@ -659,11 +1028,12 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
             ? null
             : _palettePresets[h.current.paletteIndex],
         textColorOverride: h.current.textColorOverride,
+        layerTextColors: h.current.layerTextColors,
         photoShapeOverride: h.current.photoShapeOverride,
         photoBorderWidthOverride: h.current.photoBorderWidthOverride,
         layerOffsets: _layerOffsets,
         orderLinkBar: _validatedOrderLinkBar,
-        photoImage: _photoImage,
+        photoImages: _activePhotoMap(h.current),
         applyWatermark: !isPro,
       );
       _showExportSuccess(result);
@@ -719,10 +1089,11 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
             ? null
             : _palettePresets[h.current.paletteIndex],
         textColorOverride: h.current.textColorOverride,
+        layerTextColors: h.current.layerTextColors,
         photoShapeOverride: h.current.photoShapeOverride,
         photoBorderWidthOverride: h.current.photoBorderWidthOverride,
         orderLinkBar: _validatedOrderLinkBar,
-        photoImage: _photoImage,
+        photoImages: _activePhotoMap(h.current),
         applyWatermark: !isPro,
         onExportPrint: (ExportFormat fmt) {
           Navigator.of(ctx).pop();
@@ -751,22 +1122,12 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         actions: <Widget>[
           IconButton(
             tooltip: 'Undo',
-            onPressed: (h?.canUndo ?? false)
-                ? () => setState(() {
-                      h?.undo();
-                      _textResetTick++;
-                    })
-                : null,
+            onPressed: (h?.canUndo ?? false) ? _undo : null,
             icon: const Icon(Icons.undo),
           ),
           IconButton(
             tooltip: 'Redo',
-            onPressed: (h?.canRedo ?? false)
-                ? () => setState(() {
-                      h?.redo();
-                      _textResetTick++;
-                    })
-                : null,
+            onPressed: (h?.canRedo ?? false) ? _redo : null,
             icon: const Icon(Icons.redo),
           ),
           IconButton(
@@ -823,13 +1184,25 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                       : _palettePresets[h.current.paletteIndex],
                                   textColorOverride:
                                       h.current.textColorOverride,
+                                  layerTextColors: h.current.layerTextColors,
                                   photoShapeOverride:
                                       h.current.photoShapeOverride,
                                   photoBorderWidthOverride:
                                       h.current.photoBorderWidthOverride,
                                   layerOffsets: _layerOffsets,
                                   customTextBoxes: _customTextBoxes,
-                                  photoImage: _photoImage,
+                                  photoImages: _activePhotoMap(h.current),
+                                  onTapImageSlot: (String bind) {
+                                    final bool hasSlotPhoto =
+                                        h.current.photoTokens.containsKey(bind);
+                                    setState(() {
+                                      _activePhotoBind = bind;
+                                      _activeTool = 2; // Open Photo tab for this slot
+                                    });
+                                    if (!hasSlotPhoto) {
+                                      _pickPhoto(bind: bind);
+                                    }
+                                  },
                                   orderLinkBar: _validatedOrderLinkBar,
                                   selectedOrderLinkType: _selectedOrderLinkType,
                                   onTapOrderLink: _handleTapOrderLink,
@@ -932,6 +1305,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                         _linkRects = <OrderLinkType,
                                             (double, double, double, double)>{};
                                         _selectedOrderLinkType = null;
+                                        _commitHistory(
+                                          _snapshotWithRuntimeState(h.current),
+                                        );
                                       }),
                                     ),
                                   ],
@@ -1003,30 +1379,51 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                   customTextBoxes: _customTextBoxes,
                                   onChanged: _updateText,
                                   onAddCustomBox: _addCustomTextBox,
-                                  onUpdateCustomBox: _updateCustomTextBox,
+                                  onUpdateCustomBox: (CustomTextBox updated) =>
+                                      _updateCustomTextBox(
+                                    updated,
+                                    coalesceKey: 'edit_tb_${updated.id}',
+                                  ),
                                   onDeleteCustomBox: _deleteCustomTextBox,
                                 ),
                               1 => _ColorsToolPanel(
+                                  schema: tpl.schema,
+                                  texts: h.current.texts,
                                   presets: _palettePresets,
                                   selectedIndex: h.current.paletteIndex,
+                                  selectedLayerIndex: _selectedLayerIndex,
                                   selectedTextColor: h.current.textColorOverride,
+                                  layerTextColors: h.current.layerTextColors,
                                   onSelect: _selectPalette,
-                                  onSelectTextColor: _selectTextColor,
+                                  onSelectLayer: (int? idx) => setState(() {
+                                    _selectedLayerIndex = idx;
+                                    if (idx != null) {
+                                      _selectedOrderLinkType = null;
+                                      _selectedCustomBoxId = null;
+                                    }
+                                  }),
+                                  onSelectTextColor: (String? hex, {int? layerIndex}) =>
+                                      _selectTextColor(
+                                    hex,
+                                    targetLayerIndex: layerIndex,
+                                  ),
                                 ),
                               2 => _PhotoToolPanel(
-                                  hasPhoto: _photoImage != null,
+                                  slotBinds: _imageSlotBinds,
+                                  activeBind: _activePhotoBind,
+                                  populatedBinds: h.current.photoTokens.keys.toSet(),
                                   selectedShape: h.current.photoShapeOverride,
                                   selectedBorder:
                                       h.current.photoBorderWidthOverride,
-                                  onPick: _pickPhoto,
-                                  onRemove: () => setState(() {
-                                    _photoImage?.dispose();
-                                    _photoImage = null;
-                                  }),
+                                  onSelectSlot: (String bind) =>
+                                      setState(() => _activePhotoBind = bind),
+                                  onPick: () => _pickPhoto(bind: _activePhotoBind),
+                                  onRemove: () => _removePhoto(_activePhotoBind),
                                   onSelectShape: _selectPhotoShape,
                                   onSelectBorder: _selectPhotoBorder,
                                 ),
                               _ => _LinksToolPanel(
+                                  resetTick: _textResetTick,
                                   enabled: _showOrderButtons,
                                   style: _linkStyle,
                                   size: _linkSize,
@@ -1038,18 +1435,40 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                   websiteLabel: _websiteLabel,
                                   swiggyLabel: _swiggyLabel,
                                   zomatoLabel: _zomatoLabel,
-                                  onToggle: (bool v) =>
-                                      setState(() => _showOrderButtons = v),
+                                  onToggle: (bool v) => setState(() {
+                                    _showOrderButtons = v;
+                                    _commitHistory(
+                                      _snapshotWithRuntimeState(h.current),
+                                    );
+                                  }),
                                   onStyleChanged: (OrderLinkStyle s) =>
-                                      setState(() => _linkStyle = s),
+                                      setState(() {
+                                    _linkStyle = s;
+                                    _commitHistory(
+                                      _snapshotWithRuntimeState(h.current),
+                                    );
+                                  }),
                                   onSizeChanged: (OrderLinkSize sz) =>
-                                      setState(() => _linkSize = sz),
+                                      setState(() {
+                                    _linkSize = sz;
+                                    _commitHistory(
+                                      _snapshotWithRuntimeState(h.current),
+                                    );
+                                  }),
                                   onColorModeChanged: (OrderLinkColorMode m) =>
-                                      setState(() => _linkColorMode = m),
+                                      setState(() {
+                                    _linkColorMode = m;
+                                    _commitHistory(
+                                      _snapshotWithRuntimeState(h.current),
+                                    );
+                                  }),
                                   onCustomColorChanged: (String hex) =>
                                       setState(() {
                                     _linkColorMode = OrderLinkColorMode.custom;
                                     _linkCustomColorHex = hex;
+                                    _commitHistory(
+                                      _snapshotWithRuntimeState(h.current),
+                                    );
                                   }),
                                   onUrlChanged: (OrderLinkType t, String v) {
                                     setState(() {
@@ -1065,6 +1484,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                           is ValidOrderLink) {
                                         _showOrderButtons = true;
                                       }
+                                      _commitHistory(
+                                        _snapshotWithRuntimeState(h.current),
+                                        coalesceKey: 'link_url_${t.name}',
+                                      );
                                     });
                                   },
                                   onLabelChanged: (OrderLinkType t, String v) {
@@ -1077,6 +1500,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                         case OrderLinkType.zomato:
                                           _zomatoLabel = v;
                                       }
+                                      _commitHistory(
+                                        _snapshotWithRuntimeState(h.current),
+                                        coalesceKey: 'link_label_${t.name}',
+                                      );
                                     });
                                   },
                                 ),
@@ -1252,6 +1679,7 @@ class _TextToolPanel extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: _CustomTextBoxEditorCard(
                 box: box,
+                resetTick: resetTick,
                 onChanged: onUpdateCustomBox,
                 onDelete: () => onDeleteCustomBox(box.id),
               ),
@@ -1269,7 +1697,8 @@ class _TextToolPanel extends StatelessWidget {
               return TextFormField(
                 key: ValueKey<String>('$key-$resetTick'),
                 initialValue: currentValue,
-                maxLines: multiline ? 5 : 1,
+                minLines: multiline ? 4 : 1,
+                maxLines: multiline ? 10 : 1,
                 keyboardType:
                     multiline ? TextInputType.multiline : TextInputType.text,
                 textInputAction:
@@ -1359,11 +1788,13 @@ class _StageIconBtn extends StatelessWidget {
 class _CustomTextBoxEditorCard extends StatelessWidget {
   const _CustomTextBoxEditorCard({
     required this.box,
+    required this.resetTick,
     required this.onChanged,
     required this.onDelete,
   });
 
   final CustomTextBox box;
+  final int resetTick;
   final void Function(CustomTextBox updated) onChanged;
   final VoidCallback onDelete;
 
@@ -1393,7 +1824,7 @@ class _CustomTextBoxEditorCard extends StatelessWidget {
             children: <Widget>[
               Expanded(
                 child: TextFormField(
-                  key: ValueKey<String>(box.id),
+                  key: ValueKey<String>('${box.id}-$resetTick'),
                   initialValue: box.text,
                   decoration: const InputDecoration(
                     labelText: 'Extra Textbox (drag on card)',
@@ -1460,18 +1891,38 @@ class _CustomTextBoxEditorCard extends StatelessWidget {
 
 class _ColorsToolPanel extends StatelessWidget {
   const _ColorsToolPanel({
+    required this.schema,
+    required this.texts,
     required this.presets,
     required this.selectedIndex,
+    required this.selectedLayerIndex,
     required this.selectedTextColor,
+    required this.layerTextColors,
     required this.onSelect,
+    required this.onSelectLayer,
     required this.onSelectTextColor,
   });
 
+  final TemplateSchema schema;
+  final Map<String, String> texts;
   final List<ColorPalette> presets;
   final int selectedIndex;
+  final int? selectedLayerIndex;
   final String? selectedTextColor;
+  final Map<int, String> layerTextColors;
   final void Function(int index) onSelect;
-  final void Function(String? hex) onSelectTextColor;
+  final void Function(int? layerIndex) onSelectLayer;
+  final void Function(String? hex, {int? layerIndex}) onSelectTextColor;
+
+  static String _shortLayerLabel(int index, TextLayer layer, Map<String, String> texts) {
+    final String raw = (texts[layer.bind] ?? layer.fallbackText)
+        .replaceAll('\n', ' ')
+        .trim();
+    if (raw.isEmpty) {
+      return layer.bind.split('.').last;
+    }
+    return raw.length > 18 ? '${raw.substring(0, 18)}…' : raw;
+  }
 
   static const List<(String?, String, int)> _textSwatches =
       <(String?, String, int)>[
@@ -1558,79 +2009,159 @@ class _ColorsToolPanel extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        Text(
-          'Text Color',
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: AppTheme.inkPrimary,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        SizedBox(
-          height: 58,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: _textSwatches.length,
-            separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
-            itemBuilder: (BuildContext context, int index) {
-              final (String? hex, String label, int colorValue) =
-                  _textSwatches[index];
-              final bool active = hex == selectedTextColor;
-              return InkWell(
-                borderRadius: BorderRadius.circular(AppRadii.control),
-                onTap: () => onSelectTextColor(hex),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+        Builder(
+          builder: (BuildContext context) {
+            final List<(int, TextLayer)> textLayers = <(int, TextLayer)>[
+              for (int i = 0; i < schema.layers.length; i++)
+                if (schema.layers[i] is TextLayer)
+                  (i, schema.layers[i] as TextLayer),
+            ];
+            final bool targetingSingle = selectedLayerIndex != null &&
+                textLayers.any(((int, TextLayer) e) => e.$1 == selectedLayerIndex);
+            final int? activeLayerIdx =
+                targetingSingle ? selectedLayerIndex : null;
+            final String? activeHex = activeLayerIdx != null
+                ? layerTextColors[activeLayerIdx]
+                : selectedTextColor;
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
                   children: <Widget>[
-                    Container(
-                      width: 36,
-                      height: 36,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Color(colorValue),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: active
-                              ? AppTheme.brandIndigo
-                              : AppTheme.borderStrong,
-                          width: active ? 3 : 1.2,
-                        ),
-                      ),
-                      child: hex == null
-                          ? const Icon(
-                              Icons.auto_fix_high,
-                              size: 16,
-                              color: Colors.white,
-                            )
-                          : (active
-                              ? Icon(
-                                  Icons.check,
-                                  size: 16,
-                                  color: hex == '#FFFFFF' ||
-                                          hex == '#FEF3C7' ||
-                                          hex == '#FACC15'
-                                      ? const Color(0xFF0F172A)
-                                      : Colors.white,
-                                )
-                              : null),
-                    ),
-                    const SizedBox(height: 2),
                     Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight:
-                            active ? FontWeight.w700 : FontWeight.w500,
-                        color: active
-                            ? AppTheme.brandIndigoDeep
-                            : AppTheme.inkMuted,
+                      'Text Color',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.inkPrimary,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.brandBlueSoft,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        activeLayerIdx != null
+                            ? 'Selected text only'
+                            : 'All text',
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.brandBlue,
+                        ),
                       ),
                     ),
                   ],
                 ),
-              );
-            },
-          ),
+                const SizedBox(height: AppSpacing.xs + 2),
+                SizedBox(
+                  height: 36,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: <Widget>[
+                      ChoiceChip(
+                        label: const Text(
+                          'All text',
+                          style: TextStyle(fontSize: 11),
+                        ),
+                        selected: activeLayerIdx == null,
+                        onSelected: (_) => onSelectLayer(null),
+                      ),
+                      for (final (int idx, TextLayer layer) in textLayers) ...<Widget>[
+                        const SizedBox(width: 6),
+                        ChoiceChip(
+                          label: Text(
+                            _shortLayerLabel(idx, layer, texts),
+                            style: const TextStyle(fontSize: 11),
+                          ),
+                          selected: activeLayerIdx == idx,
+                          onSelected: (_) => onSelectLayer(idx),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                SizedBox(
+                  height: 58,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: _textSwatches.length,
+                    separatorBuilder: (_, __) =>
+                        const SizedBox(width: AppSpacing.sm),
+                    itemBuilder: (BuildContext context, int index) {
+                      final (String? hex, String label, int colorValue) =
+                          _textSwatches[index];
+                      final bool active = hex == activeHex;
+                      return InkWell(
+                        borderRadius: BorderRadius.circular(AppRadii.control),
+                        onTap: () => onSelectTextColor(
+                          hex,
+                          layerIndex: activeLayerIdx,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Container(
+                              width: 36,
+                              height: 36,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: Color(colorValue),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: active
+                                      ? AppTheme.brandBlue
+                                      : AppTheme.borderStrong,
+                                  width: active ? 3 : 1.2,
+                                ),
+                              ),
+                              child: hex == null
+                                  ? const Icon(
+                                      Icons.auto_fix_high,
+                                      size: 16,
+                                      color: Colors.white,
+                                    )
+                                  : (active
+                                      ? Icon(
+                                          Icons.check,
+                                          size: 16,
+                                          color: hex == '#FFFFFF' ||
+                                                  hex == '#FEF3C7' ||
+                                                  hex == '#FACC15'
+                                              ? const Color(0xFF0F172A)
+                                              : Colors.white,
+                                        )
+                                      : null),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              label,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: active
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                color: active
+                                    ? AppTheme.brandBlueDeep
+                                    : AppTheme.inkMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ],
     );
@@ -1639,22 +2170,35 @@ class _ColorsToolPanel extends StatelessWidget {
 
 class _PhotoToolPanel extends StatelessWidget {
   const _PhotoToolPanel({
-    required this.hasPhoto,
+    required this.slotBinds,
+    required this.activeBind,
+    required this.populatedBinds,
     required this.selectedShape,
     required this.selectedBorder,
+    required this.onSelectSlot,
     required this.onPick,
     required this.onRemove,
     required this.onSelectShape,
     required this.onSelectBorder,
   });
 
-  final bool hasPhoto;
+  final List<String> slotBinds;
+  final String activeBind;
+  final Set<String> populatedBinds;
   final ShapeKind? selectedShape;
   final double? selectedBorder;
+  final void Function(String bind) onSelectSlot;
   final VoidCallback onPick;
   final VoidCallback onRemove;
   final void Function(ShapeKind? shape) onSelectShape;
   final void Function(double? widthFrac) onSelectBorder;
+
+  static String _slotLabel(String bind) => switch (bind) {
+        'photo' => 'Photo 1',
+        'secondaryPhoto' => 'Photo 2',
+        'business.logo' => 'Logo',
+        _ => bind,
+      };
 
   static const List<(ShapeKind?, String, IconData)> _shapeOptions =
       <(ShapeKind?, String, IconData)>[
@@ -1672,19 +2216,55 @@ class _PhotoToolPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final bool hasActivePhoto = populatedBinds.contains(activeBind);
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: <Widget>[
+        if (slotBinds.length > 1) ...<Widget>[
+          Text(
+            'Select Photo Frame (or tap directly on card)',
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: AppTheme.inkPrimary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs + 2),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: slotBinds.map((String bind) {
+              final bool selected = bind == activeBind;
+              final bool filled = populatedBinds.contains(bind);
+              return ChoiceChip(
+                avatar: Icon(
+                  filled ? Icons.check_circle : Icons.add_photo_alternate_outlined,
+                  size: 16,
+                  color: selected
+                      ? Colors.white
+                      : (filled ? AppTheme.success : AppTheme.inkSubtle),
+                ),
+                label: Text(_slotLabel(bind)),
+                selected: selected,
+                onSelected: (_) => onSelectSlot(bind),
+              );
+            }).toList(growable: false),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
         Row(
           children: <Widget>[
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: onPick,
                 icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
-                label: const Text('Pick Photo'),
+                label: Text(
+                  hasActivePhoto
+                      ? 'Replace ${_slotLabel(activeBind)}'
+                      : 'Add ${_slotLabel(activeBind)}',
+                ),
               ),
             ),
-            if (hasPhoto) ...<Widget>[
+            if (hasActivePhoto) ...<Widget>[
               const SizedBox(width: AppSpacing.sm),
               OutlinedButton.icon(
                 onPressed: onRemove,
@@ -1814,10 +2394,11 @@ class _ExportBottomSheet extends StatefulWidget {
     required this.bindings,
     required this.paletteOverride,
     required this.textColorOverride,
+    required this.layerTextColors,
     required this.photoShapeOverride,
     required this.photoBorderWidthOverride,
     required this.orderLinkBar,
-    required this.photoImage,
+    required this.photoImages,
     required this.applyWatermark,
     required this.onExportPrint,
     required this.onExportMockup,
@@ -1827,10 +2408,11 @@ class _ExportBottomSheet extends StatefulWidget {
   final TemplateBindings bindings;
   final ColorPalette? paletteOverride;
   final String? textColorOverride;
+  final Map<int, String> layerTextColors;
   final ShapeKind? photoShapeOverride;
   final double? photoBorderWidthOverride;
   final OrderLinkBarConfig orderLinkBar;
-  final ui.Image? photoImage;
+  final Map<String, ui.Image> photoImages;
   final bool applyWatermark;
   final void Function(ExportFormat format) onExportPrint;
   final void Function(MockupLayout layout, MockupBackdrop backdrop)
@@ -1854,6 +2436,7 @@ class _ExportBottomSheetState extends State<_ExportBottomSheet> {
       measurer: const FlutterTextMeasurer(),
       paletteOverride: widget.paletteOverride,
       textColorOverride: widget.textColorOverride,
+      layerTextColors: widget.layerTextColors,
       photoShapeOverride: widget.photoShapeOverride,
       photoBorderWidthOverride: widget.photoBorderWidthOverride,
       emitImagePlaceholders: true,
@@ -1927,7 +2510,7 @@ class _ExportBottomSheetState extends State<_ExportBottomSheet> {
                       backdrop: _backdrop,
                       linkPalette: widget.paletteOverride ?? widget.schema.colors,
                       orderLinkBar: widget.orderLinkBar,
-                      photoImage: widget.photoImage,
+                      photoImages: widget.photoImages,
                       applyWatermark: widget.applyWatermark,
                     ),
                   ),
@@ -1997,6 +2580,7 @@ class _ExportBottomSheetState extends State<_ExportBottomSheet> {
 
 class _LinksToolPanel extends StatelessWidget {
   const _LinksToolPanel({
+    required this.resetTick,
     required this.enabled,
     required this.style,
     required this.size,
@@ -2017,6 +2601,7 @@ class _LinksToolPanel extends StatelessWidget {
     required this.onLabelChanged,
   });
 
+  final int resetTick;
   final bool enabled;
   final OrderLinkStyle style;
   final OrderLinkSize size;
@@ -2117,7 +2702,7 @@ class _LinksToolPanel extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           TextFormField(
-            key: ValueKey<String>('link_${type.name}'),
+            key: ValueKey<String>('link_${type.name}-$resetTick'),
             initialValue: urlValue,
             keyboardType: TextInputType.url,
             decoration: InputDecoration(
@@ -2129,7 +2714,7 @@ class _LinksToolPanel extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xs + 2),
           TextFormField(
-            key: ValueKey<String>('label_${type.name}'),
+            key: ValueKey<String>('label_${type.name}-$resetTick'),
             initialValue: labelValue,
             maxLength: OrderLink.maxLabelLength,
             decoration: InputDecoration(

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/poster_mint_ui.dart';
 import '../consent/consent_sheet.dart';
 
 /// Phase 4 Phone OTP sign-in screen (`+91` India allowlist, DPDP consent gate,
@@ -104,43 +105,93 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppTheme.surfaceSubtle,
       appBar: AppBar(title: const Text('Phone Login (+91)')),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.all(AppSpacing.lg),
         children: <Widget>[
-          Text(
-            'Sign in with OTP to sync your shop designs across devices.',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          TextField(
-            controller: _phoneCtrl,
-            keyboardType: TextInputType.phone,
-            enabled: !_otpSent && !_busy,
-            decoration: const InputDecoration(labelText: 'Mobile (+91XXXXXXXXXX)'),
-          ),
-          if (_otpSent) ...<Widget>[
-            const SizedBox(height: AppSpacing.md),
-            TextField(
-              controller: _otpCtrl,
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              decoration: const InputDecoration(labelText: '6-digit OTP'),
-            ),
-          ],
-          if (_statusMessage != null) ...<Widget>[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              _statusMessage!,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: AppTheme.brandIndigo,
+          SoftCard(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: AppTheme.brandBlueSoft,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.sms_outlined,
+                      color: AppTheme.brandBlue,
+                      size: 24,
+                    ),
                   ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                const Text(
+                  'Sync your shop designs',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.inkPrimary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                const Text(
+                  'Sign in with OTP to back up and sync designs across devices.',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.inkMuted,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                TextField(
+                  controller: _phoneCtrl,
+                  keyboardType: TextInputType.phone,
+                  enabled: !_otpSent && !_busy,
+                  decoration: const InputDecoration(
+                    labelText: 'Mobile (+91XXXXXXXXXX)',
+                  ),
+                ),
+                if (_otpSent) ...<Widget>[
+                  const SizedBox(height: AppSpacing.md),
+                  TextField(
+                    controller: _otpCtrl,
+                    keyboardType: TextInputType.number,
+                    maxLength: 6,
+                    decoration: const InputDecoration(labelText: '6-digit OTP'),
+                  ),
+                ],
+                if (_statusMessage != null) ...<Widget>[
+                  const SizedBox(height: AppSpacing.sm),
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                    decoration: BoxDecoration(
+                      color: AppTheme.brandBlueSoft,
+                      borderRadius: BorderRadius.circular(AppRadii.control),
+                    ),
+                    child: Text(
+                      _statusMessage!,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.brandBlueDeep,
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.lg),
+                ElevatedButton(
+                  onPressed: _busy ? null : (_otpSent ? _verifyOtp : _sendOtp),
+                  child: Text(_otpSent ? 'Verify OTP' : 'Send OTP'),
+                ),
+              ],
             ),
-          ],
-          const SizedBox(height: AppSpacing.xl),
-          ElevatedButton(
-            onPressed: _busy ? null : (_otpSent ? _verifyOtp : _sendOtp),
-            child: Text(_otpSent ? 'Verify OTP' : 'Send OTP'),
           ),
         ],
       ),

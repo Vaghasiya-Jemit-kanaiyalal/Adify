@@ -28,6 +28,12 @@ class EditorHistory<T> {
     _redoStack.clear();
   }
 
+  /// Updates the current snapshot in-place (coalesces rapid typing/dragging so
+  /// one Undo press reverts a whole word or drag gesture like Canva).
+  void replaceCurrent(T next) {
+    _current = next;
+  }
+
   T? undo() {
     if (_undoStack.isEmpty) {
       return null;

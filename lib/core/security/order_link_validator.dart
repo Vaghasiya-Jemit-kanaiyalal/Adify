@@ -1,7 +1,7 @@
 /// Supported direct-action redirect buttons placed optionally at the bottom
 /// of a PosterMint card, poster, menu, or story.
 enum OrderLinkType {
-  website('Visit Website', 0xFF4338CA),
+  website('Visit Website', 0xFF2563EB),
   swiggy('Order on Swiggy', 0xFFFC8019),
   zomato('Order on Zomato', 0xFFE23744);
 

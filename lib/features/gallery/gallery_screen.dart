@@ -6,6 +6,7 @@ import 'package:postermint_renderer/postermint_renderer.dart';
 import '../../app/providers.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/poster_mint_ui.dart';
 import '../../data/contracts/models.dart';
 import 'scene_canvas.dart';
 
@@ -29,7 +30,6 @@ class GalleryScreen extends ConsumerWidget {
         ref.watch(templateGalleryProvider);
     final BusinessProfile? business =
         ref.watch(businessProfileProvider).valueOrNull;
-    final ThemeData theme = Theme.of(context);
 
     final Map<String, String> businessTexts = <String, String>{};
     if (business?.name.trim().isNotEmpty == true) {
@@ -49,11 +49,13 @@ class GalleryScreen extends ConsumerWidget {
     );
 
     return Scaffold(
+      backgroundColor: AppTheme.surfaceSubtle,
       appBar: AppBar(title: Text(strings.navTemplates)),
       body: Column(
         children: <Widget>[
-          SizedBox(
+          Container(
             height: 56,
+            color: AppTheme.surfaceWhite,
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.lg,
@@ -77,12 +79,13 @@ class GalleryScreen extends ConsumerWidget {
               },
             ),
           ),
+          const Divider(height: 1),
           Expanded(
             child: templatesAsync.when(
               data: (List<TemplateCatalogItem> items) => ListView.separated(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.lg,
-                  AppSpacing.sm,
+                  AppSpacing.md,
                   AppSpacing.lg,
                   AppSpacing.xl,
                 ),
@@ -91,88 +94,92 @@ class GalleryScreen extends ConsumerWidget {
                     SizedBox(height: idx == 0 ? AppSpacing.md : AppSpacing.lg),
                 itemBuilder: (BuildContext context, int index) {
                   if (index == 0) {
-                    return Row(
-                      children: <Widget>[
-                        Text(
-                          '${items.length} templates ready offline',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: AppTheme.inkMuted,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
+                    return Text(
+                      '${items.length} templates ready offline',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.inkMuted,
+                        fontWeight: FontWeight.w600,
+                      ),
                     );
                   }
                   final TemplateCatalogItem item = items[index - 1];
-                  return Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: <Widget>[
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(AppSpacing.md),
-                            decoration: BoxDecoration(
-                              color: AppTheme.surfaceStage,
-                              borderRadius:
-                                  BorderRadius.circular(AppRadii.control),
-                            ),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxHeight: 220),
-                              child: Center(
-                                child: SceneCanvas(
-                                  schema: item.schema,
-                                  bindings: _bindingsForItem(item, previewBindings),
-                                  dpi: 96,
-                                ),
+                  return SoftCard(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          decoration: BoxDecoration(
+                            color: AppTheme.surfaceTint,
+                            borderRadius:
+                                BorderRadius.circular(AppRadii.control + 2),
+                          ),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxHeight: 220),
+                            child: Center(
+                              child: SceneCanvas(
+                                schema: item.schema,
+                                bindings: _bindingsForItem(item, previewBindings),
+                                dpi: 96,
                               ),
                             ),
                           ),
-                          const SizedBox(height: AppSpacing.md),
-                          Row(
-                            children: <Widget>[
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: <Widget>[
-                                    Text(
-                                      item.title,
-                                      style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: <Widget>[
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(
+                                    item.title,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppTheme.inkPrimary,
                                     ),
-                                    const SizedBox(height: AppSpacing.xs),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: AppSpacing.sm,
-                                        vertical: 2,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppTheme.brandIndigoSoft,
-                                        borderRadius: BorderRadius.circular(
-                                          AppRadii.control,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        '${_formatBadge(item.format)} • ${_sizeSpec(item.schema.size)}',
-                                        style:
-                                            theme.textTheme.bodySmall?.copyWith(
-                                          color: AppTheme.brandIndigoDeep,
-                                          fontWeight: FontWeight.w600,
-                                        ),
+                                  ),
+                                  const SizedBox(height: 5),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 9,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppTheme.brandBlueSoft,
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Text(
+                                      '${_formatBadge(item.format)} • ${_sizeSpec(item.schema.size)}',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: AppTheme.brandBlue,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
-                              ElevatedButton(
-                                onPressed: () =>
-                                    context.push('/compose/${item.id}'),
-                                child: Text(strings.useTemplate),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                minimumSize: const Size(0, 40),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 14),
                               ),
-                            ],
-                          ),
-                        ],
-                      ),
+                              onPressed: () =>
+                                  context.push('/compose/${item.id}'),
+                              child: Text(strings.useTemplate),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   );
                 },
@@ -193,9 +200,6 @@ class GalleryScreen extends ConsumerWidget {
     final Map<String, String> texts = <String, String>{
       ...businessOverrides.texts,
     };
-    // Ensure original 3 templates (which omit fallbackText on some keys) always
-    // look populated in the preview while allowing newer templates to show
-    // their own tailored fallbackText.
     if (item.id == 'tpl_visiting_card_burger' ||
         item.id == 'tpl_offer_poster_momos' ||
         item.id == 'tpl_social_story_pizza') {

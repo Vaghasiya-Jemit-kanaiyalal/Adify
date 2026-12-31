@@ -163,6 +163,7 @@ void paintMockupCanvas({
   ColorPalette? linkPalette,
   OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
   ui.Image? photoImage,
+  Map<String, ui.Image> photoImages = const <String, ui.Image>{},
   bool applyWatermark = false,
 }) {
   _paintProceduralBackdrop(canvas, size, backdrop);
@@ -186,6 +187,7 @@ void paintMockupCanvas({
         rect: cardRect,
         scene: backScene,
         photoImage: photoImage,
+        photoImages: photoImages,
         linkPalette: linkPalette,
         orderLinkBar: orderLinkBar,
         angleDeg: 0,
@@ -216,6 +218,7 @@ void paintMockupCanvas({
         rect: topRect,
         scene: frontScene,
         photoImage: photoImage,
+        photoImages: photoImages,
         angleDeg: 0,
         cornerFrac: 0.055,
         shadowDarkness: darkness,
@@ -226,6 +229,7 @@ void paintMockupCanvas({
         rect: botRect,
         scene: backScene,
         photoImage: photoImage,
+        photoImages: photoImages,
         linkPalette: linkPalette,
         orderLinkBar: orderLinkBar,
         angleDeg: 0,
@@ -265,6 +269,7 @@ void paintMockupCanvas({
         rect: frontRect,
         scene: frontScene,
         photoImage: photoImage,
+        photoImages: photoImages,
         angleDeg: -14,
         cornerFrac: 0.055,
         shadowDarkness: darkness,
@@ -275,6 +280,7 @@ void paintMockupCanvas({
         rect: backRect,
         scene: backScene,
         photoImage: photoImage,
+        photoImages: photoImages,
         linkPalette: linkPalette,
         orderLinkBar: orderLinkBar,
         angleDeg: -14,
@@ -300,6 +306,7 @@ void _drawElevatedCard({
   required Rect rect,
   required RenderScene scene,
   required ui.Image? photoImage,
+  Map<String, ui.Image> photoImages = const <String, ui.Image>{},
   ColorPalette? linkPalette,
   OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
   required double angleDeg,
@@ -344,6 +351,7 @@ void _drawElevatedCard({
     canvas,
     scene,
     photoImage: photoImage,
+    photoImages: photoImages,
     applyWatermark: applyWatermark,
   );
   if (orderLinkBar.isNotEmpty) {
@@ -470,9 +478,9 @@ void _paintProceduralBackdrop(
             Alignment(-0.2, -0.3).withinRect(full),
             size.longestSide * 0.9,
             const <Color>[
-              Color(0xFF4338CA),
-              Color(0xFF1E1B4B),
-              Color(0xFF090D16),
+              Color(0xFF2563EB),
+              Color(0xFF1E3A8A),
+              Color(0xFF0F172A),
             ],
             const <double>[0.0, 0.52, 1.0],
           ),
@@ -490,6 +498,7 @@ class MockupPreviewPainter extends CustomPainter {
     this.linkPalette,
     this.orderLinkBar = const OrderLinkBarConfig(),
     this.photoImage,
+    this.photoImages = const <String, ui.Image>{},
     this.applyWatermark = false,
   });
 
@@ -500,6 +509,7 @@ class MockupPreviewPainter extends CustomPainter {
   final ColorPalette? linkPalette;
   final OrderLinkBarConfig orderLinkBar;
   final ui.Image? photoImage;
+  final Map<String, ui.Image> photoImages;
   final bool applyWatermark;
 
   @override
@@ -514,6 +524,7 @@ class MockupPreviewPainter extends CustomPainter {
       linkPalette: linkPalette,
       orderLinkBar: orderLinkBar,
       photoImage: photoImage,
+      photoImages: photoImages,
       applyWatermark: applyWatermark,
     );
   }
@@ -526,6 +537,7 @@ class MockupPreviewPainter extends CustomPainter {
         oldDelegate.frontScene != frontScene ||
         oldDelegate.backScene != backScene ||
         oldDelegate.photoImage != photoImage ||
+        oldDelegate.photoImages != photoImages ||
         oldDelegate.applyWatermark != applyWatermark;
   }
 }

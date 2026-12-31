@@ -49,12 +49,14 @@ class ExportService {
     required TemplateBindings bindings,
     ColorPalette? paletteOverride,
     String? textColorOverride,
+    Map<int, String> layerTextColors = const <int, String>{},
     ShapeKind? photoShapeOverride,
     double? photoBorderWidthOverride,
     Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
     List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
     OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
     ui.Image? photoImage,
+    Map<String, ui.Image> photoImages = const <String, ui.Image>{},
     int dpi = 300,
     bool applyWatermark = false,
   }) async {
@@ -64,6 +66,7 @@ class ExportService {
       measurer: const FlutterTextMeasurer(),
       paletteOverride: paletteOverride,
       textColorOverride: textColorOverride,
+      layerTextColors: layerTextColors,
       photoShapeOverride: photoShapeOverride,
       photoBorderWidthOverride: photoBorderWidthOverride,
       layerOffsets: layerOffsets,
@@ -81,6 +84,7 @@ class ExportService {
       canvas,
       scene,
       photoImage: photoImage,
+      photoImages: photoImages,
       applyWatermark: applyWatermark,
     );
     if (customTextBoxes.isNotEmpty) {
@@ -124,11 +128,13 @@ class ExportService {
     required MockupBackdrop backdrop,
     ColorPalette? paletteOverride,
     String? textColorOverride,
+    Map<int, String> layerTextColors = const <int, String>{},
     ShapeKind? photoShapeOverride,
     double? photoBorderWidthOverride,
     Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
     OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
     ui.Image? photoImage,
+    Map<String, ui.Image> photoImages = const <String, ui.Image>{},
     bool applyWatermark = false,
   }) async {
     final PixelSize outSize = layout == MockupLayout.singleHero
@@ -141,6 +147,7 @@ class ExportService {
       measurer: const FlutterTextMeasurer(),
       paletteOverride: paletteOverride,
       textColorOverride: textColorOverride,
+      layerTextColors: layerTextColors,
       photoShapeOverride: photoShapeOverride,
       photoBorderWidthOverride: photoBorderWidthOverride,
       layerOffsets: layerOffsets,
@@ -169,6 +176,7 @@ class ExportService {
       linkPalette: paletteOverride ?? schema.colors,
       orderLinkBar: orderLinkBar,
       photoImage: photoImage,
+      photoImages: photoImages,
       applyWatermark: applyWatermark,
     );
 
@@ -269,12 +277,14 @@ class ExportService {
     required TemplateBindings bindings,
     ColorPalette? paletteOverride,
     String? textColorOverride,
+    Map<int, String> layerTextColors = const <int, String>{},
     ShapeKind? photoShapeOverride,
     double? photoBorderWidthOverride,
     Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
     List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
     OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
     ui.Image? photoImage,
+    Map<String, ui.Image> photoImages = const <String, ui.Image>{},
     bool applyWatermark = false,
   }) async {
     final (Uint8List pngBytes, PixelSize px) = await renderPngBytes(
@@ -282,12 +292,14 @@ class ExportService {
       bindings: bindings,
       paletteOverride: paletteOverride,
       textColorOverride: textColorOverride,
+      layerTextColors: layerTextColors,
       photoShapeOverride: photoShapeOverride,
       photoBorderWidthOverride: photoBorderWidthOverride,
       layerOffsets: layerOffsets,
       customTextBoxes: customTextBoxes,
       orderLinkBar: orderLinkBar,
       photoImage: photoImage,
+      photoImages: photoImages,
       dpi: 300,
       applyWatermark: applyWatermark,
     );
@@ -335,11 +347,13 @@ class ExportService {
     required TemplateBindings bindings,
     ColorPalette? paletteOverride,
     String? textColorOverride,
+    Map<int, String> layerTextColors = const <int, String>{},
     ShapeKind? photoShapeOverride,
     double? photoBorderWidthOverride,
     Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
     OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
     ui.Image? photoImage,
+    Map<String, ui.Image> photoImages = const <String, ui.Image>{},
     bool applyWatermark = false,
   }) async {
     final (Uint8List pngBytes, PixelSize px) = await renderMockupPngBytes(
@@ -349,11 +363,13 @@ class ExportService {
       backdrop: backdrop,
       paletteOverride: paletteOverride,
       textColorOverride: textColorOverride,
+      layerTextColors: layerTextColors,
       photoShapeOverride: photoShapeOverride,
       photoBorderWidthOverride: photoBorderWidthOverride,
       layerOffsets: layerOffsets,
       orderLinkBar: orderLinkBar,
       photoImage: photoImage,
+      photoImages: photoImages,
       applyWatermark: applyWatermark,
     );
 

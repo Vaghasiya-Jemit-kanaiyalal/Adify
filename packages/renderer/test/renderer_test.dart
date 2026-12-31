@@ -384,5 +384,49 @@ void main() {
         greaterThan(base.commands.last.bounds.height),
       );
     });
+
+    test('applies independent layerTextColors per text layer and rejects invalid hex', () {
+      final Map<String, Object?> raw = _baseValidTemplate();
+      (raw['layers'] as List<Object?>).add(<String, Object?>{
+        'type': 'text',
+        'bind': 'business.tagline',
+        'box': <double>[0.1, 0.5, 0.8, 0.2],
+        'color': '#FFFFFF',
+        'font': 'NotoSans',
+        'maxLines': 1,
+        'autoFit': true,
+        'align': 'left',
+        'minFontSize': 10,
+        'maxFontSize': 24,
+      });
+      final TemplateSchema schema = TemplateValidator.parseJson(jsonEncode(raw));
+      final RenderScene scene = SceneBuilder.build(
+        schema: schema,
+        bindings: const TemplateBindings(
+          texts: <String, String>{
+            'business.name': 'Amber Chai House',
+            'business.tagline': 'Brew • Toast • Bites',
+          },
+        ),
+        measurer: _FakeTextMeasurer(),
+        textColorOverride: '#ffffff',
+        layerTextColors: const <int, String>{1: '#facc15'},
+      );
+      final List<DrawTextCommand> textCmds =
+          scene.commands.whereType<DrawTextCommand>().toList();
+      expect(textCmds.length, 2);
+      expect(textCmds[0].colorHex, '#FACC15');
+      expect(textCmds[1].colorHex, '#FFFFFF');
+
+      expect(
+        () => SceneBuilder.build(
+          schema: schema,
+          bindings: const TemplateBindings(),
+          measurer: _FakeTextMeasurer(),
+          layerTextColors: const <int, String>{1: 'javascript:alert(1)'},
+        ),
+        throwsArgumentError,
+      );
+    });
   });
 }

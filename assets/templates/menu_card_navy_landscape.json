@@ -20,19 +20,19 @@
 
     {"type": "rect", "box": [0.04, 0.43, 0.28, 0.06], "fill": "$accent", "shape": "pill"},
     {"type": "text", "bind": "menu.cat1", "box": [0.05, 0.438, 0.26, 0.044], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 34, "fallbackText": "BURGERS"},
-    {"type": "text", "bind": "menu.col1", "box": [0.045, 0.52, 0.20, 0.33], "color": "#FFFFFF", "font": "NotoSans", "maxLines": 5, "autoFit": true, "align": "left", "minFontSize": 12, "maxFontSize": 26, "fallbackText": "Classic Veg\nCheese Crunch\nPeri Peri\nPaneer Deluxe\nDouble Stack"},
-    {"type": "text", "bind": "menu.prices1", "box": [0.245, 0.52, 0.075, 0.33], "color": "$accent", "font": "NotoSans", "maxLines": 5, "autoFit": true, "align": "right", "minFontSize": 12, "maxFontSize": 26, "fallbackText": "₹79\n₹99\n₹109\n₹129\n₹159"},
+    {"type": "text", "bind": "menu.col1", "box": [0.045, 0.52, 0.20, 0.33], "color": "#FFFFFF", "font": "NotoSans", "maxLines": 12, "autoFit": true, "align": "left", "minFontSize": 8, "maxFontSize": 26, "fallbackText": "Classic Veg\nCheese Crunch\nPeri Peri\nPaneer Deluxe\nDouble Stack"},
+    {"type": "text", "bind": "menu.prices1", "box": [0.245, 0.52, 0.075, 0.33], "color": "$accent", "font": "NotoSans", "maxLines": 12, "autoFit": true, "align": "right", "minFontSize": 8, "maxFontSize": 26, "fallbackText": "₹79\n₹99\n₹109\n₹129\n₹159"},
 
     {"type": "rect", "box": [0.34, 0.41, 0.32, 0.46], "fill": "#111C38", "shape": "rounded", "cornerRadius": 0.06, "borderColor": "#334155", "borderWidth": 0.01},
     {"type": "rect", "box": [0.36, 0.43, 0.28, 0.06], "fill": "$accent", "shape": "pill"},
     {"type": "text", "bind": "menu.cat2", "box": [0.37, 0.438, 0.26, 0.044], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 34, "fallbackText": "COMBOS"},
-    {"type": "text", "bind": "menu.col2", "box": [0.365, 0.52, 0.20, 0.33], "color": "#FFFFFF", "font": "NotoSans", "maxLines": 5, "autoFit": true, "align": "left", "minFontSize": 12, "maxFontSize": 26, "fallbackText": "Solo Burger\nDuo Sharing\nParty Box\nFries & Dip\nMomos Meal"},
-    {"type": "text", "bind": "menu.prices2", "box": [0.565, 0.52, 0.075, 0.33], "color": "$accent", "font": "NotoSans", "maxLines": 5, "autoFit": true, "align": "right", "minFontSize": 12, "maxFontSize": 26, "fallbackText": "₹149\n₹269\n₹499\n₹89\n₹169"},
+    {"type": "text", "bind": "menu.col2", "box": [0.365, 0.52, 0.20, 0.33], "color": "#FFFFFF", "font": "NotoSans", "maxLines": 12, "autoFit": true, "align": "left", "minFontSize": 8, "maxFontSize": 26, "fallbackText": "Solo Burger\nDuo Sharing\nParty Box\nFries & Dip\nMomos Meal"},
+    {"type": "text", "bind": "menu.prices2", "box": [0.565, 0.52, 0.075, 0.33], "color": "$accent", "font": "NotoSans", "maxLines": 12, "autoFit": true, "align": "right", "minFontSize": 8, "maxFontSize": 26, "fallbackText": "₹149\n₹269\n₹499\n₹89\n₹169"},
 
     {"type": "rect", "box": [0.68, 0.43, 0.28, 0.06], "fill": "$accent", "shape": "pill"},
     {"type": "text", "bind": "menu.cat3", "box": [0.69, 0.438, 0.26, 0.044], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 34, "fallbackText": "DRINKS & SIDES"},
-    {"type": "text", "bind": "menu.col3", "box": [0.685, 0.52, 0.20, 0.33], "color": "#FFFFFF", "font": "NotoSans", "maxLines": 5, "autoFit": true, "align": "left", "minFontSize": 12, "maxFontSize": 26, "fallbackText": "Cold Coffee\nLime Cooler\nOreo Shake\nGarlic Bread\nCheese Fries"},
-    {"type": "text", "bind": "menu.prices3", "box": [0.885, 0.52, 0.075, 0.33], "color": "$accent", "font": "NotoSans", "maxLines": 5, "autoFit": true, "align": "right", "minFontSize": 12, "maxFontSize": 26, "fallbackText": "₹89\n₹59\n₹109\n₹99\n₹99"},
+    {"type": "text", "bind": "menu.col3", "box": [0.685, 0.52, 0.20, 0.33], "color": "#FFFFFF", "font": "NotoSans", "maxLines": 12, "autoFit": true, "align": "left", "minFontSize": 8, "maxFontSize": 26, "fallbackText": "Cold Coffee\nLime Cooler\nOreo Shake\nGarlic Bread\nCheese Fries"},
+    {"type": "text", "bind": "menu.prices3", "box": [0.885, 0.52, 0.075, 0.33], "color": "$accent", "font": "NotoSans", "maxLines": 12, "autoFit": true, "align": "right", "minFontSize": 8, "maxFontSize": 26, "fallbackText": "₹89\n₹59\n₹109\n₹99\n₹99"},
 
     {"type": "rect", "box": [0.04, 0.895, 0.92, 0.008], "fill": "$accent"},
     {"type": "text", "bind": "business.phone", "box": [0.04, 0.915, 0.34, 0.045], "color": "$accent", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 14, "maxFontSize": 32, "fallbackText": "+91 98XXX XXXXX"},

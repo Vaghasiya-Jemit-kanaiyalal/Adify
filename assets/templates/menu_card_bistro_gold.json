@@ -17,23 +17,23 @@
 
     {"type": "rect", "box": [0.05, 0.27, 0.28, 0.046], "fill": "$accent", "shape": "pill"},
     {"type": "text", "bind": "menu.cat1", "box": [0.06, 0.274, 0.26, 0.038], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 32, "fallbackText": "BURGERS"},
-    {"type": "text", "bind": "menu.col1", "box": [0.055, 0.33, 0.21, 0.19], "color": "$primaryText", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "Classic Veg\nCheese Melt\nAloo Tikki\nDouble Patty\nCrispy Paneer"},
-    {"type": "text", "bind": "menu.prices1", "box": [0.26, 0.33, 0.075, 0.19], "color": "$accent", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "right", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "₹69\n₹89\n₹59\n₹119\n₹109"},
+    {"type": "text", "bind": "menu.col1", "box": [0.055, 0.33, 0.21, 0.19], "color": "$primaryText", "font": "NotoSans", "maxLines": 12, "autoFit": true, "align": "left", "minFontSize": 8, "maxFontSize": 24, "fallbackText": "Classic Veg\nCheese Melt\nAloo Tikki\nDouble Patty\nCrispy Paneer"},
+    {"type": "text", "bind": "menu.prices1", "box": [0.26, 0.33, 0.075, 0.19], "color": "$accent", "font": "NotoSans", "maxLines": 12, "autoFit": true, "align": "right", "minFontSize": 8, "maxFontSize": 24, "fallbackText": "₹69\n₹89\n₹59\n₹119\n₹109"},
 
     {"type": "rect", "box": [0.36, 0.27, 0.28, 0.046], "fill": "$accent", "shape": "pill"},
     {"type": "text", "bind": "menu.cat2", "box": [0.37, 0.274, 0.26, 0.038], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 32, "fallbackText": "PIZZA"},
-    {"type": "text", "bind": "menu.col2", "box": [0.365, 0.33, 0.21, 0.19], "color": "$primaryText", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "Margherita\nCorn Cheese\nFarmhouse\nPaneer Tikka\nPeri Peri"},
-    {"type": "text", "bind": "menu.prices2", "box": [0.57, 0.33, 0.075, 0.19], "color": "$accent", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "right", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "₹129\n₹149\n₹179\n₹199\n₹169"},
+    {"type": "text", "bind": "menu.col2", "box": [0.365, 0.33, 0.21, 0.19], "color": "$primaryText", "font": "NotoSans", "maxLines": 12, "autoFit": true, "align": "left", "minFontSize": 8, "maxFontSize": 24, "fallbackText": "Margherita\nCorn Cheese\nFarmhouse\nPaneer Tikka\nPeri Peri"},
+    {"type": "text", "bind": "menu.prices2", "box": [0.57, 0.33, 0.075, 0.19], "color": "$accent", "font": "NotoSans", "maxLines": 12, "autoFit": true, "align": "right", "minFontSize": 8, "maxFontSize": 24, "fallbackText": "₹129\n₹149\n₹179\n₹199\n₹169"},
 
     {"type": "rect", "box": [0.67, 0.27, 0.28, 0.046], "fill": "$accent", "shape": "pill"},
     {"type": "text", "bind": "menu.cat3", "box": [0.68, 0.274, 0.26, 0.038], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 32, "fallbackText": "PASTA"},
-    {"type": "text", "bind": "menu.col3", "box": [0.675, 0.33, 0.21, 0.19], "color": "$primaryText", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "Red Sauce\nWhite Sauce\nMix Rose\nBaked Cheese\nSpicy Garlic"},
-    {"type": "text", "bind": "menu.prices3", "box": [0.88, 0.33, 0.075, 0.19], "color": "$accent", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "right", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "₹119\n₹129\n₹139\n₹169\n₹129"},
+    {"type": "text", "bind": "menu.col3", "box": [0.675, 0.33, 0.21, 0.19], "color": "$primaryText", "font": "NotoSans", "maxLines": 12, "autoFit": true, "align": "left", "minFontSize": 8, "maxFontSize": 24, "fallbackText": "Red Sauce\nWhite Sauce\nMix Rose\nBaked Cheese\nSpicy Garlic"},
+    {"type": "text", "bind": "menu.prices3", "box": [0.88, 0.33, 0.075, 0.19], "color": "$accent", "font": "NotoSans", "maxLines": 12, "autoFit": true, "align": "right", "minFontSize": 8, "maxFontSize": 24, "fallbackText": "₹119\n₹129\n₹139\n₹169\n₹129"},
 
     {"type": "rect", "box": [0.05, 0.55, 0.28, 0.046], "fill": "$accent", "shape": "pill"},
     {"type": "text", "bind": "menu.cat4", "box": [0.06, 0.554, 0.26, 0.038], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 32, "fallbackText": "DRINKS"},
-    {"type": "text", "bind": "menu.col4", "box": [0.055, 0.61, 0.21, 0.19], "color": "$primaryText", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "Cold Coffee\nMint Mojito\nOreo Shake\nMango Lassi\nMasala Coke"},
-    {"type": "text", "bind": "menu.prices4", "box": [0.26, 0.61, 0.075, 0.19], "color": "$accent", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "right", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "₹79\n₹69\n₹99\n₹69\n₹49"},
+    {"type": "text", "bind": "menu.col4", "box": [0.055, 0.61, 0.21, 0.19], "color": "$primaryText", "font": "NotoSans", "maxLines": 12, "autoFit": true, "align": "left", "minFontSize": 8, "maxFontSize": 24, "fallbackText": "Cold Coffee\nMint Mojito\nOreo Shake\nMango Lassi\nMasala Coke"},
+    {"type": "text", "bind": "menu.prices4", "box": [0.26, 0.61, 0.075, 0.19], "color": "$accent", "font": "NotoSans", "maxLines": 12, "autoFit": true, "align": "right", "minFontSize": 8, "maxFontSize": 24, "fallbackText": "₹79\n₹69\n₹99\n₹69\n₹49"},
 
     {"type": "rect", "box": [0.36, 0.55, 0.59, 0.22], "fill": "#1C2029", "shape": "rounded", "cornerRadius": 0.12, "borderColor": "$accent", "borderWidth": 0.012},
     {"type": "text", "bind": "offer.headline", "box": [0.39, 0.575, 0.53, 0.05], "color": "$accent", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 42, "fallbackText": "VALUE COMBO MEALS"},

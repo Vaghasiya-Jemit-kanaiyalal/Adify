@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/poster_mint_ui.dart';
 import '../../data/contracts/models.dart';
 import '../consent/consent_sheet.dart';
 
@@ -111,6 +112,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             child: Text(strings.cancelLabel),
           ),
           ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: AppTheme.danger),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(strings.deleteLabel),
           ),
@@ -137,142 +139,223 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final AppLanguage lang = ref.watch(appLanguageProvider);
     final ConsentRecord? consent =
         ref.watch(consentRecordProvider).valueOrNull;
-    final ThemeData theme = Theme.of(context);
 
     if (!_hydrated) {
       Future<void>.microtask(_hydrate);
     }
 
     return Scaffold(
+      backgroundColor: AppTheme.surfaceSubtle,
       appBar: AppBar(title: Text(strings.navProfile)),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: <Widget>[
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(strings.languageLabel, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: AppSpacing.sm,
-                    children: AppLanguage.values
-                        .map(
-                          (AppLanguage option) => ChoiceChip(
-                            label: Text(option.nativeLabel),
-                            selected: option == lang,
-                            onSelected: (_) {
-                              ref.read(appLanguageProvider.notifier).state =
-                                  option;
-                            },
-                          ),
-                        )
-                        .toList(growable: false),
+          SoftCard(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  strings.languageLabel,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.inkPrimary,
                   ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Text(
-                    strings.businessDetails,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextField(
-                    controller: _nameCtrl,
-                    decoration:
-                        InputDecoration(labelText: strings.shopNameLabel),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextField(
-                    controller: _taglineCtrl,
-                    decoration:
-                        InputDecoration(labelText: strings.taglineLabel),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextField(
-                    controller: _phoneCtrl,
-                    keyboardType: TextInputType.phone,
-                    decoration: InputDecoration(labelText: strings.phoneLabel),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  TextField(
-                    controller: _addressCtrl,
-                    decoration:
-                        InputDecoration(labelText: strings.addressLabel),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  ElevatedButton(
-                    onPressed: _saveProfile,
-                    child: Text(strings.saveProfile),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Card(
-            child: ListTile(
-              minVerticalPadding: AppSpacing.md,
-              leading: Icon(
-                (consent?.isActive ?? false)
-                    ? Icons.verified_user_outlined
-                    : Icons.privacy_tip_outlined,
-                color: AppTheme.brandIndigo,
-              ),
-              title: Text(strings.privacyConsentTitle),
-              subtitle: Text(
-                (consent?.isActive ?? false)
-                    ? strings.consentAccepted
-                    : strings.consentPending,
-              ),
-              trailing: TextButton(
-                onPressed: () async {
-                  final String userId = ref.read(activeUserIdProvider);
-                  if (consent?.isActive ?? false) {
-                    await ref
-                        .read(consentRepositoryProvider)
-                        .withdrawConsent(userId);
-                    ref.invalidate(consentRecordProvider);
-                  } else {
-                    await showDpdpConsentSheet(context);
-                  }
-                },
-                child: Text(
-                  (consent?.isActive ?? false)
-                      ? strings.withdrawConsent
-                      : strings.acceptConsent,
                 ),
-              ),
+                const SizedBox(height: AppSpacing.md),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: AppLanguage.values
+                      .map(
+                        (AppLanguage option) => ChoiceChip(
+                          label: Text(option.nativeLabel),
+                          selected: option == lang,
+                          onSelected: (_) {
+                            ref.read(appLanguageProvider.notifier).state =
+                                option;
+                          },
+                        ),
+                      )
+                      .toList(growable: false),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Card(
+          SoftCard(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Text(
+                  strings.businessDetails,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.inkPrimary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: _nameCtrl,
+                  decoration:
+                      InputDecoration(labelText: strings.shopNameLabel),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: _taglineCtrl,
+                  decoration:
+                      InputDecoration(labelText: strings.taglineLabel),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: _phoneCtrl,
+                  keyboardType: TextInputType.phone,
+                  decoration: InputDecoration(labelText: strings.phoneLabel),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: _addressCtrl,
+                  decoration:
+                      InputDecoration(labelText: strings.addressLabel),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                ElevatedButton(
+                  onPressed: _saveProfile,
+                  child: Text(strings.saveProfile),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          SoftCard(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: AppSpacing.md,
+            ),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: (consent?.isActive ?? false)
+                        ? AppTheme.successSoft
+                        : AppTheme.brandBlueSoft,
+                    borderRadius: BorderRadius.circular(AppRadii.control),
+                  ),
+                  child: Icon(
+                    (consent?.isActive ?? false)
+                        ? Icons.verified_user_outlined
+                        : Icons.privacy_tip_outlined,
+                    color: (consent?.isActive ?? false)
+                        ? AppTheme.success
+                        : AppTheme.brandBlue,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        strings.privacyConsentTitle,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.inkPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        (consent?.isActive ?? false)
+                            ? strings.consentAccepted
+                            : strings.consentPending,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppTheme.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    final String userId = ref.read(activeUserIdProvider);
+                    if (consent?.isActive ?? false) {
+                      await ref
+                          .read(consentRepositoryProvider)
+                          .withdrawConsent(userId);
+                      ref.invalidate(consentRecordProvider);
+                    } else {
+                      await showDpdpConsentSheet(context);
+                    }
+                  },
+                  child: Text(
+                    (consent?.isActive ?? false)
+                        ? strings.withdrawConsent
+                        : strings.acceptConsent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          SoftCard(
             child: Column(
               children: <Widget>[
                 ListTile(
-                  leading: const Icon(Icons.phone_android, color: AppTheme.brandIndigo),
-                  title: const Text('Cloud Login (OTP +91)'),
+                  leading: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: AppTheme.brandBlueSoft,
+                      borderRadius: BorderRadius.circular(AppRadii.control),
+                    ),
+                    child: const Icon(
+                      Icons.phone_android_rounded,
+                      color: AppTheme.brandBlue,
+                      size: 20,
+                    ),
+                  ),
+                  title: const Text(
+                    'Cloud Login (OTP +91)',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
                   subtitle: const Text('Sync designs across devices'),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppTheme.inkMuted,
+                  ),
                   onTap: () => context.push('/auth'),
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.workspace_premium_outlined, color: AppTheme.brandIndigo),
-                  title: const Text('PosterMint Pro'),
+                  leading: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: AppTheme.brandBlueSoft,
+                      borderRadius: BorderRadius.circular(AppRadii.control),
+                    ),
+                    child: const Icon(
+                      Icons.auto_awesome,
+                      color: AppTheme.brandBlue,
+                      size: 20,
+                    ),
+                  ),
+                  title: const Text(
+                    'PosterMint Pro',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  ),
                   subtitle: const Text('Watermark-free 300 DPI exports'),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppTheme.inkMuted,
+                  ),
                   onTap: () => context.push('/billing'),
                 ),
               ],
@@ -286,7 +369,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               side: const BorderSide(color: Color(0xFFFECACA)),
             ),
             onPressed: _confirmWipe,
-            icon: const Icon(Icons.logout),
+            icon: const Icon(Icons.logout_rounded, size: 18),
             label: Text(strings.signOutWipe),
           ),
         ],
