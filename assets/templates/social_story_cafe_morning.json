@@ -9,15 +9,14 @@
   },
   "layers": [
     {"type": "rect", "box": [0, 0, 1, 1], "fill": "$background"},
-    {"type": "rect", "box": [0.08, 0.05, 0.84, 0.008], "fill": "$accent"},
+    {"type": "rect", "box": [0.08, 0.05, 0.84, 0.008], "fill": "$accent", "shape": "pill"},
     {"type": "text", "bind": "business.name", "box": [0.08, 0.075, 0.84, 0.07], "color": "$backgroundText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 26, "maxFontSize": 84, "fallbackText": "Morning Chai Studio"},
     {"type": "text", "bind": "offer.headline", "box": [0.08, 0.145, 0.84, 0.06], "color": "$accent", "font": "NotoSansDevanagari", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 22, "maxFontSize": 64, "fallbackText": "FRESH BREW COMBO"},
-    {"type": "image", "bind": "photo", "box": [0.08, 0.23, 0.84, 0.44], "fit": "cover"},
+    {"type": "image", "bind": "photo", "box": [0.10, 0.23, 0.80, 0.44], "fit": "cover", "shape": "arch", "borderColor": "$accent", "borderWidth": 0.022},
     {"type": "text", "bind": "menu.item1", "box": [0.08, 0.70, 0.84, 0.04], "color": "$backgroundText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 20, "maxFontSize": 48, "fallbackText": "Masala Chai + Bun Maska"},
-    {"type": "rect", "box": [0.24, 0.76, 0.52, 0.08], "fill": "$accent", "cornerRadius": 0.35},
+    {"type": "rect", "box": [0.24, 0.76, 0.52, 0.08], "fill": "$accent", "shape": "pill"},
     {"type": "text", "bind": "offer.price", "box": [0.26, 0.775, 0.48, 0.05], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 28, "maxFontSize": 84, "fallbackText": "JUST ₹59"},
     {"type": "text", "bind": "business.hours", "box": [0.10, 0.865, 0.80, 0.035], "color": "#CBD5E1", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 42, "fallbackText": "Daily 7 AM – 11 AM"},
     {"type": "text", "bind": "business.phone", "box": [0.10, 0.91, 0.80, 0.045], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 20, "maxFontSize": 52, "fallbackText": "+91 98XXX XXXXX"}
   ]
 }
-

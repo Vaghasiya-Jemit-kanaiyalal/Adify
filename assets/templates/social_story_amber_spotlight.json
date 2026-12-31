@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "size": {"w": 1080, "h": 1920, "unit": "px", "bleed": 0},
+  "colors": {
+    "primary": "#271005",
+    "accent": "#FB923C",
+    "text": "#FFFFFF",
+    "background": "#271005"
+  },
+  "layers": [
+    {"type": "rect", "box": [0, 0, 1, 1], "fill": "$background"},
+    {"type": "rect", "box": [0.10, -0.04, 0.80, 0.44], "fill": "#451A03", "shape": "circle"},
+    {"type": "rect", "box": [0.28, -0.01, 0.44, 0.24], "fill": "#78350F", "shape": "circle"},
+    {"type": "rect", "box": [0.43, 0.045, 0.14, 0.032], "fill": "#FEF3C7", "shape": "pill"},
+    {"type": "rect", "box": [0, 0.69, 1, 0.31], "fill": "#1C0B04"},
+    {"type": "rect", "box": [0, 0.688, 1, 0.008], "fill": "#78350F"},
+
+    {"type": "text", "bind": "business.name", "box": [0.06, 0.035, 0.34, 0.045], "color": "#FEF3C7", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 18, "maxFontSize": 40, "fallbackText": "FLAME GRILL"},
+    {"type": "text", "bind": "business.tagline", "box": [0.12, 0.165, 0.76, 0.055], "color": "#FFFFFF", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 24, "maxFontSize": 64, "fallbackText": "Delicious"},
+    {"type": "text", "bind": "offer.headline", "box": [0.06, 0.215, 0.88, 0.11], "color": "$accent", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 32, "maxFontSize": 110, "fallbackText": "FAST FOOD"},
+
+    {"type": "image", "bind": "photo", "box": [0.09, 0.35, 0.82, 0.40], "fit": "cover", "shape": "circle", "borderColor": "$accent", "borderWidth": 0.02},
+
+    {"type": "rect", "box": [0.56, 0.335, 0.35, 0.068], "fill": "#FFFFFF", "rotationDeg": -5, "shape": "rounded", "cornerRadius": 0.12},
+    {"type": "text", "bind": "offer.price", "box": [0.575, 0.346, 0.32, 0.046], "color": "#B45309", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 20, "maxFontSize": 52, "fallbackText": "SAVE 50%"},
+
+    {"type": "text", "bind": "offer.subtext", "box": [0.10, 0.785, 0.80, 0.065], "color": "#FEF3C7", "font": "NotoSans", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 40, "fallbackText": "Come and try our signature sizzling flavors"},
+    {"type": "rect", "box": [0.08, 0.87, 0.84, 0.004], "fill": "#78350F"},
+    {"type": "text", "bind": "business.address", "box": [0.05, 0.895, 0.29, 0.06], "color": "#E7E5E4", "font": "NotoSans", "maxLines": 2, "autoFit": true, "align": "left", "minFontSize": 14, "maxFontSize": 28, "fallbackText": "Main Market Road\nNear City Square"},
+    {"type": "text", "bind": "business.hours", "box": [0.35, 0.895, 0.30, 0.06], "color": "$accent", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 30, "fallbackText": "OPEN DAILY\n10 AM – 11 PM"},
+    {"type": "text", "bind": "business.phone", "box": [0.66, 0.895, 0.29, 0.06], "color": "#FFFFFF", "font": "NotoSans", "maxLines": 2, "autoFit": true, "align": "right", "minFontSize": 14, "maxFontSize": 28, "fallbackText": "Delivery Call\n+91 98XXX XXXXX"}
+  ]
+}

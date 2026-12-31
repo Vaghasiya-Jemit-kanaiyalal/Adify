@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "size": {"w": 1080, "h": 1920, "unit": "px", "bleed": 0},
+  "colors": {
+    "primary": "#173B3A",
+    "accent": "#FACC15",
+    "text": "#FFFFFF",
+    "background": "#173B3A"
+  },
+  "layers": [
+    {"type": "rect", "box": [0, 0, 1, 1], "fill": "$background"},
+    {"type": "rect", "box": [0.06, 0.28, 0.88, 0.50], "fill": "#225452", "shape": "circle"},
+    {"type": "rect", "box": [0.80, 0.035, 0.13, 0.072], "fill": "#FFFFFF", "shape": "circle", "borderColor": "$accent", "borderWidth": 0.05},
+    {"type": "text", "bind": "business.name", "box": [0.07, 0.048, 0.65, 0.046], "color": "#ECFDF5", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 18, "maxFontSize": 42, "fallbackText": "SPICE BITE"},
+
+    {"type": "text", "bind": "business.tagline", "box": [0.16, 0.125, 0.52, 0.048], "color": "$accent", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 22, "maxFontSize": 52, "fallbackText": "TODAY'S"},
+    {"type": "text", "bind": "offer.subtext", "box": [0.10, 0.165, 0.80, 0.095], "color": "#FFFFFF", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 32, "maxFontSize": 108, "fallbackText": "Special"},
+    {"type": "text", "bind": "offer.headline", "box": [0.08, 0.255, 0.84, 0.105], "color": "$accent", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 34, "maxFontSize": 120, "fallbackText": "COMBO"},
+
+    {"type": "rect", "box": [0.09, 0.415, 0.82, 0.34], "fill": "#0F2928", "rotationDeg": -4, "shape": "rounded", "cornerRadius": 0.08, "borderColor": "#FFFFFF", "borderWidth": 0.015},
+    {"type": "image", "bind": "photo", "box": [0.11, 0.425, 0.78, 0.32], "fit": "cover", "shape": "rounded", "borderColor": "$accent", "borderWidth": 0.016},
+
+    {"type": "rect", "box": [0.64, 0.345, 0.27, 0.15], "fill": "#FFFFFF", "shape": "circle", "borderColor": "#0F172A", "borderWidth": 0.03},
+    {"type": "text", "bind": "offer.price", "box": [0.66, 0.382, 0.23, 0.078], "color": "#0F172A", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 46, "fallbackText": "UP TO\n50% OFF"},
+
+    {"type": "rect", "box": [0.28, 0.805, 0.44, 0.056], "fill": "$accent", "shape": "pill"},
+    {"type": "text", "bind": "cta.label", "box": [0.30, 0.816, 0.40, 0.034], "color": "#0F172A", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 38, "fallbackText": "ORDER NOW"},
+    {"type": "text", "bind": "business.phone", "box": [0.10, 0.875, 0.80, 0.044], "color": "#FFFFFF", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 22, "maxFontSize": 52, "fallbackText": "+91 98XXX XXXXX"},
+    {"type": "text", "bind": "business.hours", "box": [0.10, 0.922, 0.80, 0.034], "color": "#CCFBF1", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 16, "maxFontSize": 34, "fallbackText": "OPEN DAILY • 11 AM – 11 PM"}
+  ]
+}

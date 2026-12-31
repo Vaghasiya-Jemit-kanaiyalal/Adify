@@ -5,19 +5,17 @@
     "primary": "#3730A3",
     "accent": "#FACC15",
     "text": "#FFFFFF",
-    "background": "#312E81"
+    "background": "#1E1B4B"
   },
   "layers": [
     {"type": "rect", "box": [0, 0, 1, 1], "fill": "$background"},
-    {"type": "rect", "box": [0.05, 0.05, 0.90, 0.90], "fill": "$primary", "cornerRadius": 0.06},
-    {"type": "rect", "box": [0.24, 0.13, 0.52, 0.08], "fill": "$accent", "cornerRadius": 0.5},
-    {"type": "text", "bind": "cta.label", "box": [0.26, 0.145, 0.48, 0.05], "color": "$accentText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 40, "fallbackText": "NOW OPEN"},
-    {"type": "text", "bind": "offer.headline", "box": [0.10, 0.25, 0.80, 0.14], "color": "$primaryText", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 32, "maxFontSize": 104, "fallbackText": "GRAND OPENING"},
-    {"type": "text", "bind": "business.name", "box": [0.10, 0.42, 0.80, 0.11], "color": "$accent", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 28, "maxFontSize": 88, "fallbackText": "Spice Bite Kitchen"},
-    {"type": "text", "bind": "offer.subtext", "box": [0.12, 0.55, 0.76, 0.10], "color": "$primaryText", "font": "NotoSansGujarati", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 44, "fallbackText": "Visit today for complimentary tasting & opening deals"},
-    {"type": "rect", "box": [0.26, 0.69, 0.48, 0.008], "fill": "$accent"},
-    {"type": "text", "bind": "business.address", "box": [0.10, 0.73, 0.80, 0.08], "color": "#E0E7FF", "font": "NotoSans", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 16, "maxFontSize": 36, "fallbackText": "Shop 12, Main Market Road"},
-    {"type": "text", "bind": "business.phone", "box": [0.10, 0.83, 0.80, 0.06], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 20, "maxFontSize": 46, "fallbackText": "+91 98XXX XXXXX"}
+    {"type": "rect", "box": [0.05, 0.05, 0.90, 0.90], "fill": "$primary", "shape": "rounded", "cornerRadius": 0.07, "borderColor": "$accent", "borderWidth": 0.012},
+    {"type": "rect", "box": [0.24, 0.11, 0.52, 0.07], "fill": "$accent", "shape": "pill"},
+    {"type": "text", "bind": "cta.label", "box": [0.26, 0.123, 0.48, 0.045], "color": "$accentText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 16, "maxFontSize": 38, "fallbackText": "NOW OPEN"},
+    {"type": "text", "bind": "offer.headline", "box": [0.10, 0.21, 0.80, 0.13], "color": "$primaryText", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 30, "maxFontSize": 96, "fallbackText": "GRAND OPENING"},
+    {"type": "image", "bind": "photo", "box": [0.27, 0.35, 0.46, 0.26], "fit": "cover", "shape": "diamond", "borderColor": "$accent", "borderWidth": 0.032},
+    {"type": "text", "bind": "business.name", "box": [0.10, 0.635, 0.80, 0.09], "color": "$accent", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 26, "maxFontSize": 78, "fallbackText": "Spice Bite Kitchen"},
+    {"type": "text", "bind": "business.address", "box": [0.12, 0.74, 0.76, 0.07], "color": "#E0E7FF", "font": "NotoSans", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 16, "maxFontSize": 34, "fallbackText": "Shop 12, Main Market Road"},
+    {"type": "text", "bind": "business.phone", "box": [0.12, 0.825, 0.76, 0.055], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 20, "maxFontSize": 44, "fallbackText": "+91 98XXX XXXXX"}
   ]
 }
-

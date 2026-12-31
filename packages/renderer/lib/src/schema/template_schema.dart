@@ -6,6 +6,20 @@ enum CanvasUnit { mm, px }
 /// Supported image fit modes.
 enum ImageFit { cover, contain }
 
+/// Supported geometric frame shapes for photos and decorative layers.
+enum ShapeKind {
+  rect,
+  rounded,
+  circle,
+  diamond,
+  hexagon,
+  arch,
+  pill,
+  starburst,
+  checker,
+  sunburst,
+}
+
 /// Supported text horizontal alignments.
 enum TextAlignMode { left, center, right }
 
@@ -154,16 +168,24 @@ sealed class TemplateLayer {
   final FractionalBox box;
 }
 
-/// Solid color rectangle layer (useful for panels, badges, dividers).
+/// Solid or outlined geometric shape layer (panels, ribbons, badges, rings).
 final class RectLayer extends TemplateLayer {
   const RectLayer({
     required super.box,
     required this.fill,
     this.cornerRadius = 0,
+    this.shape = ShapeKind.rect,
+    this.rotationDeg = 0,
+    this.borderColor,
+    this.borderWidth = 0,
   });
 
   final String fill;
   final double cornerRadius;
+  final ShapeKind shape;
+  final double rotationDeg;
+  final String? borderColor;
+  final double borderWidth;
 }
 
 /// Image layer bound to a validated asset key (never an arbitrary URL).
@@ -172,10 +194,16 @@ final class ImageLayer extends TemplateLayer {
     required super.box,
     required this.bind,
     required this.fit,
+    this.shape = ShapeKind.rect,
+    this.borderColor,
+    this.borderWidth = 0,
   });
 
   final String bind;
   final ImageFit fit;
+  final ShapeKind shape;
+  final String? borderColor;
+  final double borderWidth;
 }
 
 /// Text layer bound to typed user/business content.

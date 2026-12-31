@@ -63,7 +63,7 @@ void main() {
       expect(schema.size.toPixelSize(dpi: 300), const PixelSize(width: 1122, height: 673));
     });
 
-    test('all 15 bundled fast-food templates pass strict validation', () {
+    test('all 27 bundled fast-food templates pass strict validation', () {
       final Directory dir = Directory('../../assets/templates');
       final List<File> files = dir
           .listSync()
@@ -72,7 +72,7 @@ void main() {
           .toList()
         ..sort((File a, File b) => a.path.compareTo(b.path));
 
-      expect(files.length, 15);
+      expect(files.length, 27);
       for (final File file in files) {
         final TemplateSchema schema = TemplateValidator.parseJson(
           file.readAsStringSync(),
@@ -259,6 +259,45 @@ void main() {
         timestampUtc: ts,
       );
       expect(reserved, 'PosterMint_design_20261231_110500.png');
+    });
+
+    test('validates photo shapes, rotation bounds, and rejects invalid shape/border', () {
+      final Map<String, Object?> valid = _baseValidTemplate();
+      final Map<String, Object?> img =
+          (valid['layers'] as List<Object?>)[0] as Map<String, Object?>;
+      img['shape'] = 'hexagon';
+      img['borderColor'] = r'$accent';
+      img['borderWidth'] = 0.05;
+      final TemplateSchema parsed = TemplateValidator.validateMap(valid);
+      expect((parsed.layers.first as ImageLayer).shape, ShapeKind.hexagon);
+
+      final Map<String, Object?> badShape = _baseValidTemplate();
+      ((badShape['layers'] as List<Object?>)[0] as Map<String, Object?>)['shape'] =
+          'star_evil';
+      expect(
+        () => TemplateValidator.validateMap(badShape),
+        throwsA(isA<TemplateValidationException>()),
+      );
+
+      final Map<String, Object?> badRot = _baseValidTemplate();
+      (badRot['layers'] as List<Object?>).add(<String, Object?>{
+        'type': 'rect',
+        'box': <double>[0, 0, 0.5, 0.5],
+        'fill': '#000000',
+        'rotationDeg': 999,
+      });
+      expect(
+        () => TemplateValidator.validateMap(badRot),
+        throwsA(isA<TemplateValidationException>()),
+      );
+
+      final Map<String, Object?> badBorder = _baseValidTemplate();
+      ((badBorder['layers'] as List<Object?>)[0] as Map<String, Object?>)['borderWidth'] =
+          0.9;
+      expect(
+        () => TemplateValidator.validateMap(badBorder),
+        throwsA(isA<TemplateValidationException>()),
+      );
     });
   });
 }

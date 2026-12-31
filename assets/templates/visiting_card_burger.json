@@ -5,15 +5,18 @@
     "primary": "#B91C1C",
     "accent": "#FACC15",
     "text": "#FFFFFF",
-    "background": "#B91C1C"
+    "background": "#FFFFFF"
   },
   "layers": [
-    {"type": "rect", "box": [-0.08, -0.08, 0.72, 1.16], "fill": "$primary"},
-    {"type": "image", "bind": "photo", "box": [0.56, -0.06, 0.50, 1.12], "fit": "cover"},
-    {"type": "rect", "box": [0.06, 0.14, 0.12, 0.04], "fill": "$accent", "cornerRadius": 0.5},
-    {"type": "text", "bind": "business.name", "box": [0.06, 0.22, 0.46, 0.26], "color": "$primaryText", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "left", "minFontSize": 18, "maxFontSize": 64},
-    {"type": "text", "bind": "business.tagline", "box": [0.06, 0.50, 0.44, 0.12], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 12, "maxFontSize": 32},
-    {"type": "text", "bind": "business.phone", "box": [0.06, 0.68, 0.44, 0.10], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 12, "maxFontSize": 28},
-    {"type": "text", "bind": "business.address", "box": [0.06, 0.79, 0.44, 0.13], "color": "$primaryText", "font": "NotoSansDevanagari", "maxLines": 2, "autoFit": true, "align": "left", "minFontSize": 10, "maxFontSize": 24}
+    {"type": "rect", "box": [-0.08, -0.08, 1.16, 1.16], "fill": "$background"},
+    {"type": "rect", "box": [-0.14, -0.20, 0.72, 1.40], "fill": "$primary", "rotationDeg": 14},
+    {"type": "rect", "box": [0.48, -0.20, 0.055, 1.40], "fill": "$accent", "rotationDeg": 14},
+    {"type": "rect", "box": [0.55, -0.20, 0.018, 1.40], "fill": "$primary", "rotationDeg": 14},
+    {"type": "image", "bind": "photo", "box": [0.58, 0.09, 0.36, 0.82], "fit": "cover", "shape": "circle", "borderColor": "$accent", "borderWidth": 0.055},
+    {"type": "rect", "box": [0.06, 0.14, 0.14, 0.04], "fill": "$accent", "shape": "pill"},
+    {"type": "text", "bind": "business.name", "box": [0.06, 0.22, 0.44, 0.25], "color": "$primaryText", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "left", "minFontSize": 18, "maxFontSize": 60, "fallbackText": "Flame Grill"},
+    {"type": "text", "bind": "business.tagline", "box": [0.06, 0.49, 0.42, 0.11], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 26, "fallbackText": "Burgers • Fries"},
+    {"type": "text", "bind": "business.phone", "box": [0.06, 0.67, 0.42, 0.10], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "+91 98XXX XXXXX"},
+    {"type": "text", "bind": "business.address", "box": [0.06, 0.78, 0.40, 0.13], "color": "#FEE2E2", "font": "NotoSansDevanagari", "maxLines": 2, "autoFit": true, "align": "left", "minFontSize": 9, "maxFontSize": 21, "fallbackText": "Main Market Road"}
   ]
 }

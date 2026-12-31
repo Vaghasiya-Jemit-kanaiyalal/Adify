@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "size": {"w": 210, "h": 297, "unit": "mm", "bleed": 3},
+  "colors": {
+    "primary": "#047857",
+    "accent": "#FACC15",
+    "text": "#FFFFFF",
+    "background": "#065F46"
+  },
+  "layers": [
+    {"type": "rect", "box": [-0.04, -0.04, 1.08, 1.08], "fill": "$background"},
+    {"type": "rect", "box": [-0.04, -0.04, 1.08, 0.21], "fill": "#111827"},
+    {"type": "rect", "box": [-0.04, -0.04, 0.56, 0.20], "fill": "#B91C1C", "rotationDeg": -4},
+    {"type": "rect", "box": [-0.04, 0.175, 1.08, 0.055], "fill": "$accent"},
+    {"type": "text", "bind": "business.name", "box": [0.05, 0.025, 0.44, 0.10], "color": "#FFFFFF", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 20, "maxFontSize": 66, "fallbackText": "GREEN CHILLI"},
+    {"type": "text", "bind": "business.tagline", "box": [0.05, 0.125, 0.44, 0.032], "color": "#FEF3C7", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "STREET FOOD HUB"},
+    {"type": "image", "bind": "photo", "box": [0.58, 0.015, 0.34, 0.16], "fit": "cover", "shape": "rounded", "borderColor": "$accent", "borderWidth": 0.03},
+    {"type": "text", "bind": "cta.label", "box": [0.06, 0.184, 0.88, 0.038], "color": "#111827", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 42, "fallbackText": "MENU"},
+
+    {"type": "rect", "box": [0.06, 0.265, 0.28, 0.042], "fill": "#DC2626", "shape": "pill"},
+    {"type": "text", "bind": "menu.cat1", "box": [0.08, 0.269, 0.24, 0.034], "color": "#FFFFFF", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 13, "maxFontSize": 30, "fallbackText": "Chinese"},
+    {"type": "text", "bind": "menu.col1", "box": [0.06, 0.32, 0.30, 0.24], "color": "#FFFFFF", "font": "NotoSans", "maxLines": 7, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 23, "fallbackText": "Hakka Noodles\nCheese Noodles\nVeg Manchurian\nPaneer Noodles\nVeg Momos\nFried Momos\nSpring Roll"},
+    {"type": "text", "bind": "menu.prices1", "box": [0.365, 0.32, 0.085, 0.24], "color": "$accent", "font": "NotoSans", "maxLines": 7, "autoFit": true, "align": "right", "minFontSize": 11, "maxFontSize": 23, "fallbackText": "₹70\n₹90\n₹80\n₹110\n₹60\n₹80\n₹70"},
+
+    {"type": "rect", "box": [0.54, 0.265, 0.28, 0.042], "fill": "#DC2626", "shape": "pill"},
+    {"type": "text", "bind": "menu.cat2", "box": [0.56, 0.269, 0.24, 0.034], "color": "#FFFFFF", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 13, "maxFontSize": 30, "fallbackText": "Burger"},
+    {"type": "text", "bind": "menu.col2", "box": [0.54, 0.32, 0.30, 0.22], "color": "#FFFFFF", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 23, "fallbackText": "Aloo Tikki\nVeggie Patty\nCheese Burger\nPaneer Crispy\nJumbo Special\nPeri Peri"},
+    {"type": "text", "bind": "menu.prices2", "box": [0.845, 0.32, 0.085, 0.22], "color": "$accent", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "right", "minFontSize": 11, "maxFontSize": 23, "fallbackText": "₹40\n₹55\n₹75\n₹95\n₹120\n₹85"},
+
+    {"type": "image", "bind": "secondaryPhoto", "box": [0.40, 0.54, 0.20, 0.14], "fit": "cover", "shape": "circle", "borderColor": "#FFFFFF", "borderWidth": 0.045},
+
+    {"type": "rect", "box": [0.06, 0.61, 0.28, 0.042], "fill": "#DC2626", "shape": "pill"},
+    {"type": "text", "bind": "menu.cat3", "box": [0.08, 0.614, 0.24, 0.034], "color": "#FFFFFF", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 13, "maxFontSize": 30, "fallbackText": "Sandwich"},
+    {"type": "text", "bind": "menu.col3", "box": [0.06, 0.665, 0.30, 0.19], "color": "#FFFFFF", "font": "NotoSans", "maxLines": 5, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 23, "fallbackText": "Veg Cold\nCheese Grilled\nPaneer Grilled\nClub Special\nChocolate Toast"},
+    {"type": "text", "bind": "menu.prices3", "box": [0.365, 0.665, 0.085, 0.19], "color": "$accent", "font": "NotoSans", "maxLines": 5, "autoFit": true, "align": "right", "minFontSize": 11, "maxFontSize": 23, "fallbackText": "₹50\n₹80\n₹100\n₹120\n₹70"},
+
+    {"type": "rect", "box": [0.54, 0.61, 0.28, 0.042], "fill": "#DC2626", "shape": "pill"},
+    {"type": "text", "bind": "menu.cat4", "box": [0.56, 0.614, 0.24, 0.034], "color": "#FFFFFF", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 13, "maxFontSize": 30, "fallbackText": "Snacks"},
+    {"type": "text", "bind": "menu.col4", "box": [0.54, 0.665, 0.30, 0.19], "color": "#FFFFFF", "font": "NotoSans", "maxLines": 5, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 23, "fallbackText": "Samosa Plate\nAloo Chaat\nPav Bhaji\nPeri Fries\nDahi Papdi"},
+    {"type": "text", "bind": "menu.prices4", "box": [0.845, 0.665, 0.085, 0.19], "color": "$accent", "font": "NotoSans", "maxLines": 5, "autoFit": true, "align": "right", "minFontSize": 11, "maxFontSize": 23, "fallbackText": "₹35\n₹50\n₹90\n₹70\n₹60"},
+
+    {"type": "rect", "box": [-0.04, 0.89, 1.08, 0.015], "fill": "$accent"},
+    {"type": "text", "bind": "business.phone", "box": [0.06, 0.915, 0.42, 0.04], "color": "$accent", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 14, "maxFontSize": 34, "fallbackText": "+91 98XXX XXXXX"},
+    {"type": "text", "bind": "business.address", "box": [0.50, 0.918, 0.44, 0.036], "color": "#ECFDF5", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "right", "minFontSize": 12, "maxFontSize": 26, "fallbackText": "Main Market Road • Open Daily"}
+  ]
+}

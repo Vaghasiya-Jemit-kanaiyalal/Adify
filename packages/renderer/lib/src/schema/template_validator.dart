@@ -24,6 +24,22 @@ class TemplateValidator {
   static const double minAllowedFontSize = 6.0;
   static const double maxAllowedFontSize = 240.0;
   static const double maxCornerRadiusFraction = 0.5;
+  static const double maxRotationDeg = 180.0;
+  static const double maxBorderWidthFraction = 0.15;
+
+  /// Explicit allowlist of geometric clip/vector shapes.
+  static const Set<String> allowedShapes = <String>{
+    'rect',
+    'rounded',
+    'circle',
+    'diamond',
+    'hexagon',
+    'arch',
+    'pill',
+    'starburst',
+    'checker',
+    'sunburst',
+  };
 
   /// Explicit allowlist of fonts bundled/verified by PosterMint.
   /// Prevents path traversal (e.g. `../../system/evil.ttf`).
@@ -55,6 +71,18 @@ class TemplateValidator {
     'menu.item1',
     'menu.item2',
     'menu.item3',
+    'menu.cat1',
+    'menu.cat2',
+    'menu.cat3',
+    'menu.cat4',
+    'menu.col1',
+    'menu.col2',
+    'menu.col3',
+    'menu.col4',
+    'menu.prices1',
+    'menu.prices2',
+    'menu.prices3',
+    'menu.prices4',
     'cta.label',
   };
 
@@ -88,8 +116,20 @@ class TemplateValidator {
     'box',
     'fill',
     'cornerRadius',
+    'shape',
+    'rotationDeg',
+    'borderColor',
+    'borderWidth',
   };
-  static const Set<String> _imageKeys = <String>{'type', 'bind', 'box', 'fit'};
+  static const Set<String> _imageKeys = <String>{
+    'type',
+    'bind',
+    'box',
+    'fit',
+    'shape',
+    'borderColor',
+    'borderWidth',
+  };
   static const Set<String> _textKeys = <String>{
     'type',
     'bind',
@@ -328,7 +368,37 @@ class TemplateValidator {
             path: '$path.cornerRadius',
           );
         }
-        return RectLayer(box: box, fill: fill, cornerRadius: radius);
+        final ShapeKind shape = _parseShape(map['shape'], '$path.shape');
+        final double rotationDeg = map.containsKey('rotationDeg')
+            ? _requireFiniteDouble(map['rotationDeg'], '$path.rotationDeg')
+            : 0.0;
+        if (rotationDeg < -maxRotationDeg || rotationDeg > maxRotationDeg) {
+          throw const TemplateValidationException(
+            'ROTATION_OUT_OF_RANGE',
+            'rotationDeg must be between -$maxRotationDeg and $maxRotationDeg',
+          );
+        }
+        final String? borderColor = map.containsKey('borderColor')
+            ? _requireColorOrToken(map['borderColor'], '$path.borderColor')
+            : null;
+        final double borderWidth = map.containsKey('borderWidth')
+            ? _requireFiniteDouble(map['borderWidth'], '$path.borderWidth')
+            : 0.0;
+        if (borderWidth < 0 || borderWidth > maxBorderWidthFraction) {
+          throw const TemplateValidationException(
+            'BORDER_WIDTH_OUT_OF_RANGE',
+            'borderWidth fraction must be between 0 and $maxBorderWidthFraction',
+          );
+        }
+        return RectLayer(
+          box: box,
+          fill: fill,
+          cornerRadius: radius,
+          shape: shape,
+          rotationDeg: rotationDeg,
+          borderColor: borderColor,
+          borderWidth: borderWidth,
+        );
 
       case 'image':
         final Map<String, Object?> map = _requireObject(raw, path, _imageKeys);
@@ -357,7 +427,27 @@ class TemplateValidator {
               path: '$path.fit',
             );
         }
-        return ImageLayer(box: box, bind: bind, fit: fit);
+        final ShapeKind shape = _parseShape(map['shape'], '$path.shape');
+        final String? borderColor = map.containsKey('borderColor')
+            ? _requireColorOrToken(map['borderColor'], '$path.borderColor')
+            : null;
+        final double borderWidth = map.containsKey('borderWidth')
+            ? _requireFiniteDouble(map['borderWidth'], '$path.borderWidth')
+            : 0.0;
+        if (borderWidth < 0 || borderWidth > maxBorderWidthFraction) {
+          throw const TemplateValidationException(
+            'BORDER_WIDTH_OUT_OF_RANGE',
+            'borderWidth fraction must be between 0 and $maxBorderWidthFraction',
+          );
+        }
+        return ImageLayer(
+          box: box,
+          bind: bind,
+          fit: fit,
+          shape: shape,
+          borderColor: borderColor,
+          borderWidth: borderWidth,
+        );
 
       case 'text':
         final Map<String, Object?> map = _requireObject(raw, path, _textKeys);
@@ -458,6 +548,41 @@ class TemplateValidator {
       );
     }
     return FractionalBox(x: x, y: y, w: w, h: h);
+  }
+
+  static ShapeKind _parseShape(Object? raw, String path) {
+    if (raw == null) {
+      return ShapeKind.rect;
+    }
+    final String value = _requireString(raw, path);
+    switch (value) {
+      case 'rect':
+        return ShapeKind.rect;
+      case 'rounded':
+        return ShapeKind.rounded;
+      case 'circle':
+        return ShapeKind.circle;
+      case 'diamond':
+        return ShapeKind.diamond;
+      case 'hexagon':
+        return ShapeKind.hexagon;
+      case 'arch':
+        return ShapeKind.arch;
+      case 'pill':
+        return ShapeKind.pill;
+      case 'starburst':
+        return ShapeKind.starburst;
+      case 'checker':
+        return ShapeKind.checker;
+      case 'sunburst':
+        return ShapeKind.sunburst;
+      default:
+        throw TemplateValidationException(
+          'INVALID_SHAPE',
+          'Unsupported shape "$value"',
+          path: path,
+        );
+    }
   }
 
   static TextAlignMode _parseAlign(Object? raw, String path) {

@@ -9,15 +9,15 @@
   },
   "layers": [
     {"type": "rect", "box": [0, 0, 1, 1], "fill": "$background"},
-    {"type": "rect", "box": [0.22, 0.05, 0.56, 0.045], "fill": "$accent", "cornerRadius": 0.5},
+    {"type": "rect", "box": [-0.15, 0.42, 1.30, 0.14], "fill": "$accent", "rotationDeg": 12},
+    {"type": "rect", "box": [0.22, 0.05, 0.56, 0.045], "fill": "$accent", "shape": "pill"},
     {"type": "text", "bind": "cta.label", "box": [0.24, 0.055, 0.52, 0.035], "color": "$accentText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 40, "fallbackText": "TODAY ONLY"},
-    {"type": "text", "bind": "offer.headline", "box": [0.06, 0.12, 0.88, 0.12], "color": "$primaryText", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 32, "maxFontSize": 110, "fallbackText": "FLASH SALE 50% OFF"},
-    {"type": "image", "bind": "photo", "box": [0.06, 0.27, 0.88, 0.39], "fit": "cover"},
-    {"type": "rect", "box": [0.18, 0.69, 0.64, 0.09], "fill": "$accent", "cornerRadius": 0.25},
-    {"type": "text", "bind": "offer.price", "box": [0.20, 0.705, 0.60, 0.06], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 30, "maxFontSize": 92, "fallbackText": "STARTS AT ₹49"},
-    {"type": "text", "bind": "business.name", "box": [0.08, 0.81, 0.84, 0.06], "color": "$primaryText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 24, "maxFontSize": 72, "fallbackText": "Spice Bite Express"},
+    {"type": "text", "bind": "offer.headline", "box": [0.06, 0.12, 0.88, 0.12], "color": "$primaryText", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 32, "maxFontSize": 108, "fallbackText": "FLASH SALE 50% OFF"},
+    {"type": "image", "bind": "photo", "box": [0.08, 0.26, 0.84, 0.42], "fit": "cover", "shape": "hexagon", "borderColor": "$accent", "borderWidth": 0.025},
+    {"type": "rect", "box": [0.18, 0.70, 0.64, 0.09], "fill": "$accent", "shape": "pill"},
+    {"type": "text", "bind": "offer.price", "box": [0.20, 0.715, 0.60, 0.06], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 30, "maxFontSize": 90, "fallbackText": "STARTS AT ₹49"},
+    {"type": "text", "bind": "business.name", "box": [0.08, 0.815, 0.84, 0.055], "color": "$primaryText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 24, "maxFontSize": 70, "fallbackText": "Spice Bite Express"},
     {"type": "text", "bind": "offer.code", "box": [0.12, 0.875, 0.76, 0.035], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 42, "fallbackText": "USE CODE: HOT50"},
     {"type": "text", "bind": "business.phone", "box": [0.08, 0.92, 0.84, 0.045], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 20, "maxFontSize": 52, "fallbackText": "+91 98XXX XXXXX"}
   ]
 }
-

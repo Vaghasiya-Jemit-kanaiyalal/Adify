@@ -164,10 +164,10 @@ void main() {
   group('Bundled templates & UI smoke test', () {
     TestWidgetsFlutterBinding.ensureInitialized();
 
-    test('all 15 bundled templates load and validate through renderer', () async {
+    test('all 27 bundled templates load and validate through renderer', () async {
       const BundledTemplateSource source = BundledTemplateSource();
       final List<TemplateCatalogItem> items = await source.loadAll();
-      expect(items.length, 15);
+      expect(items.length, 27);
     });
 
     testWidgets('launches PosterMint and navigates tabs in EN/HI/GU',
@@ -177,7 +177,7 @@ void main() {
       final List<TemplateCatalogItem> preloaded =
           (await tester.runAsync(const BundledTemplateSource().loadAll)) ??
               const <TemplateCatalogItem>[];
-      expect(preloaded.length, 15);
+      expect(preloaded.length, 27);
 
       await tester.pumpWidget(
         ProviderScope(

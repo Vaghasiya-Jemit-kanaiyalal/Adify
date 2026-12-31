@@ -2,21 +2,22 @@
   "schemaVersion": 1,
   "size": {"w": 89, "h": 51, "unit": "mm", "bleed": 3},
   "colors": {
-    "primary": "#1C1917",
+    "primary": "#141416",
     "accent": "#F59E0B",
     "text": "#FFFFFF",
-    "background": "#1C1917"
+    "background": "#141416"
   },
   "layers": [
     {"type": "rect", "box": [-0.08, -0.08, 1.16, 1.16], "fill": "$background"},
-    {"type": "rect", "box": [-0.08, -0.08, 0.09, 1.16], "fill": "$accent"},
-    {"type": "rect", "box": [0.06, 0.12, 0.22, 0.04], "fill": "$accent", "cornerRadius": 0.5},
-    {"type": "image", "bind": "business.logo", "box": [0.72, 0.14, 0.20, 0.30], "fit": "contain"},
-    {"type": "text", "bind": "business.name", "box": [0.06, 0.20, 0.62, 0.24], "color": "$primaryText", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "left", "minFontSize": 18, "maxFontSize": 62, "fallbackText": "Royal Chai & Cafe"},
-    {"type": "text", "bind": "business.tagline", "box": [0.06, 0.45, 0.60, 0.12], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 12, "maxFontSize": 28, "fallbackText": "Masala Chai • Snacks"},
-    {"type": "rect", "box": [0.06, 0.63, 0.86, 0.015], "fill": "#44403C"},
-    {"type": "text", "bind": "business.phone", "box": [0.06, 0.69, 0.48, 0.10], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 26, "fallbackText": "+91 98XXX XXXXX"},
-    {"type": "text", "bind": "business.address", "box": [0.06, 0.80, 0.86, 0.12], "color": "#D6D3D1", "font": "NotoSansDevanagari", "maxLines": 2, "autoFit": true, "align": "left", "minFontSize": 10, "maxFontSize": 22, "fallbackText": "Station Road, Main Market"}
+    {"type": "rect", "box": [0.03, 0.05, 0.94, 0.90], "fill": "$background", "shape": "rounded", "cornerRadius": 0.06, "borderColor": "$accent", "borderWidth": 0.012},
+    {"type": "rect", "box": [0.76, -0.18, 0.40, 0.70], "fill": "#1F2024", "shape": "circle", "borderColor": "$accent", "borderWidth": 0.015},
+    {"type": "rect", "box": [-0.10, -0.10, 0.12, 1.20], "fill": "$accent"},
+    {"type": "image", "bind": "photo", "box": [0.64, 0.14, 0.28, 0.62], "fit": "cover", "shape": "hexagon", "borderColor": "$accent", "borderWidth": 0.045},
+    {"type": "rect", "box": [0.08, 0.16, 0.18, 0.035], "fill": "$accent", "shape": "pill"},
+    {"type": "text", "bind": "business.name", "box": [0.08, 0.23, 0.52, 0.24], "color": "$primaryText", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "left", "minFontSize": 18, "maxFontSize": 58, "fallbackText": "Amber Chai House"},
+    {"type": "text", "bind": "business.tagline", "box": [0.08, 0.48, 0.50, 0.11], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 25, "fallbackText": "Brew • Toast • Bites"},
+    {"type": "rect", "box": [0.08, 0.63, 0.48, 0.012], "fill": "#3F3F46"},
+    {"type": "text", "bind": "business.phone", "box": [0.08, 0.68, 0.50, 0.10], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "+91 98XXX XXXXX"},
+    {"type": "text", "bind": "business.address", "box": [0.08, 0.79, 0.54, 0.12], "color": "#D4D4D8", "font": "NotoSansDevanagari", "maxLines": 2, "autoFit": true, "align": "left", "minFontSize": 9, "maxFontSize": 20, "fallbackText": "Station Road, Main Market"}
   ]
 }
-

@@ -20,6 +20,18 @@ const ALLOWED_TEXT_BINDS = new Set([
   "menu.item1",
   "menu.item2",
   "menu.item3",
+  "menu.cat1",
+  "menu.cat2",
+  "menu.cat3",
+  "menu.cat4",
+  "menu.col1",
+  "menu.col2",
+  "menu.col3",
+  "menu.col4",
+  "menu.prices1",
+  "menu.prices2",
+  "menu.prices3",
+  "menu.prices4",
   "cta.label",
 ]);
 const ALLOWED_TOKENS = new Set([
@@ -30,6 +42,18 @@ const ALLOWED_TOKENS = new Set([
   "$text",
   "$background",
   "$backgroundText",
+]);
+const ALLOWED_SHAPES = new Set([
+  "rect",
+  "rounded",
+  "circle",
+  "diamond",
+  "hexagon",
+  "arch",
+  "pill",
+  "starburst",
+  "checker",
+  "sunburst",
 ]);
 const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
@@ -115,12 +139,32 @@ export function validateTemplateSchema(raw: unknown): void {
         const r = checkFinite(layer.cornerRadius, "INVALID_CORNER_RADIUS");
         if (r < 0 || r > 0.5) throw new Error("INVALID_CORNER_RADIUS");
       }
+      if ("shape" in layer && (typeof layer.shape !== "string" || !ALLOWED_SHAPES.has(layer.shape))) {
+        throw new Error("INVALID_SHAPE");
+      }
+      if ("rotationDeg" in layer) {
+        const rot = checkFinite(layer.rotationDeg, "INVALID_ROTATION");
+        if (rot < -180 || rot > 180) throw new Error("ROTATION_OUT_OF_RANGE");
+      }
+      if ("borderColor" in layer) checkColorOrToken(layer.borderColor);
+      if ("borderWidth" in layer) {
+        const bw = checkFinite(layer.borderWidth, "INVALID_BORDER_WIDTH");
+        if (bw < 0 || bw > 0.15) throw new Error("BORDER_WIDTH_OUT_OF_RANGE");
+      }
     } else if (layer.type === "image") {
       if (typeof layer.bind !== "string" || !ALLOWED_IMAGE_BINDS.has(layer.bind)) {
         throw new Error("INVALID_IMAGE_BIND");
       }
       if (layer.fit !== "cover" && layer.fit !== "contain") {
         throw new Error("INVALID_FIT");
+      }
+      if ("shape" in layer && (typeof layer.shape !== "string" || !ALLOWED_SHAPES.has(layer.shape))) {
+        throw new Error("INVALID_SHAPE");
+      }
+      if ("borderColor" in layer) checkColorOrToken(layer.borderColor);
+      if ("borderWidth" in layer) {
+        const bw = checkFinite(layer.borderWidth, "INVALID_BORDER_WIDTH");
+        if (bw < 0 || bw > 0.15) throw new Error("BORDER_WIDTH_OUT_OF_RANGE");
       }
     } else if (layer.type === "text") {
       if (typeof layer.bind !== "string" || !ALLOWED_TEXT_BINDS.has(layer.bind)) {

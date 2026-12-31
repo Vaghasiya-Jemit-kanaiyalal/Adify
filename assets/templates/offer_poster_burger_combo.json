@@ -5,21 +5,21 @@
     "primary": "#111827",
     "accent": "#F59E0B",
     "text": "#FFFFFF",
-    "background": "#111827"
+    "background": "#0B0F19"
   },
   "layers": [
     {"type": "rect", "box": [-0.04, -0.04, 1.08, 1.08], "fill": "$background"},
-    {"type": "rect", "box": [0.06, 0.04, 0.88, 0.015], "fill": "$accent"},
-    {"type": "text", "bind": "business.name", "box": [0.06, 0.07, 0.88, 0.07], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 22, "maxFontSize": 60, "fallbackText": "CRISPY JUNCTION"},
-    {"type": "text", "bind": "offer.headline", "box": [0.06, 0.14, 0.88, 0.12], "color": "$primaryText", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 28, "maxFontSize": 110, "fallbackText": "MEGA BURGER COMBO"},
-    {"type": "image", "bind": "photo", "box": [0.06, 0.28, 0.88, 0.42], "fit": "cover"},
-    {"type": "rect", "box": [0.06, 0.73, 0.42, 0.12], "fill": "$accent", "cornerRadius": 0.15},
-    {"type": "text", "bind": "offer.price", "box": [0.08, 0.75, 0.38, 0.08], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 26, "maxFontSize": 84, "fallbackText": "₹149"},
-    {"type": "text", "bind": "menu.item1", "box": [0.52, 0.73, 0.42, 0.06], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 16, "maxFontSize": 40, "fallbackText": "Double Cheese Burger"},
-    {"type": "text", "bind": "menu.item2", "box": [0.52, 0.79, 0.42, 0.06], "color": "#CBD5E1", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 14, "maxFontSize": 36, "fallbackText": "+ Peri Peri Fries & Coke"},
-    {"type": "rect", "box": [0.06, 0.89, 0.88, 0.075], "fill": "#1F2937", "cornerRadius": 0.2},
-    {"type": "text", "bind": "business.phone", "box": [0.08, 0.905, 0.56, 0.045], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 16, "maxFontSize": 42, "fallbackText": "+91 98XXX XXXXX"},
-    {"type": "text", "bind": "cta.label", "box": [0.64, 0.905, 0.28, 0.045], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "right", "minFontSize": 16, "maxFontSize": 38, "fallbackText": "ORDER NOW"}
+    {"type": "rect", "box": [-0.14, 0.28, 1.28, 0.14], "fill": "$accent", "rotationDeg": -9},
+    {"type": "rect", "box": [0.06, 0.045, 0.88, 0.012], "fill": "$accent", "shape": "pill"},
+    {"type": "text", "bind": "business.name", "box": [0.06, 0.075, 0.88, 0.065], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 22, "maxFontSize": 56, "fallbackText": "CRISPY JUNCTION"},
+    {"type": "text", "bind": "offer.headline", "box": [0.06, 0.14, 0.88, 0.115], "color": "$primaryText", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 28, "maxFontSize": 100, "fallbackText": "MEGA BURGER COMBO"},
+    {"type": "image", "bind": "photo", "box": [0.14, 0.29, 0.72, 0.41], "fit": "cover", "shape": "hexagon", "borderColor": "$accent", "borderWidth": 0.032},
+    {"type": "rect", "box": [0.06, 0.73, 0.40, 0.11], "fill": "$accent", "shape": "pill"},
+    {"type": "text", "bind": "offer.price", "box": [0.08, 0.75, 0.36, 0.07], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 26, "maxFontSize": 80, "fallbackText": "₹149"},
+    {"type": "text", "bind": "menu.item1", "box": [0.50, 0.73, 0.44, 0.055], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 16, "maxFontSize": 40, "fallbackText": "Double Cheese Burger"},
+    {"type": "text", "bind": "menu.item2", "box": [0.50, 0.785, 0.44, 0.055], "color": "#CBD5E1", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 14, "maxFontSize": 34, "fallbackText": "+ Peri Peri Fries & Drink"},
+    {"type": "rect", "box": [0.06, 0.89, 0.88, 0.075], "fill": "#1F2937", "shape": "pill", "borderColor": "$accent", "borderWidth": 0.025},
+    {"type": "text", "bind": "business.phone", "box": [0.10, 0.905, 0.52, 0.045], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 16, "maxFontSize": 40, "fallbackText": "+91 98XXX XXXXX"},
+    {"type": "text", "bind": "cta.label", "box": [0.62, 0.905, 0.28, 0.045], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "right", "minFontSize": 16, "maxFontSize": 36, "fallbackText": "ORDER NOW"}
   ]
 }
-

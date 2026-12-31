@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "size": {"w": 210, "h": 297, "unit": "mm", "bleed": 3},
+  "colors": {
+    "primary": "#DC2626",
+    "accent": "#FFFFFF",
+    "text": "#FFFFFF",
+    "background": "#E11D48"
+  },
+  "layers": [
+    {"type": "rect", "box": [-0.04, -0.04, 1.08, 1.08], "fill": "$background"},
+    {"type": "rect", "box": [-0.04, -0.02, 1.08, 0.065], "fill": "$primary", "shape": "checker", "borderColor": "#FFFFFF"},
+    {"type": "rect", "box": [-0.04, 0.955, 1.08, 0.065], "fill": "$primary", "shape": "checker", "borderColor": "#FFFFFF"},
+    {"type": "text", "bind": "business.name", "box": [0.10, 0.085, 0.80, 0.065], "color": "#FFFFFF", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 22, "maxFontSize": 66, "fallbackText": "SPICE DINER"},
+    {"type": "rect", "box": [0.22, 0.165, 0.56, 0.05], "fill": "#FEF3C7", "shape": "pill", "borderColor": "#451A03", "borderWidth": 0.045},
+    {"type": "text", "bind": "business.tagline", "box": [0.24, 0.17, 0.52, 0.04], "color": "#451A03", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 32, "fallbackText": "Celebrate With Us"},
+    {"type": "text", "bind": "offer.headline", "box": [0.06, 0.23, 0.88, 0.15], "color": "#FFFFFF", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 30, "maxFontSize": 108, "fallbackText": "GRAND\nOPENING"},
+    {"type": "image", "bind": "photo", "box": [0.22, 0.39, 0.56, 0.30], "fit": "cover", "shape": "circle", "borderColor": "#FFFFFF", "borderWidth": 0.032},
+    {"type": "rect", "box": [0.24, 0.70, 0.52, 0.095], "fill": "#FFFFFF", "shape": "rounded", "cornerRadius": 0.18, "borderColor": "#FEF08A", "borderWidth": 0.03},
+    {"type": "text", "bind": "offer.price", "box": [0.26, 0.71, 0.48, 0.075], "color": "$primary", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 22, "maxFontSize": 66, "fallbackText": "20% OFF DAY 1"},
+    {"type": "text", "bind": "offer.subtext", "box": [0.10, 0.815, 0.80, 0.048], "color": "#FEF3C7", "font": "NotoSans", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 34, "fallbackText": "Free Welcome Fries • Burgers, Rolls & Shakes"},
+    {"type": "text", "bind": "business.hours", "box": [0.10, 0.87, 0.80, 0.034], "color": "#FFFFFF", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 13, "maxFontSize": 30, "fallbackText": "Open Daily: 11 AM – 11 PM"},
+    {"type": "text", "bind": "business.phone", "box": [0.10, 0.905, 0.80, 0.036], "color": "#FEF08A", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 15, "maxFontSize": 34, "fallbackText": "+91 98XXX XXXXX • Main Market Road"}
+  ]
+}

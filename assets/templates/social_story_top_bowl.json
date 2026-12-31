@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "size": {"w": 1080, "h": 1920, "unit": "px", "bleed": 0},
+  "colors": {
+    "primary": "#111827",
+    "accent": "#FACC15",
+    "text": "#111827",
+    "background": "#FFFFFF"
+  },
+  "layers": [
+    {"type": "rect", "box": [0, 0, 1, 1], "fill": "$background"},
+    {"type": "rect", "box": [-0.08, -0.04, 1.16, 0.48], "fill": "$primary", "rotationDeg": -6},
+    {"type": "rect", "box": [-0.08, 0.415, 1.16, 0.025], "fill": "$accent", "rotationDeg": -6},
+    {"type": "image", "bind": "photo", "box": [0.12, 0.04, 0.76, 0.38], "fit": "cover", "shape": "circle", "borderColor": "$accent", "borderWidth": 0.025},
+
+    {"type": "text", "bind": "business.tagline", "box": [0.08, 0.485, 0.44, 0.04], "color": "$primary", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 18, "maxFontSize": 40, "fallbackText": "Up to"},
+    {"type": "text", "bind": "offer.price", "box": [0.08, 0.525, 0.42, 0.08], "color": "#EAB308", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 28, "maxFontSize": 88, "fallbackText": "20%"},
+    {"type": "rect", "box": [0.46, 0.548, 0.22, 0.042], "fill": "$primary", "rotationDeg": -4, "shape": "rounded", "cornerRadius": 0.18},
+    {"type": "text", "bind": "offer.code", "box": [0.47, 0.555, 0.20, 0.028], "color": "#FFFFFF", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 28, "fallbackText": "OFF"},
+
+    {"type": "text", "bind": "business.name", "box": [0.08, 0.645, 0.84, 0.055], "color": "$primary", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 24, "maxFontSize": 60, "fallbackText": "Special Fast Food"},
+    {"type": "text", "bind": "offer.headline", "box": [0.06, 0.70, 0.88, 0.085], "color": "#EAB308", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 32, "maxFontSize": 96, "fallbackText": "FOOD MENU"},
+    {"type": "rect", "box": [0.08, 0.805, 0.20, 0.005], "fill": "$accent"},
+    {"type": "text", "bind": "cta.label", "box": [0.30, 0.79, 0.40, 0.036], "color": "$primary", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 16, "maxFontSize": 32, "fallbackText": "This Weekend Only"},
+    {"type": "rect", "box": [0.72, 0.805, 0.20, 0.005], "fill": "$accent"},
+
+    {"type": "text", "bind": "offer.subtext", "box": [0.10, 0.84, 0.80, 0.05], "color": "#475569", "font": "NotoSans", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 16, "maxFontSize": 34, "fallbackText": "Fresh bowls, burgers & combos ready to deliver"},
+    {"type": "text", "bind": "business.phone", "box": [0.10, 0.905, 0.80, 0.04], "color": "$primary", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 20, "maxFontSize": 46, "fallbackText": "+91 98XXX XXXXX"},
+    {"type": "rect", "box": [0, 0.96, 0.30, 0.05], "fill": "$accent"},
+    {"type": "rect", "box": [0.70, 0.96, 0.30, 0.05], "fill": "$primary"}
+  ]
+}

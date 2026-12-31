@@ -14,10 +14,18 @@ final class DrawRectCommand extends RenderCommand {
     required super.bounds,
     required this.fillHex,
     required this.cornerRadiusPx,
+    this.shape = ShapeKind.rect,
+    this.rotationDeg = 0,
+    this.borderColorHex,
+    this.borderWidthPx = 0,
   });
 
   final String fillHex;
   final double cornerRadiusPx;
+  final ShapeKind shape;
+  final double rotationDeg;
+  final String? borderColorHex;
+  final double borderWidthPx;
 }
 
 final class DrawImageCommand extends RenderCommand {
@@ -25,10 +33,16 @@ final class DrawImageCommand extends RenderCommand {
     required super.bounds,
     required this.assetId,
     required this.fit,
+    this.shape = ShapeKind.rect,
+    this.borderColorHex,
+    this.borderWidthPx = 0,
   });
 
   final String assetId;
   final ImageFit fit;
+  final ShapeKind shape;
+  final String? borderColorHex;
+  final double borderWidthPx;
 }
 
 final class DrawTextCommand extends RenderCommand {
@@ -78,6 +92,9 @@ class SceneBuilder {
     required TemplateBindings bindings,
     required TextMeasurer measurer,
     ColorPalette? paletteOverride,
+    ShapeKind? photoShapeOverride,
+    double? photoBorderWidthOverride,
+    bool emitImagePlaceholders = false,
     int dpi = 300,
   }) {
     final ColorPalette palette = paletteOverride ?? schema.colors;
@@ -105,23 +122,51 @@ class SceneBuilder {
               bounds: bounds,
               fillHex: palette.resolve(layer.fill),
               cornerRadiusPx: layer.cornerRadius * minSide,
+              shape: layer.shape,
+              rotationDeg: layer.rotationDeg,
+              borderColorHex: layer.borderColor == null
+                  ? null
+                  : palette.resolve(layer.borderColor!),
+              borderWidthPx: layer.borderWidth * minSide,
             ),
           );
 
         case ImageLayer():
           final String? rawAssetId = bindings.imageAssetIds[layer.bind];
-          if (rawAssetId == null || rawAssetId.trim().isEmpty) {
+          final bool isEmpty = rawAssetId == null || rawAssetId.trim().isEmpty;
+          if (isEmpty && !emitImagePlaceholders) {
             continue;
           }
-          final String safeAssetId = TemplateValidator.validateAssetId(
-            rawAssetId,
-            path: 'bindings.imageAssetIds.${layer.bind}',
-          );
+          final String safeAssetId = isEmpty
+              ? ''
+              : TemplateValidator.validateAssetId(
+                  rawAssetId,
+                  path: 'bindings.imageAssetIds.${layer.bind}',
+                );
+          final double minSide = bounds.width < bounds.height
+              ? bounds.width
+              : bounds.height;
+          final ShapeKind effectiveShape =
+              (layer.bind == 'photo' && photoShapeOverride != null)
+                  ? photoShapeOverride
+                  : layer.shape;
+          final double effectiveBorderFrac =
+              (layer.bind == 'photo' && photoBorderWidthOverride != null)
+                  ? photoBorderWidthOverride
+                  : layer.borderWidth;
+          final String? effectiveBorderHex = effectiveBorderFrac <= 0
+              ? null
+              : (layer.borderColor != null
+                  ? palette.resolve(layer.borderColor!)
+                  : palette.accent);
           commands.add(
             DrawImageCommand(
               bounds: bounds,
               assetId: safeAssetId,
               fit: layer.fit,
+              shape: effectiveShape,
+              borderColorHex: effectiveBorderHex,
+              borderWidthPx: effectiveBorderFrac * minSide,
             ),
           );
 

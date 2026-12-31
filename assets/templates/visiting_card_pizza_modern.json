@@ -9,13 +9,13 @@
   },
   "layers": [
     {"type": "rect", "box": [-0.08, -0.08, 1.16, 1.16], "fill": "$background"},
-    {"type": "rect", "box": [-0.08, -0.08, 1.16, 0.44], "fill": "$primary"},
-    {"type": "rect", "box": [0.32, 0.31, 0.36, 0.10], "fill": "$accent", "cornerRadius": 0.5},
-    {"type": "text", "bind": "business.name", "box": [0.06, 0.08, 0.88, 0.21], "color": "$primaryText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 20, "maxFontSize": 64, "fallbackText": "Hot Slice Pizza"},
-    {"type": "text", "bind": "business.tagline", "box": [0.33, 0.32, 0.34, 0.08], "color": "$accentText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 10, "maxFontSize": 22, "fallbackText": "WOOD FIRED"},
-    {"type": "text", "bind": "business.phone", "box": [0.08, 0.51, 0.84, 0.13], "color": "$backgroundText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 13, "maxFontSize": 32, "fallbackText": "+91 98XXX XXXXX"},
-    {"type": "text", "bind": "business.address", "box": [0.08, 0.66, 0.84, 0.15], "color": "#475569", "font": "NotoSans", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 10, "maxFontSize": 24, "fallbackText": "SG Highway, Near City Mall"},
-    {"type": "text", "bind": "business.hours", "box": [0.14, 0.84, 0.72, 0.09], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 10, "maxFontSize": 22, "fallbackText": "Open Daily: 11 AM – 11 PM"}
+    {"type": "rect", "box": [-0.14, 0.62, 1.30, 0.56], "fill": "$primary", "rotationDeg": -6},
+    {"type": "rect", "box": [-0.14, 0.59, 1.30, 0.045], "fill": "$accent", "rotationDeg": -6},
+    {"type": "image", "bind": "photo", "box": [0.06, 0.09, 0.34, 0.80], "fit": "cover", "shape": "arch", "borderColor": "$accent", "borderWidth": 0.048},
+    {"type": "text", "bind": "business.name", "box": [0.45, 0.14, 0.49, 0.24], "color": "$backgroundText", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "left", "minFontSize": 18, "maxFontSize": 56, "fallbackText": "Oven Craft Pizza"},
+    {"type": "rect", "box": [0.45, 0.40, 0.28, 0.11], "fill": "$accent", "shape": "pill"},
+    {"type": "text", "bind": "business.tagline", "box": [0.46, 0.415, 0.26, 0.08], "color": "$accentText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 9, "maxFontSize": 20, "fallbackText": "STONE BAKED"},
+    {"type": "text", "bind": "business.phone", "box": [0.45, 0.69, 0.49, 0.10], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 26, "fallbackText": "+91 98XXX XXXXX"},
+    {"type": "text", "bind": "business.hours", "box": [0.45, 0.80, 0.49, 0.10], "color": "#CBD5E1", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 9, "maxFontSize": 20, "fallbackText": "11 AM – 11 PM • Delivery"}
   ]
 }
-

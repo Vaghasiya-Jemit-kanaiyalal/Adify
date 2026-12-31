@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "size": {"w": 210, "h": 297, "unit": "mm", "bleed": 3},
+  "colors": {
+    "primary": "#111318",
+    "accent": "#F59E0B",
+    "text": "#FFFFFF",
+    "background": "#111318"
+  },
+  "layers": [
+    {"type": "rect", "box": [-0.04, -0.04, 1.08, 1.08], "fill": "$background"},
+    {"type": "rect", "box": [-0.10, -0.06, 1.20, 0.25], "fill": "$accent", "rotationDeg": -4},
+    {"type": "rect", "box": [0.58, 0.015, 0.36, 0.24], "fill": "$background", "shape": "circle"},
+    {"type": "image", "bind": "photo", "box": [0.60, 0.025, 0.32, 0.22], "fit": "cover", "shape": "circle", "borderColor": "#FFFFFF", "borderWidth": 0.032},
+    {"type": "text", "bind": "business.name", "box": [0.06, 0.035, 0.50, 0.09], "color": "$accentText", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "left", "minFontSize": 22, "maxFontSize": 80, "fallbackText": "FLAME BITES"},
+    {"type": "text", "bind": "business.tagline", "box": [0.06, 0.125, 0.46, 0.04], "color": "$accentText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 14, "maxFontSize": 36, "fallbackText": "Fast Food Menu"},
+
+    {"type": "rect", "box": [0.05, 0.27, 0.28, 0.046], "fill": "$accent", "shape": "pill"},
+    {"type": "text", "bind": "menu.cat1", "box": [0.06, 0.274, 0.26, 0.038], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 32, "fallbackText": "BURGERS"},
+    {"type": "text", "bind": "menu.col1", "box": [0.055, 0.33, 0.21, 0.19], "color": "$primaryText", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "Classic Veg\nCheese Melt\nAloo Tikki\nDouble Patty\nCrispy Paneer"},
+    {"type": "text", "bind": "menu.prices1", "box": [0.26, 0.33, 0.075, 0.19], "color": "$accent", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "right", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "₹69\n₹89\n₹59\n₹119\n₹109"},
+
+    {"type": "rect", "box": [0.36, 0.27, 0.28, 0.046], "fill": "$accent", "shape": "pill"},
+    {"type": "text", "bind": "menu.cat2", "box": [0.37, 0.274, 0.26, 0.038], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 32, "fallbackText": "PIZZA"},
+    {"type": "text", "bind": "menu.col2", "box": [0.365, 0.33, 0.21, 0.19], "color": "$primaryText", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "Margherita\nCorn Cheese\nFarmhouse\nPaneer Tikka\nPeri Peri"},
+    {"type": "text", "bind": "menu.prices2", "box": [0.57, 0.33, 0.075, 0.19], "color": "$accent", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "right", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "₹129\n₹149\n₹179\n₹199\n₹169"},
+
+    {"type": "rect", "box": [0.67, 0.27, 0.28, 0.046], "fill": "$accent", "shape": "pill"},
+    {"type": "text", "bind": "menu.cat3", "box": [0.68, 0.274, 0.26, 0.038], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 32, "fallbackText": "PASTA"},
+    {"type": "text", "bind": "menu.col3", "box": [0.675, 0.33, 0.21, 0.19], "color": "$primaryText", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "Red Sauce\nWhite Sauce\nMix Rose\nBaked Cheese\nSpicy Garlic"},
+    {"type": "text", "bind": "menu.prices3", "box": [0.88, 0.33, 0.075, 0.19], "color": "$accent", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "right", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "₹119\n₹129\n₹139\n₹169\n₹129"},
+
+    {"type": "rect", "box": [0.05, 0.55, 0.28, 0.046], "fill": "$accent", "shape": "pill"},
+    {"type": "text", "bind": "menu.cat4", "box": [0.06, 0.554, 0.26, 0.038], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 32, "fallbackText": "DRINKS"},
+    {"type": "text", "bind": "menu.col4", "box": [0.055, 0.61, 0.21, 0.19], "color": "$primaryText", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "Cold Coffee\nMint Mojito\nOreo Shake\nMango Lassi\nMasala Coke"},
+    {"type": "text", "bind": "menu.prices4", "box": [0.26, 0.61, 0.075, 0.19], "color": "$accent", "font": "NotoSans", "maxLines": 6, "autoFit": true, "align": "right", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "₹79\n₹69\n₹99\n₹69\n₹49"},
+
+    {"type": "rect", "box": [0.36, 0.55, 0.59, 0.22], "fill": "#1C2029", "shape": "rounded", "cornerRadius": 0.12, "borderColor": "$accent", "borderWidth": 0.012},
+    {"type": "text", "bind": "offer.headline", "box": [0.39, 0.575, 0.53, 0.05], "color": "$accent", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 42, "fallbackText": "VALUE COMBO MEALS"},
+    {"type": "text", "bind": "menu.item1", "box": [0.39, 0.635, 0.53, 0.036], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 13, "maxFontSize": 26, "fallbackText": "Burger + Fries + Drink ....... ₹149"},
+    {"type": "text", "bind": "menu.item2", "box": [0.39, 0.678, 0.53, 0.036], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 13, "maxFontSize": 26, "fallbackText": "Pizza + Garlic Bread .......... ₹229"},
+    {"type": "text", "bind": "menu.item3", "box": [0.39, 0.72, 0.53, 0.036], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 12, "maxFontSize": 24, "fallbackText": "Free Home Delivery above ₹299"},
+
+    {"type": "rect", "box": [-0.08, 0.83, 1.16, 0.22], "fill": "$accent", "rotationDeg": -3},
+    {"type": "image", "bind": "secondaryPhoto", "box": [0.05, 0.78, 0.28, 0.19], "fit": "cover", "shape": "circle", "borderColor": "#FFFFFF", "borderWidth": 0.035},
+    {"type": "text", "bind": "business.phone", "box": [0.37, 0.865, 0.57, 0.042], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "right", "minFontSize": 16, "maxFontSize": 42, "fallbackText": "+91 98XXX XXXXX"},
+    {"type": "text", "bind": "business.address", "box": [0.37, 0.912, 0.57, 0.036], "color": "$accentText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "right", "minFontSize": 12, "maxFontSize": 28, "fallbackText": "Main Market Road • Open 11 AM – 11 PM"},
+    {"type": "text", "bind": "business.hours", "box": [0.37, 0.95, 0.57, 0.03], "color": "$accentText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "right", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "Dine-in • Takeaway • Party Orders"}
+  ]
+}

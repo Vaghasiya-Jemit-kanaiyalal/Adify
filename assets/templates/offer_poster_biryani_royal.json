@@ -9,17 +9,17 @@
   },
   "layers": [
     {"type": "rect", "box": [-0.04, -0.04, 1.08, 1.08], "fill": "$background"},
-    {"type": "rect", "box": [-0.04, -0.04, 1.08, 0.28], "fill": "$primary"},
-    {"type": "rect", "box": [0.06, 0.22, 0.88, 0.02], "fill": "$accent"},
-    {"type": "text", "bind": "business.name", "box": [0.06, 0.04, 0.88, 0.09], "color": "$primaryText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 28, "maxFontSize": 108, "fallbackText": "Royal Spice House"},
-    {"type": "text", "bind": "offer.headline", "box": [0.06, 0.13, 0.88, 0.08], "color": "$accent", "font": "NotoSansDevanagari", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 24, "maxFontSize": 84, "fallbackText": "ROYAL BIRYANI FEAST"},
-    {"type": "image", "bind": "photo", "box": [0.06, 0.28, 0.88, 0.39], "fit": "cover"},
-    {"type": "rect", "box": [0.18, 0.69, 0.64, 0.10], "fill": "$accent", "cornerRadius": 0.2},
-    {"type": "text", "bind": "offer.price", "box": [0.20, 0.70, 0.60, 0.08], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 28, "maxFontSize": 88, "fallbackText": "ONLY ₹199"},
-    {"type": "text", "bind": "offer.subtext", "box": [0.08, 0.81, 0.84, 0.05], "color": "$backgroundText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 16, "maxFontSize": 44, "fallbackText": "Includes Raita & Cold Drink"},
+    {"type": "rect", "box": [0.03, 0.025, 0.94, 0.95], "fill": "$background", "shape": "rounded", "cornerRadius": 0.03, "borderColor": "$accent", "borderWidth": 0.008},
+    {"type": "rect", "box": [-0.04, -0.04, 1.08, 0.27], "fill": "$primary"},
+    {"type": "rect", "box": [0.06, 0.215, 0.88, 0.015], "fill": "$accent", "shape": "pill"},
+    {"type": "text", "bind": "business.name", "box": [0.06, 0.04, 0.88, 0.085], "color": "$primaryText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 28, "maxFontSize": 100, "fallbackText": "Royal Spice House"},
+    {"type": "text", "bind": "offer.headline", "box": [0.06, 0.125, 0.88, 0.075], "color": "$accent", "font": "NotoSansDevanagari", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 24, "maxFontSize": 78, "fallbackText": "ROYAL BIRYANI FEAST"},
+    {"type": "image", "bind": "photo", "box": [0.14, 0.27, 0.72, 0.42], "fit": "cover", "shape": "arch", "borderColor": "$primary", "borderWidth": 0.025},
+    {"type": "rect", "box": [0.20, 0.70, 0.60, 0.09], "fill": "$accent", "shape": "pill"},
+    {"type": "text", "bind": "offer.price", "box": [0.22, 0.715, 0.56, 0.06], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 26, "maxFontSize": 80, "fallbackText": "ONLY ₹199"},
+    {"type": "text", "bind": "offer.subtext", "box": [0.08, 0.805, 0.84, 0.05], "color": "$backgroundText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 16, "maxFontSize": 42, "fallbackText": "Includes Raita & Cold Drink"},
     {"type": "rect", "box": [-0.04, 0.88, 1.08, 0.16], "fill": "$primary"},
-    {"type": "text", "bind": "offer.code", "box": [0.08, 0.89, 0.84, 0.04], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 16, "maxFontSize": 36, "fallbackText": "CODE: ROYAL20"},
+    {"type": "text", "bind": "offer.code", "box": [0.08, 0.895, 0.84, 0.04], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 16, "maxFontSize": 36, "fallbackText": "CODE: ROYAL20"},
     {"type": "text", "bind": "business.phone", "box": [0.08, 0.94, 0.84, 0.04], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 16, "maxFontSize": 42, "fallbackText": "+91 98XXX XXXXX"}
   ]
 }
-

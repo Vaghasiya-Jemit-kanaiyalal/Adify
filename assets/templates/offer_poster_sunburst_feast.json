@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "size": {"w": 210, "h": 297, "unit": "mm", "bleed": 3},
+  "colors": {
+    "primary": "#DC2626",
+    "accent": "#F59E0B",
+    "text": "#111827",
+    "background": "#FDE68A"
+  },
+  "layers": [
+    {"type": "rect", "box": [-0.04, -0.04, 1.08, 1.08], "fill": "$background"},
+    {"type": "rect", "box": [-0.04, -0.04, 1.08, 1.08], "fill": "#EA580C", "shape": "sunburst"},
+    {"type": "rect", "box": [0.02, 0.02, 0.96, 0.96], "fill": "#000000", "shape": "rect", "borderColor": "#EA580C", "borderWidth": 0.015},
+    {"type": "rect", "box": [0.035, 0.03, 0.93, 0.94], "fill": "$background"},
+    {"type": "rect", "box": [0.035, 0.03, 0.93, 0.94], "fill": "#EA580C", "shape": "sunburst"},
+
+    {"type": "rect", "box": [0.22, 0.055, 0.56, 0.052], "fill": "$primary", "shape": "rect"},
+    {"type": "text", "bind": "business.name", "box": [0.24, 0.062, 0.52, 0.038], "color": "#FFFFFF", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 16, "maxFontSize": 40, "fallbackText": "YOUR SHOP NAME"},
+
+    {"type": "text", "bind": "offer.headline", "box": [0.06, 0.125, 0.88, 0.10], "color": "#0F172A", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 28, "maxFontSize": 100, "fallbackText": "FAST FOOD"},
+    {"type": "text", "bind": "business.tagline", "box": [0.08, 0.215, 0.84, 0.065], "color": "$primary", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 22, "maxFontSize": 72, "fallbackText": "Fresh & Delicious"},
+
+    {"type": "rect", "box": [0.16, 0.305, 0.68, 0.38], "fill": "#FFF7ED", "rotationDeg": -6, "borderColor": "#0F172A", "borderWidth": 0.015},
+    {"type": "image", "bind": "photo", "box": [0.19, 0.325, 0.62, 0.34], "fit": "cover", "shape": "rounded", "borderColor": "#0F172A", "borderWidth": 0.015},
+
+    {"type": "rect", "box": [0.68, 0.555, 0.22, 0.14], "fill": "$primary", "shape": "circle", "borderColor": "#FFFFFF", "borderWidth": 0.025},
+    {"type": "text", "bind": "offer.price", "box": [0.695, 0.59, 0.19, 0.07], "color": "#FFFFFF", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 20, "maxFontSize": 56, "fallbackText": "₹129"},
+
+    {"type": "rect", "box": [0.10, 0.695, 0.80, 0.07], "fill": "#0F172A", "rotationDeg": -2},
+    {"type": "text", "bind": "cta.label", "box": [0.12, 0.708, 0.76, 0.044], "color": "#FFFFFF", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 46, "fallbackText": "WEEKEND FOOD CARNIVAL"},
+
+    {"type": "rect", "box": [0.035, 0.78, 0.93, 0.19], "fill": "#FDBA74"},
+    {"type": "rect", "box": [0.12, 0.798, 0.76, 0.004], "fill": "#0F172A"},
+    {"type": "rect", "box": [0.50, 0.812, 0.004, 0.068], "fill": "#0F172A"},
+    {"type": "text", "bind": "offer.subtext", "box": [0.10, 0.812, 0.38, 0.066], "color": "#0F172A", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 13, "maxFontSize": 28, "fallbackText": "UP TO 50% OFF\nDine-In & Takeaway"},
+    {"type": "text", "bind": "business.hours", "box": [0.52, 0.812, 0.38, 0.066], "color": "#0F172A", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 13, "maxFontSize": 28, "fallbackText": "FROM 5 PM – 10 PM\nFri • Sat • Sun"},
+    {"type": "rect", "box": [0.12, 0.888, 0.76, 0.004], "fill": "#0F172A"},
+    {"type": "text", "bind": "business.address", "box": [0.10, 0.898, 0.80, 0.03], "color": "#0F172A", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "Main Market Road, Near City Square"},
+    {"type": "text", "bind": "business.phone", "box": [0.10, 0.928, 0.80, 0.03], "color": "$primary", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 13, "maxFontSize": 28, "fallbackText": "Call: +91 98XXX XXXXX"}
+  ]
+}

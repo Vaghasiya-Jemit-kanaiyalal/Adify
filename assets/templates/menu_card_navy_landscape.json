@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "size": {"w": 297, "h": 210, "unit": "mm", "bleed": 3},
+  "colors": {
+    "primary": "#0B132B",
+    "accent": "#FBBF24",
+    "text": "#FFFFFF",
+    "background": "#0B132B"
+  },
+  "layers": [
+    {"type": "rect", "box": [-0.04, -0.04, 1.08, 1.08], "fill": "$background"},
+    {"type": "rect", "box": [-0.04, -0.04, 1.08, 0.40], "fill": "#17203A"},
+    {"type": "rect", "box": [-0.06, 0.34, 1.12, 0.025], "fill": "$accent", "rotationDeg": -2},
+    {"type": "rect", "box": [-0.02, 0.06, 0.42, 0.32], "fill": "$primary", "shape": "arch", "borderColor": "$accent", "borderWidth": 0.022},
+    {"type": "text", "bind": "cta.label", "box": [0.05, 0.13, 0.28, 0.045], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 34, "fallbackText": "MENU"},
+    {"type": "text", "bind": "business.name", "box": [0.04, 0.18, 0.30, 0.09], "color": "#FFFFFF", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 20, "maxFontSize": 64, "fallbackText": "GRILL LOUNGE"},
+    {"type": "text", "bind": "business.tagline", "box": [0.05, 0.275, 0.28, 0.04], "color": "#CBD5E1", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "Fresh • Fast • Delicious"},
+    {"type": "image", "bind": "photo", "box": [0.46, 0.03, 0.24, 0.30], "fit": "cover", "shape": "circle", "borderColor": "$accent", "borderWidth": 0.028},
+    {"type": "image", "bind": "secondaryPhoto", "box": [0.73, 0.04, 0.22, 0.28], "fit": "cover", "shape": "rounded", "borderColor": "#FFFFFF", "borderWidth": 0.02},
+
+    {"type": "rect", "box": [0.04, 0.43, 0.28, 0.06], "fill": "$accent", "shape": "pill"},
+    {"type": "text", "bind": "menu.cat1", "box": [0.05, 0.438, 0.26, 0.044], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 34, "fallbackText": "BURGERS"},
+    {"type": "text", "bind": "menu.col1", "box": [0.045, 0.52, 0.20, 0.33], "color": "#FFFFFF", "font": "NotoSans", "maxLines": 5, "autoFit": true, "align": "left", "minFontSize": 12, "maxFontSize": 26, "fallbackText": "Classic Veg\nCheese Crunch\nPeri Peri\nPaneer Deluxe\nDouble Stack"},
+    {"type": "text", "bind": "menu.prices1", "box": [0.245, 0.52, 0.075, 0.33], "color": "$accent", "font": "NotoSans", "maxLines": 5, "autoFit": true, "align": "right", "minFontSize": 12, "maxFontSize": 26, "fallbackText": "₹79\n₹99\n₹109\n₹129\n₹159"},
+
+    {"type": "rect", "box": [0.34, 0.41, 0.32, 0.46], "fill": "#111C38", "shape": "rounded", "cornerRadius": 0.06, "borderColor": "#334155", "borderWidth": 0.01},
+    {"type": "rect", "box": [0.36, 0.43, 0.28, 0.06], "fill": "$accent", "shape": "pill"},
+    {"type": "text", "bind": "menu.cat2", "box": [0.37, 0.438, 0.26, 0.044], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 34, "fallbackText": "COMBOS"},
+    {"type": "text", "bind": "menu.col2", "box": [0.365, 0.52, 0.20, 0.33], "color": "#FFFFFF", "font": "NotoSans", "maxLines": 5, "autoFit": true, "align": "left", "minFontSize": 12, "maxFontSize": 26, "fallbackText": "Solo Burger\nDuo Sharing\nParty Box\nFries & Dip\nMomos Meal"},
+    {"type": "text", "bind": "menu.prices2", "box": [0.565, 0.52, 0.075, 0.33], "color": "$accent", "font": "NotoSans", "maxLines": 5, "autoFit": true, "align": "right", "minFontSize": 12, "maxFontSize": 26, "fallbackText": "₹149\n₹269\n₹499\n₹89\n₹169"},
+
+    {"type": "rect", "box": [0.68, 0.43, 0.28, 0.06], "fill": "$accent", "shape": "pill"},
+    {"type": "text", "bind": "menu.cat3", "box": [0.69, 0.438, 0.26, 0.044], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 34, "fallbackText": "DRINKS & SIDES"},
+    {"type": "text", "bind": "menu.col3", "box": [0.685, 0.52, 0.20, 0.33], "color": "#FFFFFF", "font": "NotoSans", "maxLines": 5, "autoFit": true, "align": "left", "minFontSize": 12, "maxFontSize": 26, "fallbackText": "Cold Coffee\nLime Cooler\nOreo Shake\nGarlic Bread\nCheese Fries"},
+    {"type": "text", "bind": "menu.prices3", "box": [0.885, 0.52, 0.075, 0.33], "color": "$accent", "font": "NotoSans", "maxLines": 5, "autoFit": true, "align": "right", "minFontSize": 12, "maxFontSize": 26, "fallbackText": "₹89\n₹59\n₹109\n₹99\n₹99"},
+
+    {"type": "rect", "box": [0.04, 0.895, 0.92, 0.008], "fill": "$accent"},
+    {"type": "text", "bind": "business.phone", "box": [0.04, 0.915, 0.34, 0.045], "color": "$accent", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 14, "maxFontSize": 32, "fallbackText": "+91 98XXX XXXXX"},
+    {"type": "text", "bind": "business.address", "box": [0.40, 0.918, 0.56, 0.04], "color": "#CBD5E1", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "right", "minFontSize": 12, "maxFontSize": 26, "fallbackText": "Main Market Road • Open 11 AM – 11 PM"}
+  ]
+}
