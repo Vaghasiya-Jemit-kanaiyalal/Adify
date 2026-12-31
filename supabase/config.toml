@@ -1,0 +1,28 @@
+project_id = "postermint"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+max_rows = 100
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+enable_signup = true
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+
+[auth.sms]
+enable_signup = true
+enable_confirmations = true
+max_frequency = "60s"
+otp_expiry = 300
+otp_length = 6
+
+[storage]
+enabled = true
+file_size_limit = "10MiB"

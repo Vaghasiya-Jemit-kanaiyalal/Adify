@@ -1,0 +1,59 @@
+name: PosterMint CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Secret scan (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Renderer pure-Dart analyze & tests
+        working-directory: packages/renderer
+        run: |
+          dart pub get
+          dart analyze
+          dart test
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Enforce module import boundaries
+        run: dart run scripts/check_boundaries.dart
+
+      - name: Analyze & run app tests
+        run: |
+          dart format --output=none --set-exit-if-changed lib test packages/renderer/lib packages/renderer/test
+          flutter analyze
+          flutter test
+
+      - name: Type-check Supabase Edge Functions
+        run: |
+          deno check supabase/functions/prepare-upload/index.ts \
+            supabase/functions/finalize-upload/index.ts \
+            supabase/functions/verify-purchase/index.ts \
+            supabase/functions/play-notifications/index.ts \
+            supabase/functions/publish-template/index.ts \
+            supabase/functions/delete-account/index.ts
+
+      - name: Build Android release APK (obfuscated, smoke build without prod secrets)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: flutter build apk --release --obfuscate --split-debug-info=split-debug-info

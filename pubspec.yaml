@@ -1,0 +1,39 @@
+name: postermint
+description: Android-first poster and print maker for fast-food shops (EN/HI/GU).
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  go_router: ^14.6.2
+  drift: ^2.22.1
+  drift_flutter: ^0.2.4
+  path: ^1.9.0
+  path_provider: ^2.1.5
+  pdf: ^3.11.1
+  share_plus: ^10.1.2
+  image_picker: ^1.1.2
+  flutter_secure_storage: ^9.2.4
+  supabase_flutter: ^2.8.1
+  crypto: ^3.0.6
+  postermint_renderer:
+    path: packages/renderer
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  drift_dev: ^2.22.1
+  build_runner: ^2.4.13
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/templates/

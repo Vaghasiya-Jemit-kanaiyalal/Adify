@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "size": {"w": 89, "h": 51, "unit": "mm", "bleed": 3},
+  "colors": {
+    "primary": "#1C1917",
+    "accent": "#F59E0B",
+    "text": "#FFFFFF",
+    "background": "#1C1917"
+  },
+  "layers": [
+    {"type": "rect", "box": [-0.08, -0.08, 1.16, 1.16], "fill": "$background"},
+    {"type": "rect", "box": [-0.08, -0.08, 0.09, 1.16], "fill": "$accent"},
+    {"type": "rect", "box": [0.06, 0.12, 0.22, 0.04], "fill": "$accent", "cornerRadius": 0.5},
+    {"type": "image", "bind": "business.logo", "box": [0.72, 0.14, 0.20, 0.30], "fit": "contain"},
+    {"type": "text", "bind": "business.name", "box": [0.06, 0.20, 0.62, 0.24], "color": "$primaryText", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "left", "minFontSize": 18, "maxFontSize": 62, "fallbackText": "Royal Chai & Cafe"},
+    {"type": "text", "bind": "business.tagline", "box": [0.06, 0.45, 0.60, 0.12], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 12, "maxFontSize": 28, "fallbackText": "Masala Chai • Snacks"},
+    {"type": "rect", "box": [0.06, 0.63, 0.86, 0.015], "fill": "#44403C"},
+    {"type": "text", "bind": "business.phone", "box": [0.06, 0.69, 0.48, 0.10], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 26, "fallbackText": "+91 98XXX XXXXX"},
+    {"type": "text", "bind": "business.address", "box": [0.06, 0.80, 0.86, 0.12], "color": "#D6D3D1", "font": "NotoSansDevanagari", "maxLines": 2, "autoFit": true, "align": "left", "minFontSize": 10, "maxFontSize": 22, "fallbackText": "Station Road, Main Market"}
+  ]
+}
+

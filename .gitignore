@@ -1,0 +1,41 @@
+# Secrets & signing material (NEVER commit)
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+key.properties
+android/key.properties
+google-services.json
+GoogleService-Info.plist
+play-store-credentials.json
+supabase/.env*
+supabase/functions/**/.env*
+
+# Flutter / Dart build & caches
+.dart_tool/
+.packages
+build/
+split-debug-info/
+coverage/
+*.iml
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+
+# Local DB / temp exports
+*.sqlite
+*.sqlite3
+*.db
+tmp/
+exports/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

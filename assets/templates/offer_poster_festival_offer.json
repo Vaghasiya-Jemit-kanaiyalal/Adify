@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "size": {"w": 210, "h": 297, "unit": "mm", "bleed": 3},
+  "colors": {
+    "primary": "#4C1D95",
+    "accent": "#F43F5E",
+    "text": "#FFFFFF",
+    "background": "#FDF2F8"
+  },
+  "layers": [
+    {"type": "rect", "box": [-0.04, -0.04, 1.08, 1.08], "fill": "$background"},
+    {"type": "rect", "box": [-0.04, -0.04, 1.08, 0.29], "fill": "$primary"},
+    {"type": "rect", "box": [0.22, 0.04, 0.56, 0.05], "fill": "$accent", "cornerRadius": 0.5},
+    {"type": "text", "bind": "cta.label", "box": [0.24, 0.045, 0.52, 0.04], "color": "$accentText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 32, "fallbackText": "WEEKEND SPECIAL"},
+    {"type": "text", "bind": "offer.headline", "box": [0.06, 0.11, 0.88, 0.10], "color": "$primaryText", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 28, "maxFontSize": 100, "fallbackText": "FLAT 25% OFF"},
+    {"type": "text", "bind": "business.name", "box": [0.08, 0.21, 0.84, 0.05], "color": "#DDD6FE", "font": "NotoSansGujarati", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 48, "fallbackText": "Spice Bite Kitchen"},
+    {"type": "image", "bind": "photo", "box": [0.08, 0.29, 0.84, 0.39], "fit": "cover"},
+    {"type": "rect", "box": [0.16, 0.71, 0.68, 0.09], "fill": "$accent", "cornerRadius": 0.25},
+    {"type": "text", "bind": "offer.price", "box": [0.18, 0.725, 0.64, 0.06], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 22, "maxFontSize": 68, "fallbackText": "COMBOS FROM ₹99"},
+    {"type": "text", "bind": "offer.subtext", "box": [0.08, 0.82, 0.84, 0.05], "color": "$backgroundText", "font": "NotoSansDevanagari", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 16, "maxFontSize": 40, "fallbackText": "Valid Fri – Sun • Dine-in & Takeaway"},
+    {"type": "rect", "box": [-0.04, 0.89, 1.08, 0.15], "fill": "$primary"},
+    {"type": "text", "bind": "business.phone", "box": [0.08, 0.91, 0.84, 0.045], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 46, "fallbackText": "+91 98XXX XXXXX"},
+    {"type": "text", "bind": "business.address", "box": [0.08, 0.955, 0.84, 0.04], "color": "#DDD6FE", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 32, "fallbackText": "Main Market Road"}
+  ]
+}
+

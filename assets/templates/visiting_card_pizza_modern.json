@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "size": {"w": 89, "h": 51, "unit": "mm", "bleed": 3},
+  "colors": {
+    "primary": "#0F172A",
+    "accent": "#EF4444",
+    "text": "#FFFFFF",
+    "background": "#FFFFFF"
+  },
+  "layers": [
+    {"type": "rect", "box": [-0.08, -0.08, 1.16, 1.16], "fill": "$background"},
+    {"type": "rect", "box": [-0.08, -0.08, 1.16, 0.44], "fill": "$primary"},
+    {"type": "rect", "box": [0.32, 0.31, 0.36, 0.10], "fill": "$accent", "cornerRadius": 0.5},
+    {"type": "text", "bind": "business.name", "box": [0.06, 0.08, 0.88, 0.21], "color": "$primaryText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 20, "maxFontSize": 64, "fallbackText": "Hot Slice Pizza"},
+    {"type": "text", "bind": "business.tagline", "box": [0.33, 0.32, 0.34, 0.08], "color": "$accentText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 10, "maxFontSize": 22, "fallbackText": "WOOD FIRED"},
+    {"type": "text", "bind": "business.phone", "box": [0.08, 0.51, 0.84, 0.13], "color": "$backgroundText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 13, "maxFontSize": 32, "fallbackText": "+91 98XXX XXXXX"},
+    {"type": "text", "bind": "business.address", "box": [0.08, 0.66, 0.84, 0.15], "color": "#475569", "font": "NotoSans", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 10, "maxFontSize": 24, "fallbackText": "SG Highway, Near City Mall"},
+    {"type": "text", "bind": "business.hours", "box": [0.14, 0.84, 0.72, 0.09], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 10, "maxFontSize": 22, "fallbackText": "Open Daily: 11 AM – 11 PM"}
+  ]
+}
+

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "size": {"w": 89, "h": 51, "unit": "mm", "bleed": 3},
+  "colors": {
+    "primary": "#065F46",
+    "accent": "#A3E635",
+    "text": "#FFFFFF",
+    "background": "#ECFDF5"
+  },
+  "layers": [
+    {"type": "rect", "box": [-0.08, -0.08, 1.16, 1.16], "fill": "$background"},
+    {"type": "rect", "box": [-0.08, -0.08, 0.62, 1.16], "fill": "$primary"},
+    {"type": "image", "bind": "photo", "box": [0.54, 0.06, 0.40, 0.88], "fit": "cover"},
+    {"type": "rect", "box": [0.06, 0.14, 0.16, 0.04], "fill": "$accent", "cornerRadius": 0.5},
+    {"type": "text", "bind": "business.name", "box": [0.06, 0.22, 0.44, 0.24], "color": "$primaryText", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "left", "minFontSize": 18, "maxFontSize": 60, "fallbackText": "Fresh Bite Chaat"},
+    {"type": "text", "bind": "business.tagline", "box": [0.06, 0.49, 0.44, 0.12], "color": "$accent", "font": "NotoSansGujarati", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 12, "maxFontSize": 26, "fallbackText": "Juice • Dosa • Chaat"},
+    {"type": "text", "bind": "business.phone", "box": [0.06, 0.67, 0.44, 0.10], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 11, "maxFontSize": 24, "fallbackText": "+91 98XXX XXXXX"},
+    {"type": "text", "bind": "business.address", "box": [0.06, 0.78, 0.44, 0.14], "color": "#D1FAE5", "font": "NotoSans", "maxLines": 2, "autoFit": true, "align": "left", "minFontSize": 10, "maxFontSize": 22, "fallbackText": "College Road Corner"}
+  ]
+}
+

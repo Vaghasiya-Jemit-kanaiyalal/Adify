@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "size": {"w": 89, "h": 51, "unit": "mm", "bleed": 3},
+  "colors": {
+    "primary": "#B91C1C",
+    "accent": "#FACC15",
+    "text": "#FFFFFF",
+    "background": "#B91C1C"
+  },
+  "layers": [
+    {"type": "rect", "box": [-0.08, -0.08, 0.72, 1.16], "fill": "$primary"},
+    {"type": "image", "bind": "photo", "box": [0.56, -0.06, 0.50, 1.12], "fit": "cover"},
+    {"type": "rect", "box": [0.06, 0.14, 0.12, 0.04], "fill": "$accent", "cornerRadius": 0.5},
+    {"type": "text", "bind": "business.name", "box": [0.06, 0.22, 0.46, 0.26], "color": "$primaryText", "font": "Baloo", "maxLines": 2, "autoFit": true, "align": "left", "minFontSize": 18, "maxFontSize": 64},
+    {"type": "text", "bind": "business.tagline", "box": [0.06, 0.50, 0.44, 0.12], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 12, "maxFontSize": 32},
+    {"type": "text", "bind": "business.phone", "box": [0.06, 0.68, 0.44, 0.10], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 12, "maxFontSize": 28},
+    {"type": "text", "bind": "business.address", "box": [0.06, 0.79, 0.44, 0.13], "color": "$primaryText", "font": "NotoSansDevanagari", "maxLines": 2, "autoFit": true, "align": "left", "minFontSize": 10, "maxFontSize": 24}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "size": {"w": 210, "h": 297, "unit": "mm", "bleed": 3},
+  "colors": {
+    "primary": "#1E1B4B",
+    "accent": "#F97316",
+    "text": "#FFFFFF",
+    "background": "#FFF7ED"
+  },
+  "layers": [
+    {"type": "rect", "box": [-0.04, -0.04, 1.08, 0.30], "fill": "$primary"},
+    {"type": "text", "bind": "business.name", "box": [0.06, 0.05, 0.68, 0.09], "color": "$primaryText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 28, "maxFontSize": 110},
+    {"type": "image", "bind": "business.logo", "box": [0.78, 0.05, 0.16, 0.12], "fit": "contain"},
+    {"type": "text", "bind": "offer.headline", "box": [0.06, 0.15, 0.88, 0.10], "color": "$accent", "font": "NotoSansDevanagari", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 24, "maxFontSize": 96},
+    {"type": "image", "bind": "photo", "box": [0.06, 0.29, 0.88, 0.40], "fit": "cover"},
+    {"type": "rect", "box": [0.64, 0.59, 0.28, 0.12], "fill": "$accent", "cornerRadius": 0.18},
+    {"type": "text", "bind": "offer.price", "box": [0.66, 0.61, 0.24, 0.08], "color": "$accentText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 24, "maxFontSize": 88},
+    {"type": "text", "bind": "offer.subtext", "box": [0.06, 0.72, 0.88, 0.10], "color": "$backgroundText", "font": "NotoSansGujarati", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 56},
+    {"type": "rect", "box": [-0.04, 0.85, 1.08, 0.19], "fill": "$primary"},
+    {"type": "text", "bind": "business.phone", "box": [0.06, 0.88, 0.88, 0.05], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 60},
+    {"type": "text", "bind": "business.address", "box": [0.06, 0.93, 0.88, 0.05], "color": "$primaryText", "font": "NotoSans", "maxLines": 2, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 36}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "size": {"w": 210, "h": 297, "unit": "mm", "bleed": 3},
+  "colors": {
+    "primary": "#312E81",
+    "accent": "#22D3EE",
+    "text": "#FFFFFF",
+    "background": "#FFFFFF"
+  },
+  "layers": [
+    {"type": "rect", "box": [-0.04, -0.04, 1.08, 1.08], "fill": "$background"},
+    {"type": "rect", "box": [-0.04, -0.04, 1.08, 0.24], "fill": "$primary"},
+    {"type": "text", "bind": "business.name", "box": [0.06, 0.04, 0.88, 0.08], "color": "$primaryText", "font": "Baloo", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 26, "maxFontSize": 96, "fallbackText": "Chill & Sip Bar"},
+    {"type": "text", "bind": "offer.headline", "box": [0.06, 0.125, 0.88, 0.055], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 52, "fallbackText": "SHAKES & COLD COFFEE"},
+    {"type": "rect", "box": [0.06, 0.24, 0.88, 0.11], "fill": "#F1F5F9", "cornerRadius": 0.15},
+    {"type": "text", "bind": "menu.item1", "box": [0.10, 0.265, 0.80, 0.06], "color": "$backgroundText", "font": "NotoSansGujarati", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 18, "maxFontSize": 48, "fallbackText": "Thick Oreo Shake ............. ₹99"},
+    {"type": "rect", "box": [0.06, 0.37, 0.88, 0.11], "fill": "#F1F5F9", "cornerRadius": 0.15},
+    {"type": "text", "bind": "menu.item2", "box": [0.10, 0.395, 0.80, 0.06], "color": "$backgroundText", "font": "NotoSansGujarati", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 18, "maxFontSize": 48, "fallbackText": "Belgian Cold Coffee .......... ₹89"},
+    {"type": "rect", "box": [0.06, 0.50, 0.88, 0.11], "fill": "#F1F5F9", "cornerRadius": 0.15},
+    {"type": "text", "bind": "menu.item3", "box": [0.10, 0.525, 0.80, 0.06], "color": "$backgroundText", "font": "NotoSansGujarati", "maxLines": 1, "autoFit": true, "align": "left", "minFontSize": 18, "maxFontSize": 48, "fallbackText": "Special Kesar Lassi .......... ₹69"},
+    {"type": "image", "bind": "photo", "box": [0.06, 0.64, 0.88, 0.21], "fit": "cover"},
+    {"type": "rect", "box": [-0.04, 0.88, 1.08, 0.16], "fill": "$primary"},
+    {"type": "text", "bind": "business.phone", "box": [0.06, 0.905, 0.88, 0.045], "color": "$accent", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 18, "maxFontSize": 48, "fallbackText": "+91 98XXX XXXXX"},
+    {"type": "text", "bind": "business.hours", "box": [0.06, 0.95, 0.88, 0.035], "color": "$primaryText", "font": "NotoSans", "maxLines": 1, "autoFit": true, "align": "center", "minFontSize": 14, "maxFontSize": 32, "fallbackText": "Open 10 AM – 11:30 PM"}
+  ]
+}
+

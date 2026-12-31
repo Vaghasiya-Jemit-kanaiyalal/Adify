@@ -1,0 +1,11 @@
+title = "PosterMint gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Skip generated build and Dart tool caches"
+paths = [
+  '''^build/''',
+  '''^\.dart_tool/''',
+]

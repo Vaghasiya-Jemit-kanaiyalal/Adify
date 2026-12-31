@@ -1,0 +1,17 @@
+name: postermint_renderer
+description: >-
+  Pure-Dart headless template validator, layout engine, and scene graph builder
+  for PosterMint. Zero dependencies on Flutter UI, Supabase, Drift, or HTTP.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+# Intentionally zero runtime dependencies to keep this package strictly pure Dart
+# and immune to network/UI/plugin leakage.
+dependencies: {}
+
+dev_dependencies:
+  lints: ^4.0.0
+  test: ^1.25.0
