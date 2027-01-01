@@ -1,15 +1,84 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:postermint_renderer/postermint_renderer.dart';
 
 import '../../app/providers.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/poster_mint_ui.dart';
 import '../../data/contracts/models.dart';
+import '../editor/photo_store.dart';
 
 class MyDesignsScreen extends ConsumerWidget {
   const MyDesignsScreen({super.key});
+
+  Future<void> _renameDesign(
+    BuildContext context,
+    WidgetRef ref,
+    SavedDesign design,
+  ) async {
+    final TextEditingController controller =
+        TextEditingController(text: design.title);
+    String? nextTitle;
+    try {
+      nextTitle = await showDialog<String>(
+        context: context,
+        builder: (BuildContext ctx) => AlertDialog(
+          title: const Text('Rename design'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            maxLength: 80,
+            textInputAction: TextInputAction.done,
+            decoration: const InputDecoration(
+              labelText: 'Design name',
+              hintText: 'e.g. Shop A, Shop B',
+            ),
+            onSubmitted: (String value) => Navigator.of(ctx).pop(value),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(ctx).pop(controller.text),
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      controller.dispose();
+    }
+    if (nextTitle == null) {
+      return;
+    }
+    final String cleanTitle = TemplateValidator.sanitizeText(nextTitle).trim();
+    if (cleanTitle.isEmpty || cleanTitle == design.title) {
+      return;
+    }
+    final String userId = ref.read(activeUserIdProvider);
+    await ref.read(designRepositoryProvider).saveDesign(
+          SavedDesign(
+            id: design.id,
+            userId: userId,
+            title: cleanTitle,
+            templateId: design.templateId,
+            templateVersion: design.templateVersion,
+            revision: design.revision,
+            bindings: design.bindings,
+            updatedAt: DateTime.now().toUtc(),
+          ),
+        );
+    ref.invalidate(myDesignsProvider);
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Renamed to "$cleanTitle"')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -128,6 +197,15 @@ class MyDesignsScreen extends ConsumerWidget {
                       ),
                     ),
                     IconButton(
+                      tooltip: 'Rename',
+                      icon: const Icon(
+                        Icons.edit_outlined,
+                        color: AppTheme.inkMuted,
+                        size: 20,
+                      ),
+                      onPressed: () => _renameDesign(context, ref, design),
+                    ),
+                    IconButton(
                       tooltip: strings.deleteLabel,
                       icon: const Icon(
                         Icons.delete_outline_rounded,
@@ -140,6 +218,10 @@ class MyDesignsScreen extends ConsumerWidget {
                               userId: userId,
                               designId: design.id,
                             );
+                        await deleteDesignPhotos(
+                          userId: userId,
+                          designId: design.id,
+                        );
                         ref.invalidate(myDesignsProvider);
                       },
                     ),

@@ -155,3 +155,46 @@ class LocalFreeBillingRepository implements BillingRepository {
     throw const StorageAppError('billing_requires_online_backend');
   }
 }
+
+/// Remote write-only adapter forwarding feedback / Pro interest strictly to the
+/// `submit-feedback` Edge Function (owner-only database table + optional alert).
+class SupabaseFeedbackRepository implements FeedbackRepository {
+  SupabaseFeedbackRepository(this._client);
+
+  final SupabaseClient _client;
+
+  @override
+  Future<FeedbackDeliveryStatus> submit(FeedbackSubmission submission) async {
+    try {
+      final String? contact = submission.contact?.trim();
+      final FunctionResponse res = await _client.functions.invoke(
+        'submit-feedback',
+        method: HttpMethod.post,
+        body: <String, Object?>{
+          'kind': submission.kind.wireValue,
+          'category': submission.category.wireValue,
+          'message': submission.message.trim(),
+          if (contact != null && contact.isNotEmpty) 'contact': contact,
+          'appLanguage': submission.language.code,
+        },
+      );
+      if (res.status >= 200 && res.status < 300) {
+        return FeedbackDeliveryStatus.sent;
+      }
+      return FeedbackDeliveryStatus.failed;
+    } catch (e) {
+      AppLogger.warn('Feedback', 'Submit failed: ${e.toString()}');
+      return FeedbackDeliveryStatus.failed;
+    }
+  }
+}
+
+/// Honest offline fallback when Supabase backend keys are not configured.
+class UnconfiguredFeedbackRepository implements FeedbackRepository {
+  const UnconfiguredFeedbackRepository();
+
+  @override
+  Future<FeedbackDeliveryStatus> submit(FeedbackSubmission submission) async {
+    return FeedbackDeliveryStatus.backendUnavailable;
+  }
+}

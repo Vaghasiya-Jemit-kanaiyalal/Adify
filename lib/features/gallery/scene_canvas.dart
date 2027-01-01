@@ -252,7 +252,22 @@ void paintRenderScene(
                 Size(slotImage.width.toDouble(), slotImage.height.toDouble()),
           );
           final Rect dst = Alignment.center.inscribe(fitted.destination, rect);
-          canvas.drawImageRect(slotImage, src, dst, Paint());
+          final PhotoTransform xform = cmd.photoTransform.clamped();
+          if (!xform.isIdentity) {
+            canvas.translate(
+              rect.center.dx + (xform.offsetX * rect.width),
+              rect.center.dy + (xform.offsetY * rect.height),
+            );
+            canvas.rotate(xform.rotationDeg * (math.pi / 180.0));
+            canvas.scale(xform.zoom);
+            canvas.translate(-rect.center.dx, -rect.center.dy);
+          }
+          canvas.drawImageRect(
+            slotImage,
+            src,
+            dst,
+            Paint()..filterQuality = FilterQuality.medium,
+          );
         } else {
           _drawStyledPhotoPlaceholder(canvas, rect);
         }
@@ -555,18 +570,32 @@ void paintOrderLinksBar(
         Radius.circular(slotRect.height * 0.35),
       );
       canvas.drawRRect(strip, Paint()..color = const Color(0xCC0F172A));
-    } else {
-      final RRect pill = RRect.fromRectAndRadius(
-        slotRect,
-        Radius.circular(slotRect.height / 2),
-      );
-      canvas.drawRRect(
-        pill.shift(const Offset(0, 2)),
+    } else if (config.shape == OrderLinkShape.oval) {
+      canvas.drawOval(
+        slotRect.shift(const Offset(0, 2)),
         Paint()
           ..color = const Color(0x44000000)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
       );
-      canvas.drawRRect(pill, Paint()..color = accentColor);
+      canvas.drawOval(slotRect, Paint()..color = accentColor);
+    } else {
+      final double radius = switch (config.shape) {
+        OrderLinkShape.pill => slotRect.height / 2,
+        OrderLinkShape.rounded => slotRect.height * 0.24,
+        OrderLinkShape.square => (slotRect.height * 0.08).clamp(2.0, 6.0),
+        OrderLinkShape.oval => slotRect.height / 2,
+      };
+      final RRect shapeRect = RRect.fromRectAndRadius(
+        slotRect,
+        Radius.circular(radius),
+      );
+      canvas.drawRRect(
+        shapeRect.shift(const Offset(0, 2)),
+        Paint()
+          ..color = const Color(0x44000000)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      );
+      canvas.drawRRect(shapeRect, Paint()..color = accentColor);
     }
 
     final Color textColor = config.style == OrderLinkStyle.button
@@ -657,6 +686,7 @@ class SceneCanvas extends StatelessWidget {
     this.photoImages = const <String, ui.Image>{},
     this.photoShapeOverride,
     this.photoBorderWidthOverride,
+    this.photoTransforms = const <String, PhotoTransform>{},
     this.layerOffsets = const <int, LayerOffset>{},
     this.customTextBoxes = const <CustomTextBox>[],
     this.orderLinkBar = const OrderLinkBarConfig(),
@@ -666,6 +696,7 @@ class SceneCanvas extends StatelessWidget {
     this.onUpdateOrderLinkRect,
     this.onTapImageSlot,
     this.interactiveMove = false,
+    this.suspendItemGestures = false,
     this.selectedLayerIndex,
     this.selectedCustomBoxId,
     this.onSelectLayer,
@@ -687,6 +718,7 @@ class SceneCanvas extends StatelessWidget {
   final Map<String, ui.Image> photoImages;
   final ShapeKind? photoShapeOverride;
   final double? photoBorderWidthOverride;
+  final Map<String, PhotoTransform> photoTransforms;
   final Map<int, LayerOffset> layerOffsets;
   final List<CustomTextBox> customTextBoxes;
   final OrderLinkBarConfig orderLinkBar;
@@ -702,6 +734,9 @@ class SceneCanvas extends StatelessWidget {
   )? onUpdateOrderLinkRect;
   final void Function(String bind)? onTapImageSlot;
   final bool interactiveMove;
+  /// Set true automatically while 2+ fingers pinch/pan on the canvas so
+  /// `InteractiveViewer` handles two-finger zoom smoothly everywhere.
+  final bool suspendItemGestures;
   final int? selectedLayerIndex;
   final String? selectedCustomBoxId;
   final void Function(int? layerIndex)? onSelectLayer;
@@ -731,6 +766,7 @@ class SceneCanvas extends StatelessWidget {
       layerTextColors: layerTextColors,
       photoShapeOverride: photoShapeOverride,
       photoBorderWidthOverride: photoBorderWidthOverride,
+      photoTransforms: photoTransforms,
       layerOffsets: layerOffsets,
       emitImagePlaceholders: true,
       dpi: dpi,
@@ -782,7 +818,7 @@ class SceneCanvas extends StatelessWidget {
                         onTap: () => onTapImageSlot!(cmd.bind),
                       ),
                     ),
-              if (interactiveMove) ...<Widget>[
+              if (interactiveMove && !suspendItemGestures) ...<Widget>[
                 for (final RenderCommand cmd in scene.commands)
                   if (cmd is DrawTextCommand || cmd is DrawImageCommand)
                     _buildInteractiveLayerBox(
@@ -797,7 +833,7 @@ class SceneCanvas extends StatelessWidget {
                     canvasSize: canvasSize,
                   ),
               ],
-              if (orderLinkBar.isNotEmpty)
+              if (orderLinkBar.isNotEmpty && !suspendItemGestures)
                 for (int i = 0; i < orderLinkBar.links.length; i++)
                   _buildInteractiveOrderLinkBox(
                     index: i,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/poster_mint_ui.dart';
 import '../consent/consent_sheet.dart';
@@ -104,9 +105,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final AppStrings strings = ref.watch(appStringsProvider);
+    final bool backendConfigured = ref.watch(authRepositoryProvider) != null;
+
     return Scaffold(
       backgroundColor: AppTheme.surfaceSubtle,
-      appBar: AppBar(title: const Text('Phone Login (+91)')),
+      appBar: AppBar(title: Text(strings.otpTitle)),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: <Widget>[
@@ -115,21 +119,42 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: AppTheme.brandBlueSoft,
-                      borderRadius: BorderRadius.circular(12),
+                Row(
+                  children: <Widget>[
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: AppTheme.brandBlueSoft,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.sms_outlined,
+                        color: AppTheme.brandBlue,
+                        size: 24,
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.sms_outlined,
-                      color: AppTheme.brandBlue,
-                      size: 24,
+                    const SizedBox(width: AppSpacing.md),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.brandBlueSoft,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: AppTheme.brandBlueBorder),
+                      ),
+                      child: Text(
+                        strings.comingSoonBadge,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.brandBlue,
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 const Text(
@@ -141,31 +166,34 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                const Text(
-                  'Sign in with OTP to back up and sync designs across devices.',
-                  style: TextStyle(
+                Text(
+                  strings.otpComingSoonBody,
+                  style: const TextStyle(
                     fontSize: 13,
                     color: AppTheme.inkMuted,
                     height: 1.4,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
-                TextField(
-                  controller: _phoneCtrl,
-                  keyboardType: TextInputType.phone,
-                  enabled: !_otpSent && !_busy,
-                  decoration: const InputDecoration(
-                    labelText: 'Mobile (+91XXXXXXXXXX)',
-                  ),
-                ),
-                if (_otpSent) ...<Widget>[
-                  const SizedBox(height: AppSpacing.md),
+                if (backendConfigured) ...<Widget>[
+                  const SizedBox(height: AppSpacing.lg),
                   TextField(
-                    controller: _otpCtrl,
-                    keyboardType: TextInputType.number,
-                    maxLength: 6,
-                    decoration: const InputDecoration(labelText: '6-digit OTP'),
+                    controller: _phoneCtrl,
+                    keyboardType: TextInputType.phone,
+                    enabled: !_otpSent && !_busy,
+                    decoration: const InputDecoration(
+                      labelText: 'Mobile (+91XXXXXXXXXX)',
+                    ),
                   ),
+                  if (_otpSent) ...<Widget>[
+                    const SizedBox(height: AppSpacing.md),
+                    TextField(
+                      controller: _otpCtrl,
+                      keyboardType: TextInputType.number,
+                      maxLength: 6,
+                      decoration:
+                          const InputDecoration(labelText: '6-digit OTP'),
+                    ),
+                  ],
                 ],
                 if (_statusMessage != null) ...<Widget>[
                   const SizedBox(height: AppSpacing.sm),
@@ -187,8 +215,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 ],
                 const SizedBox(height: AppSpacing.lg),
                 ElevatedButton(
-                  onPressed: _busy ? null : (_otpSent ? _verifyOtp : _sendOtp),
-                  child: Text(_otpSent ? 'Verify OTP' : 'Send OTP'),
+                  onPressed: !backendConfigured || _busy
+                      ? null
+                      : (_otpSent ? _verifyOtp : _sendOtp),
+                  child: Text(
+                    !backendConfigured
+                        ? strings.comingSoonBadge
+                        : (_otpSent ? 'Verify OTP' : 'Send OTP'),
+                  ),
                 ),
               ],
             ),

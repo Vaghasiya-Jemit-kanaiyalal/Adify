@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../core/l10n/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/poster_mint_ui.dart';
 import '../../data/contracts/models.dart';
+import '../profile/feedback_sheet.dart';
 
 /// Phase 5 Billing & Entitlement screen.
 /// Entitlements are strictly server-written and verified with Google Play via
@@ -14,6 +16,7 @@ class BillingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final AppStrings strings = ref.watch(appStringsProvider);
     final AsyncValue<EntitlementInfo> entitlementAsync =
         ref.watch(entitlementProvider);
 
@@ -94,6 +97,35 @@ class BillingScreen extends ConsumerWidget {
                       height: 1.4,
                     ),
                   ),
+                  if (!info.isPro) ...<Widget>[
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: <Widget>[
+                        const Text(
+                          '₹30',
+                          style: TextStyle(
+                            color: Color(0xFFFACC15),
+                            fontSize: 32,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.6,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Flexible(
+                          child: Text(
+                            strings.proPriceNote,
+                            style: const TextStyle(
+                              color: Color(0xFFE2E8F0),
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                   if (info.expiresAt != null) ...<Widget>[
                     const SizedBox(height: AppSpacing.sm),
                     Text(
@@ -163,19 +195,31 @@ class BillingScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
-            ElevatedButton(
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Play Billing activates once production product IDs & Supabase backend are linked.',
+            if (info.isPro)
+              ElevatedButton(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Manage your subscription inside Google Play → Payments & subscriptions.',
+                      ),
                     ),
-                  ),
-                );
-              },
-              child:
-                  Text(info.isPro ? 'Manage on Google Play' : 'Upgrade to Pro'),
-            ),
+                  );
+                },
+                child: const Text('Manage on Google Play'),
+              )
+            else
+              ElevatedButton.icon(
+                onPressed: () => showFeedbackSheet(
+                  context,
+                  kind: FeedbackKind.proInterest,
+                  initialMessage: strings.proInterestDefaultMessage,
+                ),
+                icon: const Icon(Icons.thumb_up_alt_outlined, size: 18),
+                label: Text(
+                  '${strings.proInterestCta} — ${strings.proPriceShort}',
+                ),
+              ),
           ],
         ),
         loading: () => const Center(child: CircularProgressIndicator()),

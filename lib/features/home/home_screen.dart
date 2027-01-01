@@ -449,16 +449,21 @@ class _HeroBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isEn = strings.language == AppLanguage.en;
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppTheme.surfaceStage,
-        borderRadius: BorderRadius.circular(20),
+        color: const Color(0xFF0C0906),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: const Color(0x2EFBBF24),
+          width: 1,
+        ),
         boxShadow: const <BoxShadow>[
           BoxShadow(
-            color: Color(0x280F172A),
-            blurRadius: 22,
-            offset: Offset(0, 10),
+            color: Color(0x360C0906),
+            blurRadius: 24,
+            offset: Offset(0, 12),
           ),
         ],
       ),
@@ -469,32 +474,57 @@ class _HeroBanner extends StatelessWidget {
             child: Image.asset(
               'assets/images/hero_burger.jpg',
               fit: BoxFit.cover,
-              alignment: const Alignment(0.75, 0.0),
+              alignment: const Alignment(0.72, 0.0),
               errorBuilder: (_, __, ___) => const ColoredBox(
-                color: AppTheme.surfaceStage,
+                color: Color(0xFF0C0906),
               ),
             ),
           ),
-          // Smooth left-to-right dark navy scrim keeping text super crisp.
-          Positioned.fill(
+          // Warm espresso-black gradient scrim keeping gold/white headline super crisp.
+          const Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
-                  stops: const <double>[0.0, 0.42, 0.68, 1.0],
+                  stops: <double>[0.0, 0.38, 0.66, 1.0],
                   colors: <Color>[
-                    const Color(0xFA0F172A),
-                    const Color(0xE00F172A),
-                    const Color(0x400F172A),
-                    const Color(0x100F172A),
+                    Color(0xFA090704),
+                    Color(0xE80C0805),
+                    Color(0x3B180F06),
+                    Color(0x0D090704),
                   ],
                 ),
               ),
             ),
           ),
+          // Gentle bottom vignette so both pill buttons pop cleanly.
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: <double>[0.0, 0.64, 1.0],
+                  colors: <Color>[
+                    Color(0x14090704),
+                    Color(0x00090704),
+                    Color(0x88090704),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          // Subtle chef-hat outline & golden burst rays.
+          const Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(
+                painter: _HeroDoodlePainter(),
+              ),
+            ),
+          ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 16, 18),
+            padding: const EdgeInsets.fromLTRB(18, 20, 16, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -503,104 +533,205 @@ class _HeroBanner extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: <Widget>[
-                    Text(
-                      strings.heroLine1,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.2,
-                        height: 1.08,
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          strings.heroLine1,
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: isEn ? 23 : 22,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: isEn ? 0.5 : 0.0,
+                            height: 1.08,
+                          ),
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    const Icon(
-                      Icons.auto_awesome,
-                      color: Color(0xFFFACC15),
-                      size: 20,
+                    const SizedBox(width: 7),
+                    const SizedBox(
+                      width: 24,
+                      height: 22,
+                      child: CustomPaint(
+                        painter: _SparkleClusterPainter(),
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  strings.heroHighlight,
-                  style: TextStyle(
-                    color: const Color(0xFFFBBF24),
-                    fontSize: strings.language == AppLanguage.en ? 31 : 28,
-                    fontWeight: FontWeight.w900,
-                    fontStyle: strings.language == AppLanguage.en
-                        ? FontStyle.italic
-                        : FontStyle.normal,
-                    letterSpacing: -0.3,
-                    height: 1.08,
-                    shadows: const <Shadow>[
-                      Shadow(
-                        color: Color(0x70F59E0B),
-                        blurRadius: 14,
+                const SizedBox(height: 1),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: ShaderMask(
+                        blendMode: BlendMode.srcIn,
+                        shaderCallback: (Rect bounds) => const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: <Color>[
+                            Color(0xFFFFE57F),
+                            Color(0xFFFFC21A),
+                            Color(0xFFF59E0B),
+                          ],
+                        ).createShader(bounds),
+                        child: Text(
+                          strings.heroHighlight,
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: isEn ? 32 : 29,
+                            fontWeight: FontWeight.w900,
+                            fontStyle:
+                                isEn ? FontStyle.italic : FontStyle.normal,
+                            letterSpacing: isEn ? -0.4 : 0.0,
+                            height: 1.08,
+                            shadows: const <Shadow>[
+                              Shadow(
+                                color: Color(0x88F59E0B),
+                                blurRadius: 16,
+                              ),
+                              Shadow(
+                                color: Color(0xAA000000),
+                                blurRadius: 6,
+                                offset: Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                      Shadow(
-                        color: Color(0x99000000),
-                        blurRadius: 6,
-                        offset: Offset(0, 2),
+                    ),
+                    const SizedBox(height: 1),
+                    // Subtle golden speed-line streak under highlight text.
+                    Container(
+                      width: 152,
+                      height: 2.2,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(999),
+                        gradient: const LinearGradient(
+                          colors: <Color>[
+                            Color(0xFFFACC15),
+                            Color(0xB3F59E0B),
+                            Color(0x00F59E0B),
+                          ],
+                        ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  strings.heroLine3,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.1,
-                    height: 1.15,
-                    shadows: <Shadow>[
-                      Shadow(
-                        color: Color(0x99000000),
-                        blurRadius: 4,
-                        offset: Offset(0, 1),
+                const SizedBox(height: 5),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        strings.heroLine3,
+                        maxLines: 1,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: isEn ? 17.5 : 18,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: isEn ? -0.15 : 0.0,
+                          height: 1.15,
+                          shadows: const <Shadow>[
+                            Shadow(
+                              color: Color(0xB0000000),
+                              blurRadius: 5,
+                              offset: Offset(0, 1.5),
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 3),
+                    const SizedBox(
+                      width: 132,
+                      height: 7,
+                      child: CustomPaint(
+                        painter: _BrushUnderlinePainter(),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                // 3 compact golden-checkmark bullets (EN / HI / GU).
+                const SizedBox(height: 10),
+                // 3 compact golden-circle checkmark bullets (EN / HI / GU).
                 _HeroCheckRow(text: strings.heroBullet1),
-                const SizedBox(height: 4),
+                const SizedBox(height: 5),
                 _HeroCheckRow(text: strings.heroBullet2),
-                const SizedBox(height: 4),
+                const SizedBox(height: 5),
                 _HeroCheckRow(text: strings.heroBullet3),
                 const SizedBox(height: 16),
-                // Side-by-side primary + frosted glassmorphic CTA buttons.
+                // Pill CTAs: warm golden-amber primary + dark gold-bordered secondary.
                 Row(
                   children: <Widget>[
                     Expanded(
-                      flex: 12,
-                      child: SizedBox(
-                        height: 44,
-                        child: ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.brandBlue,
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size(0, 44),
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.circular(AppRadii.control),
-                            ),
-                            elevation: 0,
+                      flex: 13,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: <Color>[
+                              Color(0xFFFFD84D),
+                              Color(0xFFFFAD0A),
+                            ],
                           ),
-                          onPressed: onBrowse,
-                          icon: const Icon(Icons.grid_view_rounded, size: 17),
-                          label: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              strings.browseTemplates,
-                              maxLines: 1,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
+                          borderRadius: BorderRadius.circular(999),
+                          boxShadow: const <BoxShadow>[
+                            BoxShadow(
+                              color: Color(0x52FFA800),
+                              blurRadius: 14,
+                              offset: Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(999),
+                            onTap: onBrowse,
+                            child: Container(
+                              height: 45,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: <Widget>[
+                                  const Icon(
+                                    Icons.grid_view_rounded,
+                                    size: 17,
+                                    color: Color(0xFF141008),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        strings.browseTemplates,
+                                        maxLines: 1,
+                                        style: const TextStyle(
+                                          color: Color(0xFF141008),
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: -0.1,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 3),
+                                  const Icon(
+                                    Icons.chevron_right_rounded,
+                                    size: 19,
+                                    color: Color(0xFF141008),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
@@ -611,24 +742,23 @@ class _HeroBanner extends StatelessWidget {
                     Expanded(
                       flex: 9,
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(AppRadii.control),
+                        borderRadius: BorderRadius.circular(999),
                         child: BackdropFilter(
-                          filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                          filter: ui.ImageFilter.blur(sigmaX: 8, sigmaY: 8),
                           child: Material(
-                            color: const Color(0x52334155),
+                            color: const Color(0xB8140F09),
                             child: InkWell(
+                              borderRadius: BorderRadius.circular(999),
                               onTap: onQuickEdit,
                               child: Container(
-                                height: 44,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
+                                height: 45,
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 10),
                                 decoration: BoxDecoration(
-                                  borderRadius:
-                                      BorderRadius.circular(AppRadii.control),
+                                  borderRadius: BorderRadius.circular(999),
                                   border: Border.all(
-                                    color: const Color(0x70CBD5E1),
-                                    width: 1,
+                                    color: const Color(0xFFD9A638),
+                                    width: 1.25,
                                   ),
                                 ),
                                 child: Row(
@@ -683,30 +813,164 @@ class _HeroCheckRow extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        const Icon(
-          Icons.check_rounded,
-          color: Color(0xFFFBBF24),
-          size: 15,
+        Container(
+          width: 16,
+          height: 16,
+          decoration: const BoxDecoration(
+            color: Color(0xFFFFC107),
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: const Icon(
+            Icons.check_rounded,
+            color: Color(0xFF141008),
+            size: 11.5,
+          ),
         ),
-        const SizedBox(width: 6),
-        Text(
-          text,
-          style: const TextStyle(
-            color: Color(0xFFF1F5F9),
-            fontSize: 12.5,
-            fontWeight: FontWeight.w500,
-            height: 1.25,
-            shadows: <Shadow>[
-              Shadow(
-                color: Color(0x99000000),
-                blurRadius: 4,
-              ),
-            ],
+        const SizedBox(width: 7),
+        Flexible(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Color(0xFFF8FAFC),
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+              height: 1.25,
+              shadows: <Shadow>[
+                Shadow(
+                  color: Color(0xB3000000),
+                  blurRadius: 4,
+                ),
+              ],
+            ),
           ),
         ),
       ],
     );
   }
+}
+
+class _HeroDoodlePainter extends CustomPainter {
+  const _HeroDoodlePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // 1. Subtle tilted chef-hat outline near top-center.
+    canvas.save();
+    canvas.translate(size.width * 0.45, size.height * 0.13);
+    canvas.rotate(-0.18);
+    final Paint hatPaint = Paint()
+      ..color = const Color(0x36D6D3D1)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+
+    final Path puff = Path()
+      ..moveTo(-12, 6)
+      ..cubicTo(-19, -2, -16, -13, -7, -11)
+      ..cubicTo(-5, -19, 6, -19, 8, -11)
+      ..cubicTo(17, -12, 19, -1, 12, 6)
+      ..close();
+    canvas.drawPath(puff, hatPaint);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(-11, 6, 22, 9),
+        const Radius.circular(2),
+      ),
+      hatPaint,
+    );
+    canvas.drawLine(const Offset(-5, 8.5), const Offset(-4.5, 13), hatPaint);
+    canvas.drawLine(const Offset(5, 8.5), const Offset(4.5, 13), hatPaint);
+    canvas.restore();
+
+    // 2. Three crisp golden burst rays near top-right above the burger.
+    final Paint rayPaint = Paint()
+      ..color = const Color(0xE6FACC15)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
+    final Offset origin = Offset(size.width * 0.86, size.height * 0.22);
+    canvas.drawLine(
+      origin + const Offset(-12, -10),
+      origin + const Offset(-5, -1),
+      rayPaint,
+    );
+    canvas.drawLine(
+      origin + const Offset(-2, -18),
+      origin + const Offset(2, -5),
+      rayPaint,
+    );
+    canvas.drawLine(
+      origin + const Offset(11, -13),
+      origin + const Offset(7, -2),
+      rayPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _SparkleClusterPainter extends CustomPainter {
+  const _SparkleClusterPainter();
+
+  void _drawStar(Canvas canvas, Offset c, double r, Paint paint) {
+    final double inner = r * 0.30;
+    final Path path = Path()
+      ..moveTo(c.dx, c.dy - r)
+      ..quadraticBezierTo(c.dx + inner, c.dy - inner, c.dx + r, c.dy)
+      ..quadraticBezierTo(c.dx + inner, c.dy + inner, c.dx, c.dy + r)
+      ..quadraticBezierTo(c.dx - inner, c.dy + inner, c.dx - r, c.dy)
+      ..quadraticBezierTo(c.dx - inner, c.dy - inner, c.dx, c.dy - r)
+      ..close();
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint gold = Paint()..color = const Color(0xFFFFCF33);
+    _drawStar(canvas, Offset(size.width * 0.36, size.height * 0.56), 7.5, gold);
+    _drawStar(canvas, Offset(size.width * 0.78, size.height * 0.28), 4.5, gold);
+    _drawStar(canvas, Offset(size.width * 0.80, size.height * 0.78), 3.3, gold);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _BrushUnderlinePainter extends CustomPainter {
+  const _BrushUnderlinePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint = Paint()
+      ..shader = const LinearGradient(
+        colors: <Color>[
+          Color(0xFFFFD54F),
+          Color(0xFFF59E0B),
+          Color(0x33F59E0B),
+        ],
+      ).createShader(Offset.zero & size)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.6
+      ..strokeCap = StrokeCap.round;
+
+    final Path path = Path()
+      ..moveTo(1, size.height * 0.82)
+      ..quadraticBezierTo(
+        size.width * 0.45,
+        size.height * 0.05,
+        size.width - 1,
+        size.height * 0.38,
+      );
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _CompactConsentBanner extends StatelessWidget {

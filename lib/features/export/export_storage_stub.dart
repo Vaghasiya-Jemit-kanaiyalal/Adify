@@ -6,12 +6,16 @@ class StoredExport {
     required this.fileName,
     required this.mimeType,
     this.memoryBytes,
+    this.savedToDownloads = false,
+    this.downloadLocation,
   });
 
   final String filePath;
   final String fileName;
   final String mimeType;
   final Uint8List? memoryBytes;
+  final bool savedToDownloads;
+  final String? downloadLocation;
 }
 
 Future<StoredExport> saveExportPayload({

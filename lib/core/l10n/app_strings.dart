@@ -409,4 +409,190 @@ class AppStrings {
         AppLanguage.hi => 'सेव करने से पहले कृपया गोपनीयता सहमति स्वीकार करें।',
         AppLanguage.gu => 'સેવ કરતા પહેલા કૃપા કરીને ગોપનીયતા સંમતિ સ્વીકારો.',
       };
+
+  // OTP Coming Soon
+  String get otpTitle => switch (language) {
+        AppLanguage.en => 'Cloud Login (OTP +91)',
+        AppLanguage.hi => 'क्लाउड लॉगिन (OTP +91)',
+        AppLanguage.gu => 'ક્લાઉડ લોગિન (OTP +91)',
+      };
+
+  String get comingSoonBadge => switch (language) {
+        AppLanguage.en => 'Coming soon',
+        AppLanguage.hi => 'जल्द आ रहा है',
+        AppLanguage.gu => 'ટૂંક સમયમાં',
+      };
+
+  String get otpComingSoonSubtitle => switch (language) {
+        AppLanguage.en => 'Coming soon — designs save offline for now',
+        AppLanguage.hi => 'जल्द आ रहा है — अभी डिज़ाइन ऑफ़लाइन सेव होते हैं',
+        AppLanguage.gu => 'ટૂંક સમયમાં — હાલ ડિઝાઇન ઓફલાઇન સેવ થાય છે',
+      };
+
+  String get otpComingSoonBody => switch (language) {
+        AppLanguage.en =>
+          'OTP cloud login is coming soon. Your designs and shop details stay saved safely on this device without signing in.',
+        AppLanguage.hi =>
+          'OTP क्लाउड लॉगिन जल्द आ रहा है। बिना लॉगिन के आपके डिज़ाइन और दुकान की जानकारी इस डिवाइस पर सुरक्षित रहती है।',
+        AppLanguage.gu =>
+          'OTP ક્લાઉડ લોગિન ટૂંક સમયમાં આવી રહ્યું છે. લોગિન વગર તમારી ડિઝાઇન અને દુકાનની માહિતી આ ડિવાઇસ પર સુરક્ષિત રહે છે.',
+      };
+
+  // GO Poster Pro (₹30 / month) & Interest
+  String get proPriceShort => switch (language) {
+        AppLanguage.en => '₹30 / month',
+        AppLanguage.hi => '₹30 / माह',
+        AppLanguage.gu => '₹30 / મહિનો',
+      };
+
+  String get proTileSubtitle => switch (language) {
+        AppLanguage.en => '₹30 / month • Watermark-free 300 DPI exports',
+        AppLanguage.hi => '₹30 / माह • बिना वॉटरमार्क 300 DPI एक्सपोर्ट',
+        AppLanguage.gu => '₹30 / મહિનો • વોટરમાર્ક વગર 300 DPI એક્સપોર્ટ',
+      };
+
+  String get proPriceNote => switch (language) {
+        AppLanguage.en => '1 Month Plan • ₹30 Indian Rupees (INR)',
+        AppLanguage.hi => '1 माह का प्लान • ₹30 भारतीय रुपये (INR)',
+        AppLanguage.gu => '1 મહિનાનો પ્લાન • ₹30 ભારતીય રૂપિયા (INR)',
+      };
+
+  String get proInterestCta => switch (language) {
+        AppLanguage.en => "I'm Interested",
+        AppLanguage.hi => 'मुझे रुचि है',
+        AppLanguage.gu => 'મને રસ છે',
+      };
+
+  String get proInterestTitle => switch (language) {
+        AppLanguage.en => 'Register Pro Interest (₹30/mo)',
+        AppLanguage.hi => 'Pro में रुचि दर्ज करें (₹30/माह)',
+        AppLanguage.gu => 'Pro માટે રસ નોંધાવો (₹30/મહિનો)',
+      };
+
+  String get proInterestDefaultMessage => switch (language) {
+        AppLanguage.en => 'I am interested in GO Poster Pro at ₹30/month.',
+        AppLanguage.hi => 'मुझे ₹30/माह पर GO Poster Pro में रुचि है।',
+        AppLanguage.gu => 'મને ₹30/મહિનાના GO Poster Pro માં રસ છે.',
+      };
+
+  // Private Share Feedback (Owner-only inbox)
+  String get shareFeedback => switch (language) {
+        AppLanguage.en => 'Share Feedback',
+        AppLanguage.hi => 'फ़ीडबैक भेजें',
+        AppLanguage.gu => 'ફીડબેક મોકલો',
+      };
+
+  String get shareFeedbackSubtitle => switch (language) {
+        AppLanguage.en => 'Send ideas or report issues privately to the owner',
+        AppLanguage.hi => 'सुझाव या समस्या सीधे मालिक को निजी रूप से भेजें',
+        AppLanguage.gu => 'સૂચનો અથવા સમસ્યા સીધા માલિકને ખાનગી રીતે મોકલો',
+      };
+
+  String get feedbackPrivateNote => switch (language) {
+        AppLanguage.en =>
+          'Private: goes directly to the GO Poster owner only. Other users cannot see it.',
+        AppLanguage.hi =>
+          'निजी: यह सीधे केवल GO Poster के मालिक को मिलता है। कोई अन्य उपयोगकर्ता इसे नहीं देख सकता।',
+        AppLanguage.gu =>
+          'ખાનગી: આ સીધું ફક્ત GO Poster ના માલિકને જ મળે છે. અન્ય કોઈ યુઝર જોઈ શકશે નહીં.',
+      };
+
+  String get feedbackCategoryLabel => switch (language) {
+        AppLanguage.en => 'Topic',
+        AppLanguage.hi => 'विषय',
+        AppLanguage.gu => 'વિષય',
+      };
+
+  String get feedbackCatGeneral => switch (language) {
+        AppLanguage.en => 'Feedback',
+        AppLanguage.hi => 'फ़ीडबैक',
+        AppLanguage.gu => 'ફીડબેક',
+      };
+
+  String get feedbackCatBug => switch (language) {
+        AppLanguage.en => 'Bug',
+        AppLanguage.hi => 'बग / समस्या',
+        AppLanguage.gu => 'ભૂલ / સમસ્યા',
+      };
+
+  String get feedbackCatFeature => switch (language) {
+        AppLanguage.en => 'Feature',
+        AppLanguage.hi => 'नया फ़ीचर',
+        AppLanguage.gu => 'નવું ફીચર',
+      };
+
+  String get feedbackCatTemplate => switch (language) {
+        AppLanguage.en => 'Template',
+        AppLanguage.hi => 'टेम्पलेट',
+        AppLanguage.gu => 'ટેમ્પ્લેટ',
+      };
+
+  String get feedbackMessageLabel => switch (language) {
+        AppLanguage.en => 'Your message',
+        AppLanguage.hi => 'आपका संदेश',
+        AppLanguage.gu => 'તમારો સંદેશ',
+      };
+
+  String get feedbackMessageHint => switch (language) {
+        AppLanguage.en => 'Tell us what you like or want improved...',
+        AppLanguage.hi => 'बताएं क्या अच्छा लगा या क्या सुधार चाहिए...',
+        AppLanguage.gu => 'તમને શું ગમ્યું અથવા શું સુધારવું છે તે લખો...',
+      };
+
+  String get feedbackContactLabel => switch (language) {
+        AppLanguage.en => 'Phone or email (optional)',
+        AppLanguage.hi => 'फ़ोन या ईमेल (वैकल्पिक)',
+        AppLanguage.gu => 'ફોન અથવા ઇમેઇલ (વૈકલ્પિક)',
+      };
+
+  String get feedbackContactHint => switch (language) {
+        AppLanguage.en => 'Only if you want a reply',
+        AppLanguage.hi => 'केवल यदि आप उत्तर चाहते हैं',
+        AppLanguage.gu => 'ફક્ત જો તમે જવાબ ઈચ્છતા હોવ',
+      };
+
+  String get sendFeedback => switch (language) {
+        AppLanguage.en => 'Send privately',
+        AppLanguage.hi => 'निजी रूप से भेजें',
+        AppLanguage.gu => 'ખાનગી રીતે મોકલો',
+      };
+
+  String get feedbackEmptyError => switch (language) {
+        AppLanguage.en => 'Please write a short message first.',
+        AppLanguage.hi => 'कृपया पहले एक छोटा संदेश लिखें।',
+        AppLanguage.gu => 'કૃપા કરીને પહેલા ટૂંકો સંદેશ લખો.',
+      };
+
+  String get feedbackSentSuccess => switch (language) {
+        AppLanguage.en => 'Sent directly to the GO Poster owner. Thank you!',
+        AppLanguage.hi => 'सीधे GO Poster के मालिक को भेज दिया गया। धन्यवाद!',
+        AppLanguage.gu => 'સીધું GO Poster ના માલિકને મોકલાઈ ગયું. આભાર!',
+      };
+
+  String get feedbackBackendNotLinked => switch (language) {
+        AppLanguage.en =>
+          'Direct inbox is not connected in this preview build yet. Once Supabase is linked, submissions reach the owner directly.',
+        AppLanguage.hi =>
+          'इस प्रीव्यू बिल्ड में डायरेक्ट इनबॉक्स अभी जुड़ा नहीं है। Supabase जुड़ते ही संदेश सीधे मालिक तक पहुंचेंगे।',
+        AppLanguage.gu =>
+          'આ પ્રિવ્યૂ બિલ્ડમાં ડાયરેક્ટ ઇનબોક્સ હજુ જોડાયેલું નથી. Supabase જોડાતા જ સંદેશા સીધા માલિકને મળશે.',
+      };
+
+  String get feedbackFailed => switch (language) {
+        AppLanguage.en => 'Could not send right now. Please try again later.',
+        AppLanguage.hi => 'अभी भेजा नहीं जा सका। कृपया बाद में प्रयास करें।',
+        AppLanguage.gu => 'હમણાં મોકલી શકાયું નથી. કૃપા કરીને પછી પ્રયાસ કરો.',
+      };
+
+  String get copyMessage => switch (language) {
+        AppLanguage.en => 'Copy message',
+        AppLanguage.hi => 'संदेश कॉपी करें',
+        AppLanguage.gu => 'સંદેશ કોપી કરો',
+      };
+
+  String get copiedMessage => switch (language) {
+        AppLanguage.en => 'Copied to clipboard.',
+        AppLanguage.hi => 'क्लिपबोर्ड पर कॉपी हो गया।',
+        AppLanguage.gu => 'ક્લિપબોર્ડ પર કોપી થયું.',
+      };
 }

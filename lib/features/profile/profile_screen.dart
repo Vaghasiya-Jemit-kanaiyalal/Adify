@@ -8,6 +8,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/poster_mint_ui.dart';
 import '../../data/contracts/models.dart';
 import '../consent/consent_sheet.dart';
+import 'feedback_sheet.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -321,14 +322,31 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       size: 20,
                     ),
                   ),
-                  title: const Text(
-                    'Cloud Login (OTP +91)',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  title: Text(
+                    strings.otpTitle,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                  subtitle: const Text('Sync designs across devices'),
-                  trailing: const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppTheme.inkMuted,
+                  subtitle: Text(strings.otpComingSoonSubtitle),
+                  trailing: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.brandBlueSoft,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      strings.comingSoonBadge,
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppTheme.brandBlue,
+                      ),
+                    ),
                   ),
                   onTap: () => context.push('/auth'),
                 ),
@@ -351,7 +369,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     'GO Poster Pro',
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
-                  subtitle: const Text('Watermark-free 300 DPI exports'),
+                  subtitle: Text(strings.proTileSubtitle),
                   trailing: const Icon(
                     Icons.chevron_right_rounded,
                     color: AppTheme.inkMuted,
@@ -371,6 +389,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             onPressed: _confirmWipe,
             icon: const Icon(Icons.logout_rounded, size: 18),
             label: Text(strings.signOutWipe),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppTheme.brandBlue,
+              backgroundColor: AppTheme.surfaceWhite,
+              side: const BorderSide(color: AppTheme.brandBlueBorder),
+            ),
+            onPressed: () => showFeedbackSheet(
+              context,
+              kind: FeedbackKind.feedback,
+            ),
+            icon: const Icon(Icons.feedback_outlined, size: 18),
+            label: Text(strings.shareFeedback),
           ),
         ],
       ),

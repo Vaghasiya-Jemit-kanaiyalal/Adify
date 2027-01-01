@@ -428,5 +428,19 @@ void main() {
         throwsArgumentError,
       );
     });
+
+    test('clamps PhotoTransform safely inside bounds against extreme or NaN values', () {
+      const PhotoTransform wild = PhotoTransform(
+        zoom: 999.0,
+        offsetX: double.nan,
+        offsetY: -99.0,
+        rotationDeg: 180.0,
+      );
+      final PhotoTransform safe = wild.clamped();
+      expect(safe.zoom, 3.5);
+      expect(safe.offsetX, 0.0);
+      expect(safe.offsetY, -0.8);
+      expect(safe.rotationDeg, 45.0);
+    });
   });
 }

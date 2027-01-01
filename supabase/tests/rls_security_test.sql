@@ -2,7 +2,7 @@
 -- Run against a local Supabase Postgres instance: `supabase test db`
 
 begin;
-select plan(12);
+select plan(14);
 
 -- Seed two test users, one free template, one paid template, one draft template
 insert into auth.users (id, phone) values
@@ -118,6 +118,22 @@ select throws_ok(
   null,
   null,
   'S-15: Published template_versions row is immutable'
+);
+
+-- 12. Owner-only inbox: authenticated users cannot read or insert feedback_submissions directly
+set local role authenticated;
+set local request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
+select throws_ok(
+  $$select count(*) from public.feedback_submissions$$,
+  '42501',
+  null,
+  'Owner-only inbox: authenticated user cannot read feedback_submissions'
+);
+select throws_ok(
+  $$insert into public.feedback_submissions (kind, category, message, app_language) values ('feedback', 'general', 'direct bypass', 'en')$$,
+  '42501',
+  null,
+  'Owner-only inbox: authenticated user cannot bypass Edge Function to insert feedback'
 );
 
 select * from finish();

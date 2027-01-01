@@ -147,6 +147,8 @@ class LocalDesignRepository implements DesignRepository {
 
   final AppDatabase _db;
   static const int maxBindingsBytes = 65536; // Conservative local cap (< server 256 KB)
+  static const String _editorStateKey = '__editor_state_v1';
+  static const int _maxEditorStateBytes = 49152;
 
   @override
   Future<List<SavedDesign>> listByUser(String userId) async {
@@ -163,6 +165,12 @@ class LocalDesignRepository implements DesignRepository {
   Future<SavedDesign> saveDesign(SavedDesign design) async {
     final Map<String, String> sanitized = <String, String>{};
     for (final MapEntry<String, String> entry in design.bindings.entries) {
+      if (entry.key == _editorStateKey) {
+        if (utf8.encode(entry.value).length <= _maxEditorStateBytes) {
+          sanitized[entry.key] = entry.value;
+        }
+        continue;
+      }
       if (!TemplateValidator.allowedTextBindings.contains(entry.key)) {
         continue;
       }

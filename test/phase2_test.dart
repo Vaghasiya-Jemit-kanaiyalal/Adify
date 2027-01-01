@@ -193,6 +193,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.bySemanticsLabel('GO Poster'), findsOneWidget);
+      expect(find.text('CREATE'), findsOneWidget);
+      expect(find.text('FAST-FOOD'), findsOneWidget);
+      expect(find.text('POSTERS IN MINUTES'), findsOneWidget);
+      expect(find.text('Pick a ready template'), findsOneWidget);
+      expect(find.text('Browse templates'), findsOneWidget);
+      expect(find.text('Quick edit'), findsWidgets);
       expect(find.text('Privacy & DPDP Consent'), findsOneWidget);
 
       await tester.tap(find.text('Templates'));
@@ -205,9 +211,27 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('प्रोफ़ाइल'), findsWidgets);
 
+      await tester.tap(find.text('होम'));
+      await tester.pumpAndSettle();
+      expect(find.text('बनाएं'), findsOneWidget);
+      expect(find.text('फ़ास्ट-फ़ूड'), findsOneWidget);
+      expect(find.text('पोस्टर मिनटों में'), findsOneWidget);
+      expect(find.text('टेम्पलेट देखें'), findsOneWidget);
+      expect(find.text('तुरंत एडिट'), findsWidgets);
+
+      await tester.tap(find.text('प्रोफ़ाइल'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('ગુજરાતી'));
       await tester.pumpAndSettle();
       expect(find.text('પ્રોફાઇલ'), findsWidgets);
+
+      await tester.tap(find.text('હોમ'));
+      await tester.pumpAndSettle();
+      expect(find.text('બનાવો'), findsOneWidget);
+      expect(find.text('ફાસ્ટ-ફૂડ'), findsOneWidget);
+      expect(find.text('પોસ્ટર મિનિટોમાં'), findsOneWidget);
+      expect(find.text('ટેમ્પ્લેટ જુઓ'), findsOneWidget);
+      expect(find.text('ઝડપી એડિટ'), findsWidgets);
     });
   });
 }

@@ -18,6 +18,16 @@ enum OrderLinkStyle {
   final String label;
 }
 
+enum OrderLinkShape {
+  pill('Pill'),
+  rounded('Rounded'),
+  square('Square'),
+  oval('Oval');
+
+  const OrderLinkShape(this.label);
+  final String label;
+}
+
 enum OrderLinkSize {
   small('Small', 0.072, 0.40),
   medium('Medium', 0.095, 0.44),
@@ -75,6 +85,7 @@ class OrderLinkBarConfig {
   const OrderLinkBarConfig({
     this.links = const <OrderLink>[],
     this.style = OrderLinkStyle.button,
+    this.shape = OrderLinkShape.pill,
     this.size = OrderLinkSize.medium,
     this.colorMode = OrderLinkColorMode.matchCard,
     this.customColorHex,
@@ -82,6 +93,7 @@ class OrderLinkBarConfig {
 
   final List<OrderLink> links;
   final OrderLinkStyle style;
+  final OrderLinkShape shape;
   final OrderLinkSize size;
   final OrderLinkColorMode colorMode;
   final String? customColorHex;

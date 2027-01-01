@@ -52,3 +52,9 @@ abstract interface class BillingRepository {
   });
 }
 
+/// Write-only owner inbox contract for user feedback and Pro interest requests.
+/// Implementations never expose or list submissions to other users.
+abstract interface class FeedbackRepository {
+  Future<FeedbackDeliveryStatus> submit(FeedbackSubmission submission);
+}
+

@@ -132,3 +132,48 @@ class EntitlementInfo {
       (expiresAt == null || expiresAt!.isAfter(DateTime.now().toUtc()));
 }
 
+enum FeedbackKind {
+  feedback('feedback'),
+  proInterest('pro_interest');
+
+  const FeedbackKind(this.wireValue);
+  final String wireValue;
+}
+
+enum FeedbackCategory {
+  general('general'),
+  bug('bug'),
+  feature('feature'),
+  template('template'),
+  proInterest('pro_interest');
+
+  const FeedbackCategory(this.wireValue);
+  final String wireValue;
+}
+
+enum FeedbackDeliveryStatus {
+  sent,
+  backendUnavailable,
+  failed,
+}
+
+/// Strictly bounded private submission routed to the owner-only backend inbox.
+class FeedbackSubmission {
+  const FeedbackSubmission({
+    required this.kind,
+    required this.category,
+    required this.message,
+    required this.language,
+    this.contact,
+  });
+
+  static const int maxMessageLength = 500;
+  static const int maxContactLength = 100;
+
+  final FeedbackKind kind;
+  final FeedbackCategory category;
+  final String message;
+  final AppLanguage language;
+  final String? contact;
+}
+

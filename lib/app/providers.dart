@@ -12,6 +12,7 @@ import '../data/remote/supabase_config.dart';
 import '../data/remote/supabase_repositories.dart';
 import '../data/repositories/local_repositories.dart';
 import '../data/repositories/web_preview_repositories.dart';
+import '../features/editor/photo_store.dart';
 import '../features/export/export_service.dart';
 
 /// Phase 2/3 local guest user ID (replaced by Supabase `auth.uid()` once signed in).
@@ -44,6 +45,15 @@ final Provider<BillingRepository> billingRepositoryProvider =
     return const LocalFreeBillingRepository();
   }
   return SupabaseBillingRepository(client);
+});
+
+final Provider<FeedbackRepository> feedbackRepositoryProvider =
+    Provider<FeedbackRepository>((ref) {
+  final SupabaseClient? client = ref.watch(supabaseClientProvider);
+  if (client == null) {
+    return const UnconfiguredFeedbackRepository();
+  }
+  return SupabaseFeedbackRepository(client);
 });
 
 final Provider<WebPreviewStore> webPreviewStoreProvider =
@@ -109,6 +119,7 @@ class _FullSessionWipeService implements SessionWipeService {
     } else if (_db != null) {
       await _db.wipeAllUserData();
     }
+    await wipeAllSavedPhotos();
     await const ExportService().cleanupTempExports();
   }
 }

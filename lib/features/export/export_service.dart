@@ -24,6 +24,8 @@ class ExportResult {
     required this.pixelHeight,
     required this.byteLength,
     this.memoryBytes,
+    this.savedToDownloads = false,
+    this.downloadLocation,
   });
 
   final String filePath;
@@ -33,6 +35,42 @@ class ExportResult {
   final int pixelHeight;
   final int byteLength;
   final Uint8List? memoryBytes;
+  final bool savedToDownloads;
+  final String? downloadLocation;
+}
+
+/// Builds `<user title> GO Poster.<ext>` safely (strips slashes, `..`,
+/// illegal filename characters, and control chars; allows only `png`/`pdf`).
+String buildBrandedDownloadFilename({
+  required String rawTitle,
+  required String extension,
+}) {
+  final String ext = extension.toLowerCase().trim();
+  if (ext != 'png' && ext != 'pdf') {
+    throw ArgumentError.value(
+      extension,
+      'extension',
+      'Only png and pdf exports are allowed',
+    );
+  }
+  String cleaned = rawTitle
+      .replaceAll(RegExp(r'\.\.+'), '')
+      .replaceAll(RegExp(r'[<>:"/\\|?*\x00-\x1F\x7F]'), ' ')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  // Trim leading/trailing dots & spaces so Windows/Android never misparse extension.
+  cleaned = cleaned.replaceAll(RegExp(r'^[.\s]+|[.\s]+$'), '');
+  if (cleaned.isEmpty) {
+    cleaned = 'Design';
+  }
+  if (cleaned.length > 60) {
+    cleaned = cleaned.substring(0, 60).trim();
+  }
+  final String lower = cleaned.toLowerCase();
+  if (lower.endsWith('go poster')) {
+    return '$cleaned.$ext';
+  }
+  return '$cleaned GO Poster.$ext';
 }
 
 /// Renders the exact pure-Dart `RenderScene` at 300 DPI into PNG or
@@ -68,6 +106,7 @@ class ExportService {
     Map<int, String> layerTextColors = const <int, String>{},
     ShapeKind? photoShapeOverride,
     double? photoBorderWidthOverride,
+    Map<String, PhotoTransform> photoTransforms = const <String, PhotoTransform>{},
     Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
     List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
     OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
@@ -85,6 +124,7 @@ class ExportService {
       layerTextColors: layerTextColors,
       photoShapeOverride: photoShapeOverride,
       photoBorderWidthOverride: photoBorderWidthOverride,
+      photoTransforms: photoTransforms,
       layerOffsets: layerOffsets,
       emitImagePlaceholders: true,
       dpi: dpi,
@@ -160,6 +200,7 @@ class ExportService {
     Map<int, String> layerTextColors = const <int, String>{},
     ShapeKind? photoShapeOverride,
     double? photoBorderWidthOverride,
+    Map<String, PhotoTransform> photoTransforms = const <String, PhotoTransform>{},
     Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
     List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
     OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
@@ -180,6 +221,7 @@ class ExportService {
       layerTextColors: layerTextColors,
       photoShapeOverride: photoShapeOverride,
       photoBorderWidthOverride: photoBorderWidthOverride,
+      photoTransforms: photoTransforms,
       layerOffsets: layerOffsets,
       emitImagePlaceholders: true,
       dpi: 240,
@@ -263,6 +305,7 @@ class ExportService {
     final OrderLinkBarConfig safeConfig = OrderLinkBarConfig(
       links: safeLinks,
       style: orderLinkBar.style,
+      shape: orderLinkBar.shape,
       size: orderLinkBar.size,
       colorMode: orderLinkBar.colorMode,
       customColorHex: orderLinkBar.customColorHex,
@@ -315,6 +358,7 @@ class ExportService {
     Map<int, String> layerTextColors = const <int, String>{},
     ShapeKind? photoShapeOverride,
     double? photoBorderWidthOverride,
+    Map<String, PhotoTransform> photoTransforms = const <String, PhotoTransform>{},
     Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
     List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
     OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
@@ -330,6 +374,7 @@ class ExportService {
       layerTextColors: layerTextColors,
       photoShapeOverride: photoShapeOverride,
       photoBorderWidthOverride: photoBorderWidthOverride,
+      photoTransforms: photoTransforms,
       layerOffsets: layerOffsets,
       customTextBoxes: customTextBoxes,
       orderLinkBar: orderLinkBar,
@@ -350,10 +395,9 @@ class ExportService {
           )
         : pngBytes;
 
-    final String fileName = FilenameSanitizer.buildExportFilename(
-      rawName: designTitle,
+    final String fileName = buildBrandedDownloadFilename(
+      rawTitle: designTitle,
       extension: ext,
-      timestampUtc: DateTime.now().toUtc(),
     );
 
     final StoredExport stored = await saveExportPayload(
@@ -370,6 +414,8 @@ class ExportService {
       pixelHeight: px.height,
       byteLength: outBytes.length,
       memoryBytes: stored.memoryBytes,
+      savedToDownloads: stored.savedToDownloads,
+      downloadLocation: stored.downloadLocation,
     );
   }
 
@@ -385,6 +431,7 @@ class ExportService {
     Map<int, String> layerTextColors = const <int, String>{},
     ShapeKind? photoShapeOverride,
     double? photoBorderWidthOverride,
+    Map<String, PhotoTransform> photoTransforms = const <String, PhotoTransform>{},
     Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
     List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
     OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
@@ -402,6 +449,7 @@ class ExportService {
       layerTextColors: layerTextColors,
       photoShapeOverride: photoShapeOverride,
       photoBorderWidthOverride: photoBorderWidthOverride,
+      photoTransforms: photoTransforms,
       layerOffsets: layerOffsets,
       customTextBoxes: customTextBoxes,
       orderLinkBar: orderLinkBar,
@@ -410,10 +458,9 @@ class ExportService {
       applyWatermark: applyWatermark,
     );
 
-    final String fileName = FilenameSanitizer.buildExportFilename(
-      rawName: '${designTitle}_mockup',
+    final String fileName = buildBrandedDownloadFilename(
+      rawTitle: '$designTitle Mockup',
       extension: 'png',
-      timestampUtc: DateTime.now().toUtc(),
     );
 
     final StoredExport stored = await saveExportPayload(
@@ -430,6 +477,8 @@ class ExportService {
       pixelHeight: px.height,
       byteLength: pngBytes.length,
       memoryBytes: stored.memoryBytes,
+      savedToDownloads: stored.savedToDownloads,
+      downloadLocation: stored.downloadLocation,
     );
   }
 

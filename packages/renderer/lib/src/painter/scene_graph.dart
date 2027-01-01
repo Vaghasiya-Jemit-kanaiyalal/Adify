@@ -41,6 +41,66 @@ class LayerOffset {
   int get hashCode => Object.hash(dx, dy, dw, dh);
 }
 
+/// Fractional translation + zoom + tilt transform applied strictly inside an
+/// image layer's clipped frame shape (`zoom`: 1.0–3.5, `offsetX/Y`: -0.8–0.8,
+/// `rotationDeg`: -45–45). All values are strictly finite and clamped.
+class PhotoTransform {
+  const PhotoTransform({
+    this.zoom = 1.0,
+    this.offsetX = 0.0,
+    this.offsetY = 0.0,
+    this.rotationDeg = 0.0,
+  });
+
+  final double zoom;
+  final double offsetX;
+  final double offsetY;
+  final double rotationDeg;
+
+  static const PhotoTransform identity = PhotoTransform();
+
+  bool get isIdentity =>
+      zoom == 1.0 && offsetX == 0.0 && offsetY == 0.0 && rotationDeg == 0.0;
+
+  PhotoTransform copyWith({
+    double? zoom,
+    double? offsetX,
+    double? offsetY,
+    double? rotationDeg,
+  }) {
+    return PhotoTransform(
+      zoom: zoom ?? this.zoom,
+      offsetX: offsetX ?? this.offsetX,
+      offsetY: offsetY ?? this.offsetY,
+      rotationDeg: rotationDeg ?? this.rotationDeg,
+    ).clamped();
+  }
+
+  PhotoTransform clamped() {
+    final double z = zoom.isFinite ? zoom.clamp(1.0, 3.5) : 1.0;
+    final double ox = offsetX.isFinite ? offsetX.clamp(-0.8, 0.8) : 0.0;
+    final double oy = offsetY.isFinite ? offsetY.clamp(-0.8, 0.8) : 0.0;
+    final double rot = rotationDeg.isFinite ? rotationDeg.clamp(-45.0, 45.0) : 0.0;
+    return PhotoTransform(
+      zoom: z,
+      offsetX: ox,
+      offsetY: oy,
+      rotationDeg: rot,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is PhotoTransform &&
+      other.zoom == zoom &&
+      other.offsetX == offsetX &&
+      other.offsetY == offsetY &&
+      other.rotationDeg == rotationDeg;
+
+  @override
+  int get hashCode => Object.hash(zoom, offsetX, offsetY, rotationDeg);
+}
+
 /// Base class for all pure-Dart render commands emitted into a [RenderScene].
 sealed class RenderCommand {
   const RenderCommand({required this.bounds, this.layerIndex = -1});
@@ -79,6 +139,7 @@ final class DrawImageCommand extends RenderCommand {
     this.shape = ShapeKind.rect,
     this.borderColorHex,
     this.borderWidthPx = 0,
+    this.photoTransform = PhotoTransform.identity,
   });
 
   final String assetId;
@@ -87,6 +148,7 @@ final class DrawImageCommand extends RenderCommand {
   final ShapeKind shape;
   final String? borderColorHex;
   final double borderWidthPx;
+  final PhotoTransform photoTransform;
 }
 
 final class DrawTextCommand extends RenderCommand {
@@ -141,6 +203,7 @@ class SceneBuilder {
     Map<int, String> layerTextColors = const <int, String>{},
     ShapeKind? photoShapeOverride,
     double? photoBorderWidthOverride,
+    Map<String, PhotoTransform> photoTransforms = const <String, PhotoTransform>{},
     Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
     bool emitImagePlaceholders = false,
     int dpi = 300,
@@ -246,6 +309,9 @@ class SceneBuilder {
               shape: effectiveShape,
               borderColorHex: effectiveBorderHex,
               borderWidthPx: effectiveBorderFrac * minSide,
+              photoTransform:
+                  (photoTransforms[layer.bind] ?? PhotoTransform.identity)
+                      .clamped(),
             ),
           );
 
