@@ -13,6 +13,7 @@ google-services.json
 GoogleService-Info.plist
 play-store-credentials.json
 supabase/.env*
+supabase/.temp/
 supabase/functions/**/.env*
 
 # Flutter / Dart build & caches

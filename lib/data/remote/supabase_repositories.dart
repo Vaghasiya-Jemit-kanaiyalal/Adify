@@ -88,24 +88,38 @@ class SupabaseBillingRepository implements BillingRepository {
     return sha256.convert(utf8.encode('postermint:$userId')).toString();
   }
 
+  static final RegExp _uuidRegex = RegExp(
+    r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+  );
+
   @override
   Future<EntitlementInfo> getEntitlement(String userId) async {
-    final Map<String, dynamic>? row = await _client
-        .from('entitlements')
-        .select('plan, status, expires_at')
-        .eq('user_id', userId)
-        .maybeSingle();
-    if (row == null) {
+    // Guest users have a non-UUID local ID (`local_guest`) and are always Free.
+    if (!_uuidRegex.hasMatch(userId) || _client.auth.currentUser == null) {
       return const EntitlementInfo.free();
     }
-    final String planStr = row['plan'] as String? ?? 'free';
-    final String status = row['status'] as String? ?? 'inactive';
-    final String? expiresStr = row['expires_at'] as String?;
-    return EntitlementInfo(
-      plan: planStr == 'pro' ? PlanTier.pro : PlanTier.free,
-      status: status,
-      expiresAt: expiresStr == null ? null : DateTime.tryParse(expiresStr)?.toUtc(),
-    );
+    try {
+      final Map<String, dynamic>? row = await _client
+          .from('entitlements')
+          .select('plan, status, expires_at')
+          .eq('user_id', userId)
+          .maybeSingle();
+      if (row == null) {
+        return const EntitlementInfo.free();
+      }
+      final String planStr = row['plan'] as String? ?? 'free';
+      final String status = row['status'] as String? ?? 'inactive';
+      final String? expiresStr = row['expires_at'] as String?;
+      return EntitlementInfo(
+        plan: planStr == 'pro' ? PlanTier.pro : PlanTier.free,
+        status: status,
+        expiresAt:
+            expiresStr == null ? null : DateTime.tryParse(expiresStr)?.toUtc(),
+      );
+    } catch (e) {
+      AppLogger.warn('Billing', 'Entitlement load failed: ${e.toString()}');
+      return const EntitlementInfo.free();
+    }
   }
 
   @override

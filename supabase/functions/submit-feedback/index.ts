@@ -19,7 +19,8 @@ const corsHeaders: Record<string, string> = {
   ...securityHeaders,
   "access-control-allow-origin": Deno.env.get("ALLOWED_ORIGIN") ?? "*",
   "access-control-allow-methods": "POST, OPTIONS",
-  "access-control-allow-headers": "authorization, apikey, content-type",
+  "access-control-allow-headers":
+    "authorization, x-client-info, apikey, content-type, x-supabase-api-version",
 };
 
 function respond(body: unknown, status = 200): Response {
@@ -139,7 +140,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     const supabaseUrl = requireEnv("SUPABASE_URL");
-    const anonKey = requireEnv("SUPABASE_ANON_KEY");
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")?.trim();
     const serviceKey = requireEnv("SUPABASE_SERVICE_ROLE_KEY");
 
     const adminClient = createClient(supabaseUrl, serviceKey, {
@@ -147,17 +148,24 @@ Deno.serve(async (req: Request): Promise<Response> => {
     });
 
     // Derive user_id ONLY from a verified Bearer JWT (never trust body user_id).
+    // Skip non-JWT publishable keys (`sb_publishable_...`) cleanly for guests.
     let verifiedUserId: string | null = null;
     const authHeader = req.headers.get("authorization") ?? "";
-    if (authHeader.startsWith("Bearer ")) {
+    if (anonKey && authHeader.startsWith("Bearer ")) {
       const jwt = authHeader.slice(7).trim();
-      const userClient = createClient(supabaseUrl, anonKey, {
-        global: { headers: { Authorization: `Bearer ${jwt}` } },
-        auth: { persistSession: false },
-      });
-      const { data } = await userClient.auth.getUser(jwt);
-      if (data.user) {
-        verifiedUserId = data.user.id;
+      if (jwt.split(".").length === 3) {
+        try {
+          const userClient = createClient(supabaseUrl, anonKey, {
+            global: { headers: { Authorization: `Bearer ${jwt}` } },
+            auth: { persistSession: false },
+          });
+          const { data } = await userClient.auth.getUser(jwt);
+          if (data.user) {
+            verifiedUserId = data.user.id;
+          }
+        } catch {
+          verifiedUserId = null;
+        }
       }
     }
 
@@ -185,6 +193,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
         app_language: appLanguage,
       });
     if (insertErr) {
+      // Log error code only (never log message, contact, or tokens).
+      console.error("feedback_insert_failed", insertErr.code ?? "unknown");
       return respond({ error: "SAVE_FAILED" }, 500);
     }
 
