@@ -8,6 +8,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:postermint_renderer/postermint_renderer.dart';
 
 import '../../core/security/order_link_validator.dart';
+import '../editor/custom_photo_box.dart';
 import '../editor/custom_textbox.dart';
 import '../gallery/scene_canvas.dart';
 import 'export_storage.dart';
@@ -108,6 +109,7 @@ class ExportService {
     double? photoBorderWidthOverride,
     Map<String, PhotoTransform> photoTransforms = const <String, PhotoTransform>{},
     Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
+    List<CustomPhotoBox> customPhotoBoxes = const <CustomPhotoBox>[],
     List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
     OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
     ui.Image? photoImage,
@@ -144,6 +146,15 @@ class ExportService {
       photoImage: photoImage,
       photoImages: photoImages,
     );
+    if (customPhotoBoxes.isNotEmpty) {
+      paintCustomPhotoBoxes(
+        canvas,
+        fullSize,
+        customPhotoBoxes,
+        photoImages,
+        photoTransforms,
+      );
+    }
     if (customTextBoxes.isNotEmpty) {
       paintCustomTextBoxes(canvas, fullSize, customTextBoxes);
     }
@@ -202,6 +213,7 @@ class ExportService {
     double? photoBorderWidthOverride,
     Map<String, PhotoTransform> photoTransforms = const <String, PhotoTransform>{},
     Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
+    List<CustomPhotoBox> customPhotoBoxes = const <CustomPhotoBox>[],
     List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
     OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
     ui.Image? photoImage,
@@ -248,7 +260,9 @@ class ExportService {
       layout: layout,
       backdrop: backdrop,
       linkPalette: paletteOverride ?? schema.colors,
+      customPhotoBoxes: customPhotoBoxes,
       customTextBoxes: customTextBoxes,
+      photoTransforms: photoTransforms,
       orderLinkBar: orderLinkBar,
       photoImage: photoImage,
       photoImages: photoImages,
@@ -360,6 +374,7 @@ class ExportService {
     double? photoBorderWidthOverride,
     Map<String, PhotoTransform> photoTransforms = const <String, PhotoTransform>{},
     Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
+    List<CustomPhotoBox> customPhotoBoxes = const <CustomPhotoBox>[],
     List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
     OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
     ui.Image? photoImage,
@@ -376,6 +391,7 @@ class ExportService {
       photoBorderWidthOverride: photoBorderWidthOverride,
       photoTransforms: photoTransforms,
       layerOffsets: layerOffsets,
+      customPhotoBoxes: customPhotoBoxes,
       customTextBoxes: customTextBoxes,
       orderLinkBar: orderLinkBar,
       photoImage: photoImage,
@@ -433,6 +449,7 @@ class ExportService {
     double? photoBorderWidthOverride,
     Map<String, PhotoTransform> photoTransforms = const <String, PhotoTransform>{},
     Map<int, LayerOffset> layerOffsets = const <int, LayerOffset>{},
+    List<CustomPhotoBox> customPhotoBoxes = const <CustomPhotoBox>[],
     List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
     OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
     ui.Image? photoImage,
@@ -451,6 +468,7 @@ class ExportService {
       photoBorderWidthOverride: photoBorderWidthOverride,
       photoTransforms: photoTransforms,
       layerOffsets: layerOffsets,
+      customPhotoBoxes: customPhotoBoxes,
       customTextBoxes: customTextBoxes,
       orderLinkBar: orderLinkBar,
       photoImage: photoImage,

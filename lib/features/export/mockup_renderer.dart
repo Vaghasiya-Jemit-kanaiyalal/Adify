@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:postermint_renderer/postermint_renderer.dart';
 
 import '../../core/security/order_link_validator.dart';
+import '../editor/custom_photo_box.dart';
 import '../editor/custom_textbox.dart';
 import '../gallery/scene_canvas.dart';
 
@@ -162,7 +163,9 @@ void paintMockupCanvas({
   required MockupLayout layout,
   required MockupBackdrop backdrop,
   ColorPalette? linkPalette,
+  List<CustomPhotoBox> customPhotoBoxes = const <CustomPhotoBox>[],
   List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
+  Map<String, PhotoTransform> photoTransforms = const <String, PhotoTransform>{},
   OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
   ui.Image? photoImage,
   Map<String, ui.Image> photoImages = const <String, ui.Image>{},
@@ -192,7 +195,9 @@ void paintMockupCanvas({
         photoImage: photoImage,
         photoImages: photoImages,
         linkPalette: linkPalette,
+        customPhotoBoxes: customPhotoBoxes,
         customTextBoxes: customTextBoxes,
+        photoTransforms: photoTransforms,
         orderLinkBar: orderLinkBar,
         angleDeg: 0,
         cornerFrac: 0.045,
@@ -236,7 +241,9 @@ void paintMockupCanvas({
         photoImage: photoImage,
         photoImages: photoImages,
         linkPalette: linkPalette,
+        customPhotoBoxes: customPhotoBoxes,
         customTextBoxes: customTextBoxes,
+        photoTransforms: photoTransforms,
         orderLinkBar: orderLinkBar,
         angleDeg: 0,
         cornerFrac: 0.055,
@@ -289,7 +296,9 @@ void paintMockupCanvas({
         photoImage: photoImage,
         photoImages: photoImages,
         linkPalette: linkPalette,
+        customPhotoBoxes: customPhotoBoxes,
         customTextBoxes: customTextBoxes,
+        photoTransforms: photoTransforms,
         orderLinkBar: orderLinkBar,
         angleDeg: -14,
         cornerFrac: 0.055,
@@ -317,7 +326,9 @@ void _drawElevatedCard({
   required ui.Image? photoImage,
   Map<String, ui.Image> photoImages = const <String, ui.Image>{},
   ColorPalette? linkPalette,
+  List<CustomPhotoBox> customPhotoBoxes = const <CustomPhotoBox>[],
   List<CustomTextBox> customTextBoxes = const <CustomTextBox>[],
+  Map<String, PhotoTransform> photoTransforms = const <String, PhotoTransform>{},
   OrderLinkBarConfig orderLinkBar = const OrderLinkBarConfig(),
   required double angleDeg,
   required double cornerFrac,
@@ -364,6 +375,15 @@ void _drawElevatedCard({
     photoImage: photoImage,
     photoImages: photoImages,
   );
+  if (customPhotoBoxes.isNotEmpty) {
+    paintCustomPhotoBoxes(
+      canvas,
+      Size(scene.pixelSize.width.toDouble(), scene.pixelSize.height.toDouble()),
+      customPhotoBoxes,
+      photoImages,
+      photoTransforms,
+    );
+  }
   if (customTextBoxes.isNotEmpty) {
     paintCustomTextBoxes(
       canvas,
@@ -524,7 +544,9 @@ class MockupPreviewPainter extends CustomPainter {
     required this.layout,
     required this.backdrop,
     this.linkPalette,
+    this.customPhotoBoxes = const <CustomPhotoBox>[],
     this.customTextBoxes = const <CustomTextBox>[],
+    this.photoTransforms = const <String, PhotoTransform>{},
     this.orderLinkBar = const OrderLinkBarConfig(),
     this.photoImage,
     this.photoImages = const <String, ui.Image>{},
@@ -537,7 +559,9 @@ class MockupPreviewPainter extends CustomPainter {
   final MockupLayout layout;
   final MockupBackdrop backdrop;
   final ColorPalette? linkPalette;
+  final List<CustomPhotoBox> customPhotoBoxes;
   final List<CustomTextBox> customTextBoxes;
+  final Map<String, PhotoTransform> photoTransforms;
   final OrderLinkBarConfig orderLinkBar;
   final ui.Image? photoImage;
   final Map<String, ui.Image> photoImages;
@@ -554,7 +578,9 @@ class MockupPreviewPainter extends CustomPainter {
       layout: layout,
       backdrop: backdrop,
       linkPalette: linkPalette,
+      customPhotoBoxes: customPhotoBoxes,
       customTextBoxes: customTextBoxes,
+      photoTransforms: photoTransforms,
       orderLinkBar: orderLinkBar,
       photoImage: photoImage,
       photoImages: photoImages,
@@ -567,7 +593,9 @@ class MockupPreviewPainter extends CustomPainter {
   bool shouldRepaint(covariant MockupPreviewPainter oldDelegate) {
     return oldDelegate.layout != layout ||
         oldDelegate.backdrop != backdrop ||
+        oldDelegate.customPhotoBoxes != customPhotoBoxes ||
         oldDelegate.customTextBoxes != customTextBoxes ||
+        oldDelegate.photoTransforms != photoTransforms ||
         oldDelegate.orderLinkBar != orderLinkBar ||
         oldDelegate.frontScene != frontScene ||
         oldDelegate.backScene != backScene ||

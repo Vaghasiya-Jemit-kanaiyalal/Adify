@@ -19,6 +19,7 @@ import '../export/export_service.dart';
 import '../export/mockup_renderer.dart';
 import '../export/photo_validator.dart';
 import '../gallery/scene_canvas.dart';
+import 'custom_photo_box.dart';
 import 'custom_textbox.dart';
 import 'editor_history.dart';
 import 'editor_state_codec.dart';
@@ -40,6 +41,7 @@ class EditorSnapshot {
     this.photoTransforms = const <String, PhotoTransform>{},
     this.layerOffsets = const <int, LayerOffset>{},
     this.customTextBoxes = const <CustomTextBox>[],
+    this.customPhotoBoxes = const <CustomPhotoBox>[],
     this.photoTokens = const <String, int>{},
     this.showOrderButtons = false,
     this.linkStyle = OrderLinkStyle.button,
@@ -66,6 +68,7 @@ class EditorSnapshot {
   final Map<String, PhotoTransform> photoTransforms;
   final Map<int, LayerOffset> layerOffsets;
   final List<CustomTextBox> customTextBoxes;
+  final List<CustomPhotoBox> customPhotoBoxes;
   final Map<String, int> photoTokens;
   final bool showOrderButtons;
   final OrderLinkStyle linkStyle;
@@ -95,6 +98,7 @@ class EditorSnapshot {
     Map<String, PhotoTransform>? photoTransforms,
     Map<int, LayerOffset>? layerOffsets,
     List<CustomTextBox>? customTextBoxes,
+    List<CustomPhotoBox>? customPhotoBoxes,
     Map<String, int>? photoTokens,
     bool? showOrderButtons,
     OrderLinkStyle? linkStyle,
@@ -126,6 +130,7 @@ class EditorSnapshot {
       photoTransforms: photoTransforms ?? this.photoTransforms,
       layerOffsets: layerOffsets ?? this.layerOffsets,
       customTextBoxes: customTextBoxes ?? this.customTextBoxes,
+      customPhotoBoxes: customPhotoBoxes ?? this.customPhotoBoxes,
       photoTokens: photoTokens ?? this.photoTokens,
       showOrderButtons: showOrderButtons ?? this.showOrderButtons,
       linkStyle: linkStyle ?? this.linkStyle,
@@ -172,6 +177,7 @@ class EditorSnapshot {
         mapEquals(other.photoTransforms, photoTransforms) &&
         mapEquals(other.layerOffsets, layerOffsets) &&
         listEquals(other.customTextBoxes, customTextBoxes) &&
+        listEquals(other.customPhotoBoxes, customPhotoBoxes) &&
         mapEquals(other.photoTokens, photoTokens) &&
         mapEquals(other.linkRects, linkRects);
   }
@@ -188,6 +194,7 @@ class EditorSnapshot {
         photoTransforms.length,
         layerOffsets.length,
         customTextBoxes.length,
+        customPhotoBoxes.length,
         photoTokens.length,
         showOrderButtons,
         linkStyle,
@@ -289,8 +296,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   double _zoomScale = 1.0;
   Map<int, LayerOffset> _layerOffsets = <int, LayerOffset>{};
   List<CustomTextBox> _customTextBoxes = <CustomTextBox>[];
+  List<CustomPhotoBox> _customPhotoBoxes = <CustomPhotoBox>[];
   int? _selectedLayerIndex;
   String? _selectedCustomBoxId;
+  String? _selectedCustomPhotoId;
 
   // Coalescing trackers for word/drag-level Undo instead of 1-char / 1-px steps.
   String? _lastCoalesceKey;
@@ -325,6 +334,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     return base.copyWith(
       layerOffsets: Map<int, LayerOffset>.unmodifiable(_layerOffsets),
       customTextBoxes: List<CustomTextBox>.unmodifiable(_customTextBoxes),
+      customPhotoBoxes: List<CustomPhotoBox>.unmodifiable(_customPhotoBoxes),
       showOrderButtons: _showOrderButtons,
       linkStyle: _linkStyle,
       linkShape: _linkShape,
@@ -348,6 +358,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   void _restoreRuntimeFromSnapshot(EditorSnapshot snap) {
     _layerOffsets = Map<int, LayerOffset>.from(snap.layerOffsets);
     _customTextBoxes = List<CustomTextBox>.from(snap.customTextBoxes);
+    _customPhotoBoxes = List<CustomPhotoBox>.from(snap.customPhotoBoxes);
     _showOrderButtons = snap.showOrderButtons;
     _linkStyle = snap.linkStyle;
     _linkShape = snap.linkShape;
@@ -364,6 +375,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         Map<OrderLinkType, (double, double, double, double)>.from(snap.linkRects);
     _selectedLayerIndex = null;
     _selectedCustomBoxId = null;
+    _selectedCustomPhotoId = null;
     _selectedOrderLinkType = null;
   }
 
@@ -588,6 +600,123 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
     });
   }
 
+  CustomPhotoBox? _findCustomPhoto(String bind) {
+    for (final CustomPhotoBox b in _customPhotoBoxes) {
+      if (b.id == bind) {
+        return b;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _addCustomPhotoBox() async {
+    final EditorHistory<EditorSnapshot>? h = _history;
+    if (h == null) {
+      return;
+    }
+    if (_customPhotoBoxes.length >= CustomPhotoBox.maxBoxes) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Maximum ${CustomPhotoBox.maxBoxes} extra photos per design.'),
+        ),
+      );
+      return;
+    }
+    int seq = 1;
+    while (_customPhotoBoxes.any((CustomPhotoBox b) => b.id == 'ep_$seq')) {
+      seq++;
+    }
+    final String id = 'ep_$seq';
+    final double offset = ((_customPhotoBoxes.length % 4) * 0.05);
+    final CustomPhotoBox added = CustomPhotoBox(
+      id: id,
+      x: (0.50 + offset).clamp(0.18, 0.82),
+      y: (0.50 + offset).clamp(0.18, 0.82),
+      w: 0.28,
+      h: 0.28,
+      shape: ShapeKind.circle,
+      borderWidthFrac: 0.025,
+      borderColorHex: '#FFFFFF',
+    );
+    setState(() {
+      _customPhotoBoxes = <CustomPhotoBox>[..._customPhotoBoxes, added];
+      _selectedLayerIndex = null;
+      _selectedCustomBoxId = null;
+      _selectedOrderLinkType = null;
+      _selectedCustomPhotoId = id;
+      _activePhotoBind = id;
+      _moveMode = true;
+      _commitHistory(_snapshotWithRuntimeState(h.current));
+    });
+    await _pickPhoto(bind: id);
+  }
+
+  void _updateCustomPhotoBox(CustomPhotoBox updated, {String? coalesceKey}) {
+    final EditorHistory<EditorSnapshot>? h = _history;
+    if (h == null) {
+      return;
+    }
+    setState(() {
+      _customPhotoBoxes = _customPhotoBoxes
+          .map((CustomPhotoBox b) => b.id == updated.id ? updated : b)
+          .toList(growable: false);
+      _commitHistory(
+        _snapshotWithRuntimeState(h.current),
+        coalesceKey: coalesceKey,
+        window: const Duration(milliseconds: 500),
+      );
+    });
+  }
+
+  void _onUpdateCustomPhotoRect(
+    String photoId,
+    double xFrac,
+    double yFrac,
+    double wFrac,
+    double hFrac,
+  ) {
+    final CustomPhotoBox? existing = _findCustomPhoto(photoId);
+    if (existing == null) {
+      return;
+    }
+    _updateCustomPhotoBox(
+      existing.copyWith(x: xFrac, y: yFrac, w: wFrac, h: hFrac),
+      coalesceKey: 'ep_rect_$photoId',
+    );
+  }
+
+  void _deleteCustomPhotoBox(String photoId) {
+    final EditorHistory<EditorSnapshot>? h = _history;
+    if (h == null) {
+      return;
+    }
+    final Map<String, int> nextTokens =
+        Map<String, int>.from(h.current.photoTokens)..remove(photoId);
+    final Map<String, PhotoTransform> nextTransforms =
+        Map<String, PhotoTransform>.from(h.current.photoTransforms)
+          ..remove(photoId);
+    setState(() {
+      _customPhotoBoxes = _customPhotoBoxes
+          .where((CustomPhotoBox b) => b.id != photoId)
+          .toList(growable: false);
+      if (_selectedCustomPhotoId == photoId) {
+        _selectedCustomPhotoId = null;
+      }
+      if (_activePhotoBind == photoId) {
+        _activePhotoBind = _imageSlotBinds.first;
+      }
+      _commitHistory(
+        _snapshotWithRuntimeState(
+          h.current.copyWith(
+            photoTokens: Map<String, int>.unmodifiable(nextTokens),
+            photoTransforms:
+                Map<String, PhotoTransform>.unmodifiable(nextTransforms),
+          ),
+        ),
+      );
+    });
+  }
+
   OrderLinkStyle _linkStyle = OrderLinkStyle.button;
   OrderLinkShape _linkShape = OrderLinkShape.pill;
   OrderLinkSize _linkSize = OrderLinkSize.medium;
@@ -787,6 +916,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       layerOffsets: Map<int, LayerOffset>.unmodifiable(restored.layerOffsets),
       customTextBoxes:
           List<CustomTextBox>.unmodifiable(restored.customTextBoxes),
+      customPhotoBoxes:
+          List<CustomPhotoBox>.unmodifiable(restored.customPhotoBoxes),
       photoTokens: Map<String, int>.unmodifiable(restoredPhotoTokens),
       showOrderButtons: restored.showOrderButtons,
       linkStyle: restored.linkStyle,
@@ -1134,6 +1265,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         photoBinds: savedPhotoBinds,
         layerOffsets: snap.layerOffsets,
         customTextBoxes: snap.customTextBoxes,
+        customPhotoBoxes: snap.customPhotoBoxes,
         showOrderButtons: snap.showOrderButtons,
         linkStyle: snap.linkStyle,
         linkShape: snap.linkShape,
@@ -1233,6 +1365,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         photoBorderWidthOverride: h.current.photoBorderWidthOverride,
         photoTransforms: h.current.photoTransforms,
         layerOffsets: _layerOffsets,
+        customPhotoBoxes: _customPhotoBoxes,
         customTextBoxes: _customTextBoxes,
         orderLinkBar: _validatedOrderLinkBar,
         photoImages: _activePhotoMap(h.current),
@@ -1275,6 +1408,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         photoBorderWidthOverride: h.current.photoBorderWidthOverride,
         photoTransforms: h.current.photoTransforms,
         layerOffsets: _layerOffsets,
+        customPhotoBoxes: _customPhotoBoxes,
         customTextBoxes: _customTextBoxes,
         orderLinkBar: _validatedOrderLinkBar,
         photoImages: _activePhotoMap(h.current),
@@ -1409,6 +1543,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
         photoBorderWidthOverride: h.current.photoBorderWidthOverride,
         photoTransforms: h.current.photoTransforms,
         layerOffsets: _layerOffsets,
+        customPhotoBoxes: _customPhotoBoxes,
         customTextBoxes: _customTextBoxes,
         orderLinkBar: _validatedOrderLinkBar,
         photoImages: _activePhotoMap(h.current),
@@ -1623,6 +1758,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                         h.current.photoBorderWidthOverride,
                                     photoTransforms: h.current.photoTransforms,
                                     layerOffsets: _layerOffsets,
+                                    customPhotoBoxes: _customPhotoBoxes,
                                     customTextBoxes: _customTextBoxes,
                                     photoImages: _activePhotoMap(h.current),
                                     onTapImageSlot: (String bind) {
@@ -1630,6 +1766,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                           h.current.photoTokens.containsKey(bind);
                                       setState(() {
                                         _activePhotoBind = bind;
+                                        _selectedCustomPhotoId =
+                                            _findCustomPhoto(bind)?.id;
                                         _activeTool =
                                             2; // Open Photo tab for this slot
                                       });
@@ -1651,10 +1789,13 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                         _activePointers.length >= 2,
                                     selectedLayerIndex: _selectedLayerIndex,
                                     selectedCustomBoxId: _selectedCustomBoxId,
+                                    selectedCustomPhotoId:
+                                        _selectedCustomPhotoId,
                                     onSelectLayer: (int? idx) => setState(() {
                                       _selectedLayerIndex = idx;
                                       if (idx != null) {
                                         _selectedOrderLinkType = null;
+                                        _selectedCustomPhotoId = null;
                                       }
                                     }),
                                     onSelectCustomBox: (String? id) =>
@@ -1662,6 +1803,18 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                       _selectedCustomBoxId = id;
                                       if (id != null) {
                                         _selectedOrderLinkType = null;
+                                        _selectedCustomPhotoId = null;
+                                      }
+                                    }),
+                                    onSelectCustomPhoto: (String? id) =>
+                                        setState(() {
+                                      _selectedCustomPhotoId = id;
+                                      if (id != null) {
+                                        _activePhotoBind = id;
+                                        _selectedLayerIndex = null;
+                                        _selectedCustomBoxId = null;
+                                        _selectedOrderLinkType = null;
+                                        _activeTool = 2;
                                       }
                                     }),
                                     onDragLayerDelta: _onDragLayerDelta,
@@ -1669,6 +1822,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                     onDragCustomBoxDelta: _onDragCustomBoxDelta,
                                     onResizeCustomBoxDelta:
                                         _onResizeCustomBoxDelta,
+                                    onUpdateCustomPhotoRect:
+                                        _onUpdateCustomPhotoRect,
                                     dpi: 120,
                                   ),
                                 ),
@@ -1851,16 +2006,26 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                 ),
                               2 => _PhotoToolPanel(
                                   slotBinds: _imageSlotBinds,
+                                  customPhotoBoxes: _customPhotoBoxes,
                                   activeBind: _activePhotoBind,
                                   populatedBinds: h.current.photoTokens.keys.toSet(),
                                   activeTransform:
                                       h.current.photoTransforms[_activePhotoBind] ??
                                           PhotoTransform.identity,
-                                  selectedShape: h.current.photoShapeOverride,
-                                  selectedBorder:
+                                  selectedShape: _findCustomPhoto(_activePhotoBind)?.shape ??
+                                      h.current.photoShapeOverride,
+                                  selectedBorder: _findCustomPhoto(_activePhotoBind)?.borderWidthFrac ??
                                       h.current.photoBorderWidthOverride,
-                                  onSelectSlot: (String bind) =>
-                                      setState(() => _activePhotoBind = bind),
+                                  isExtraPhotoActive:
+                                      _findCustomPhoto(_activePhotoBind) != null,
+                                  onSelectSlot: (String bind) => setState(() {
+                                    _activePhotoBind = bind;
+                                    _selectedCustomPhotoId =
+                                        _findCustomPhoto(bind)?.id;
+                                  }),
+                                  onAddExtraPhoto: _addCustomPhotoBox,
+                                  onDeleteExtraPhoto: () =>
+                                      _deleteCustomPhotoBox(_activePhotoBind),
                                   onPick: () => _pickPhoto(bind: _activePhotoBind),
                                   onRemove: () => _removePhoto(_activePhotoBind),
                                   onTransformChanged: (PhotoTransform xform) =>
@@ -1868,8 +2033,32 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                     _activePhotoBind,
                                     xform,
                                   ),
-                                  onSelectShape: _selectPhotoShape,
-                                  onSelectBorder: _selectPhotoBorder,
+                                  onSelectShape: (ShapeKind? shape) {
+                                    final CustomPhotoBox? extra =
+                                        _findCustomPhoto(_activePhotoBind);
+                                    if (extra != null) {
+                                      _updateCustomPhotoBox(
+                                        extra.copyWith(
+                                          shape: shape ?? ShapeKind.circle,
+                                        ),
+                                      );
+                                    } else {
+                                      _selectPhotoShape(shape);
+                                    }
+                                  },
+                                  onSelectBorder: (double? widthFrac) {
+                                    final CustomPhotoBox? extra =
+                                        _findCustomPhoto(_activePhotoBind);
+                                    if (extra != null) {
+                                      _updateCustomPhotoBox(
+                                        extra.copyWith(
+                                          borderWidthFrac: widthFrac ?? 0.025,
+                                        ),
+                                      );
+                                    } else {
+                                      _selectPhotoBorder(widthFrac);
+                                    }
+                                  },
                                 ),
                               _ => _LinksToolPanel(
                                   resetTick: _textResetTick,
@@ -2629,12 +2818,16 @@ class _ColorsToolPanel extends StatelessWidget {
 class _PhotoToolPanel extends StatelessWidget {
   const _PhotoToolPanel({
     required this.slotBinds,
+    required this.customPhotoBoxes,
     required this.activeBind,
     required this.populatedBinds,
     required this.activeTransform,
     required this.selectedShape,
     required this.selectedBorder,
+    required this.isExtraPhotoActive,
     required this.onSelectSlot,
+    required this.onAddExtraPhoto,
+    required this.onDeleteExtraPhoto,
     required this.onPick,
     required this.onRemove,
     required this.onTransformChanged,
@@ -2643,24 +2836,35 @@ class _PhotoToolPanel extends StatelessWidget {
   });
 
   final List<String> slotBinds;
+  final List<CustomPhotoBox> customPhotoBoxes;
   final String activeBind;
   final Set<String> populatedBinds;
   final PhotoTransform activeTransform;
   final ShapeKind? selectedShape;
   final double? selectedBorder;
+  final bool isExtraPhotoActive;
   final void Function(String bind) onSelectSlot;
+  final VoidCallback onAddExtraPhoto;
+  final VoidCallback onDeleteExtraPhoto;
   final VoidCallback onPick;
   final VoidCallback onRemove;
   final void Function(PhotoTransform transform) onTransformChanged;
   final void Function(ShapeKind? shape) onSelectShape;
   final void Function(double? widthFrac) onSelectBorder;
 
-  static String _slotLabel(String bind) => switch (bind) {
-        'photo' => 'Photo 1',
-        'secondaryPhoto' => 'Photo 2',
-        'business.logo' => 'Logo',
-        _ => bind,
-      };
+  String _slotLabel(String bind) {
+    final int extraIdx =
+        customPhotoBoxes.indexWhere((CustomPhotoBox b) => b.id == bind);
+    if (extraIdx >= 0) {
+      return 'Extra ${extraIdx + 1}';
+    }
+    return switch (bind) {
+      'photo' => 'Photo 1',
+      'secondaryPhoto' => 'Photo 2',
+      'business.logo' => 'Logo',
+      _ => bind,
+    };
+  }
 
   static const List<(ShapeKind?, String, IconData)> _shapeOptions =
       <(ShapeKind?, String, IconData)>[
@@ -2679,10 +2883,24 @@ class _PhotoToolPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final bool hasActivePhoto = populatedBinds.contains(activeBind);
+    final List<String> allBinds = <String>[
+      ...slotBinds,
+      ...customPhotoBoxes.map((CustomPhotoBox b) => b.id),
+    ];
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: <Widget>[
-        if (slotBinds.length > 1) ...<Widget>[
+        OutlinedButton.icon(
+          onPressed: customPhotoBoxes.length >= CustomPhotoBox.maxBoxes
+              ? null
+              : onAddExtraPhoto,
+          icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
+          label: Text(
+            'Add extra photo (${customPhotoBoxes.length}/${CustomPhotoBox.maxBoxes})',
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (allBinds.length > 1) ...<Widget>[
           Text(
             'Select Photo Frame (or tap directly on card)',
             style: theme.textTheme.bodySmall?.copyWith(
@@ -2694,7 +2912,7 @@ class _PhotoToolPanel extends StatelessWidget {
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.xs,
-            children: slotBinds.map((String bind) {
+            children: allBinds.map((String bind) {
               final bool selected = bind == activeBind;
               final bool filled = populatedBinds.contains(bind);
               return ChoiceChip(
@@ -2732,6 +2950,17 @@ class _PhotoToolPanel extends StatelessWidget {
                 onPressed: onRemove,
                 icon: const Icon(Icons.delete_outline, size: 18),
                 label: const Text('Remove'),
+              ),
+            ],
+            if (isExtraPhotoActive) ...<Widget>[
+              const SizedBox(width: AppSpacing.sm),
+              IconButton(
+                tooltip: 'Delete extra photo frame',
+                onPressed: onDeleteExtraPhoto,
+                icon: const Icon(
+                  Icons.close_rounded,
+                  color: AppTheme.danger,
+                ),
               ),
             ],
           ],
@@ -3025,6 +3254,7 @@ class _ExportBottomSheet extends StatefulWidget {
     required this.photoBorderWidthOverride,
     required this.photoTransforms,
     required this.layerOffsets,
+    required this.customPhotoBoxes,
     required this.customTextBoxes,
     required this.orderLinkBar,
     required this.photoImages,
@@ -3042,6 +3272,7 @@ class _ExportBottomSheet extends StatefulWidget {
   final double? photoBorderWidthOverride;
   final Map<String, PhotoTransform> photoTransforms;
   final Map<int, LayerOffset> layerOffsets;
+  final List<CustomPhotoBox> customPhotoBoxes;
   final List<CustomTextBox> customTextBoxes;
   final OrderLinkBarConfig orderLinkBar;
   final Map<String, ui.Image> photoImages;
@@ -3176,7 +3407,9 @@ class _ExportBottomSheetState extends State<_ExportBottomSheet> {
                       layout: _layout,
                       backdrop: _backdrop,
                       linkPalette: widget.paletteOverride ?? widget.schema.colors,
+                      customPhotoBoxes: widget.customPhotoBoxes,
                       customTextBoxes: widget.customTextBoxes,
+                      photoTransforms: widget.photoTransforms,
                       orderLinkBar: widget.orderLinkBar,
                       photoImages: widget.photoImages,
                       watermarkIcon: _watermarkIcon,

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:postermint_renderer/postermint_renderer.dart';
 
 import '../../core/security/order_link_validator.dart';
+import 'custom_photo_box.dart';
 import 'custom_textbox.dart';
 
 /// Reserved metadata key inside `SavedDesign.bindings` holding full editor
@@ -22,6 +23,7 @@ class PersistedEditorState {
     this.photoBinds = const <String>[],
     this.layerOffsets = const <int, LayerOffset>{},
     this.customTextBoxes = const <CustomTextBox>[],
+    this.customPhotoBoxes = const <CustomPhotoBox>[],
     this.showOrderButtons = false,
     this.linkStyle = OrderLinkStyle.button,
     this.linkShape = OrderLinkShape.pill,
@@ -46,6 +48,7 @@ class PersistedEditorState {
   final List<String> photoBinds;
   final Map<int, LayerOffset> layerOffsets;
   final List<CustomTextBox> customTextBoxes;
+  final List<CustomPhotoBox> customPhotoBoxes;
   final bool showOrderButtons;
   final OrderLinkStyle linkStyle;
   final OrderLinkShape linkShape;
@@ -145,6 +148,22 @@ class PersistedEditorState {
               },
             )
             .toList(growable: false),
+      if (customPhotoBoxes.isNotEmpty)
+        'cp': customPhotoBoxes
+            .take(CustomPhotoBox.maxBoxes)
+            .map(
+              (CustomPhotoBox b) => <String, Object>{
+                'id': b.id,
+                'x': b.x,
+                'y': b.y,
+                'w': b.w,
+                'h': b.h,
+                'sh': b.shape.name,
+                'bw': b.borderWidthFrac,
+                'bc': b.borderColorHex,
+              },
+            )
+            .toList(growable: false),
       'lb': <String, Object?>{
         'on': showOrderButtons,
         'st': linkStyle.name,
@@ -218,7 +237,8 @@ class PersistedEditorState {
       if (rawPt is Map<Object?, Object?>) {
         for (final MapEntry<Object?, Object?> e in rawPt.entries) {
           final String bind = e.key?.toString() ?? '';
-          if (!TemplateValidator.allowedImageBindings.contains(bind)) {
+          if (!TemplateValidator.allowedImageBindings.contains(bind) &&
+              !CustomPhotoBox.isValidId(bind)) {
             continue;
           }
           if (e.value is List<Object?>) {
@@ -240,7 +260,8 @@ class PersistedEditorState {
       if (rawPbList is List<Object?>) {
         for (final Object? item in rawPbList) {
           final String bind = item?.toString() ?? '';
-          if (TemplateValidator.allowedImageBindings.contains(bind) &&
+          if ((TemplateValidator.allowedImageBindings.contains(bind) ||
+                  CustomPhotoBox.isValidId(bind)) &&
               !photoBinds.contains(bind)) {
             photoBinds.add(bind);
           }
@@ -285,6 +306,36 @@ class PersistedEditorState {
                 y: _safeDouble(item['y'], 0.5).clamp(0.05, 0.95),
                 fontSizeFrac: _safeDouble(item['s'], 0.06).clamp(0.025, 0.25),
                 colorHex: _safeHex(item['c']) ?? '#FACC15',
+              ),
+            );
+          }
+        }
+      }
+
+      final List<CustomPhotoBox> customPhotoBoxes = <CustomPhotoBox>[];
+      final Object? rawCp = decoded['cp'];
+      if (rawCp is List<Object?>) {
+        for (final Object? item in rawCp.take(CustomPhotoBox.maxBoxes)) {
+          if (item is Map<Object?, Object?>) {
+            final String id = item['id']?.toString() ?? '';
+            if (!CustomPhotoBox.isValidId(id) ||
+                customPhotoBoxes.any((CustomPhotoBox b) => b.id == id)) {
+              continue;
+            }
+            customPhotoBoxes.add(
+              CustomPhotoBox(
+                id: id,
+                x: _safeDouble(item['x'], 0.5).clamp(0.04, 0.96),
+                y: _safeDouble(item['y'], 0.5).clamp(0.04, 0.96),
+                w: _safeDouble(item['w'], 0.30).clamp(0.08, 0.95),
+                h: _safeDouble(item['h'], 0.30).clamp(0.08, 0.95),
+                shape: _safeEnumByName(
+                  CustomPhotoBox.allowedShapes,
+                  item['sh'],
+                  ShapeKind.circle,
+                ),
+                borderWidthFrac: _safeDouble(item['bw'], 0.025).clamp(0.0, 0.08),
+                borderColorHex: _safeHex(item['bc']) ?? '#FFFFFF',
               ),
             );
           }
@@ -362,6 +413,7 @@ class PersistedEditorState {
         photoBinds: photoBinds,
         layerOffsets: layerOffsets,
         customTextBoxes: customTextBoxes,
+        customPhotoBoxes: customPhotoBoxes,
         showOrderButtons: showOrderButtons,
         linkStyle: linkStyle,
         linkShape: linkShape,

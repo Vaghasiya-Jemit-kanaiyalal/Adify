@@ -475,6 +475,27 @@ class AppStrings {
         AppLanguage.gu => 'મને ₹30/મહિનાના GO Poster Pro માં રસ છે.',
       };
 
+  String get proInterestThanksTitle => switch (language) {
+        AppLanguage.en => 'Thank you for your interest!',
+        AppLanguage.hi => 'आपकी रुचि के लिए धन्यवाद!',
+        AppLanguage.gu => 'તમારા રસ બદલ આભાર!',
+      };
+
+  String get proInterestThanksBody => switch (language) {
+        AppLanguage.en =>
+          "We've noted your interest in GO Poster Pro (₹30 / month).",
+        AppLanguage.hi =>
+          'GO Poster Pro (₹30 / माह) में आपकी रुचि दर्ज कर ली गई है।',
+        AppLanguage.gu =>
+          'GO Poster Pro (₹30 / મહિનો) માટે તમારો રસ નોંધાઈ ગયો છે.',
+      };
+
+  String get doneLabel => switch (language) {
+        AppLanguage.en => 'Done',
+        AppLanguage.hi => 'ठीक है',
+        AppLanguage.gu => 'થઈ ગયું',
+      };
+
   // Private Share Feedback (Owner-only inbox)
   String get shareFeedback => switch (language) {
         AppLanguage.en => 'Share Feedback',

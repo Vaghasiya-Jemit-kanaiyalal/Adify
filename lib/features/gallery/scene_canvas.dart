@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:postermint_renderer/postermint_renderer.dart';
 
 import '../../core/security/order_link_validator.dart';
+import '../editor/custom_photo_box.dart';
 import '../editor/custom_textbox.dart';
 
 /// Thin Flutter `TextMeasurer` adapter delegating shaping/measurement to
@@ -635,6 +636,79 @@ void paintOrderLinksBar(
   }
 }
 
+/// Renders user-added extra free-floating photo frames with their chosen shape,
+/// border, and independent inside-shape zoom/tilt/pan transform.
+void paintCustomPhotoBoxes(
+  Canvas canvas,
+  Size size,
+  List<CustomPhotoBox> boxes,
+  Map<String, ui.Image> photoImages,
+  Map<String, PhotoTransform> photoTransforms,
+) {
+  if (boxes.isEmpty) {
+    return;
+  }
+  for (final CustomPhotoBox box in boxes) {
+    final double w = (box.w * size.width).clamp(16.0, size.width);
+    final double h = (box.h * size.height).clamp(16.0, size.height);
+    final Rect rect = Rect.fromCenter(
+      center: Offset(box.x * size.width, box.y * size.height),
+      width: w,
+      height: h,
+    );
+    final Path clipPath = buildShapePath(
+      rect,
+      box.shape,
+      cornerRadiusPx:
+          box.shape == ShapeKind.rounded ? rect.shortestSide * 0.14 : 0,
+    );
+    canvas.save();
+    canvas.clipPath(clipPath);
+    final ui.Image? img = photoImages[box.id];
+    if (img != null) {
+      final FittedSizes fitted = applyBoxFit(
+        BoxFit.cover,
+        Size(img.width.toDouble(), img.height.toDouble()),
+        rect.size,
+      );
+      final Rect src = Alignment.center.inscribe(
+        fitted.source,
+        Offset.zero & Size(img.width.toDouble(), img.height.toDouble()),
+      );
+      final Rect dst = Alignment.center.inscribe(fitted.destination, rect);
+      final PhotoTransform xform =
+          (photoTransforms[box.id] ?? PhotoTransform.identity).clamped();
+      if (!xform.isIdentity) {
+        canvas.translate(
+          rect.center.dx + (xform.offsetX * rect.width),
+          rect.center.dy + (xform.offsetY * rect.height),
+        );
+        canvas.rotate(xform.rotationDeg * (math.pi / 180.0));
+        canvas.scale(xform.zoom);
+        canvas.translate(-rect.center.dx, -rect.center.dy);
+      }
+      canvas.drawImageRect(
+        img,
+        src,
+        dst,
+        Paint()..filterQuality = FilterQuality.medium,
+      );
+    } else {
+      _drawStyledPhotoPlaceholder(canvas, rect);
+    }
+    canvas.restore();
+    if (box.borderWidthFrac > 0) {
+      canvas.drawPath(
+        clipPath,
+        Paint()
+          ..color = _parseColor(box.borderColorHex)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = (box.borderWidthFrac * rect.shortestSide).clamp(0.8, 40.0),
+      );
+    }
+  }
+}
+
 /// Renders user-added extra free-floating textboxes at their exact dragged coordinates.
 void paintCustomTextBoxes(
   Canvas canvas,
@@ -689,6 +763,7 @@ class SceneCanvas extends StatelessWidget {
     this.photoTransforms = const <String, PhotoTransform>{},
     this.layerOffsets = const <int, LayerOffset>{},
     this.customTextBoxes = const <CustomTextBox>[],
+    this.customPhotoBoxes = const <CustomPhotoBox>[],
     this.orderLinkBar = const OrderLinkBarConfig(),
     this.selectedOrderLinkType,
     this.onTapOrderLink,
@@ -699,12 +774,15 @@ class SceneCanvas extends StatelessWidget {
     this.suspendItemGestures = false,
     this.selectedLayerIndex,
     this.selectedCustomBoxId,
+    this.selectedCustomPhotoId,
     this.onSelectLayer,
     this.onSelectCustomBox,
+    this.onSelectCustomPhoto,
     this.onDragLayerDelta,
     this.onResizeLayerDelta,
     this.onDragCustomBoxDelta,
     this.onResizeCustomBoxDelta,
+    this.onUpdateCustomPhotoRect,
     this.dpi = 120,
     super.key,
   });
@@ -721,6 +799,7 @@ class SceneCanvas extends StatelessWidget {
   final Map<String, PhotoTransform> photoTransforms;
   final Map<int, LayerOffset> layerOffsets;
   final List<CustomTextBox> customTextBoxes;
+  final List<CustomPhotoBox> customPhotoBoxes;
   final OrderLinkBarConfig orderLinkBar;
   final OrderLinkType? selectedOrderLinkType;
   final void Function(OrderLink link)? onTapOrderLink;
@@ -739,8 +818,10 @@ class SceneCanvas extends StatelessWidget {
   final bool suspendItemGestures;
   final int? selectedLayerIndex;
   final String? selectedCustomBoxId;
+  final String? selectedCustomPhotoId;
   final void Function(int? layerIndex)? onSelectLayer;
   final void Function(String? boxId)? onSelectCustomBox;
+  final void Function(String? photoId)? onSelectCustomPhoto;
   final void Function(int layerIndex, double dxFrac, double dyFrac)?
       onDragLayerDelta;
   final void Function(
@@ -753,6 +834,13 @@ class SceneCanvas extends StatelessWidget {
   final void Function(String boxId, double dxFrac, double dyFrac)?
       onDragCustomBoxDelta;
   final void Function(String boxId, double sizeDelta)? onResizeCustomBoxDelta;
+  final void Function(
+    String photoId,
+    double xFrac,
+    double yFrac,
+    double wFrac,
+    double hFrac,
+  )? onUpdateCustomPhotoRect;
   final int dpi;
 
   @override
@@ -796,6 +884,8 @@ class SceneCanvas extends StatelessWidget {
                     palette: paletteOverride ?? schema.colors,
                     photoImage: photoImage,
                     photoImages: photoImages,
+                    photoTransforms: photoTransforms,
+                    customPhotoBoxes: customPhotoBoxes,
                     customTextBoxes: customTextBoxes,
                     orderLinkBar: orderLinkBar,
                     selectedLayerIndex: selectedLayerIndex,
@@ -803,7 +893,7 @@ class SceneCanvas extends StatelessWidget {
                   size: Size.infinite,
                 ),
               ),
-              if (!interactiveMove && onTapImageSlot != null)
+              if (!interactiveMove && !suspendItemGestures && onTapImageSlot != null) ...<Widget>[
                 for (final RenderCommand cmd in scene.commands)
                   if (cmd is DrawImageCommand)
                     Positioned(
@@ -818,6 +908,18 @@ class SceneCanvas extends StatelessWidget {
                         onTap: () => onTapImageSlot!(cmd.bind),
                       ),
                     ),
+                for (final CustomPhotoBox box in customPhotoBoxes)
+                  Positioned(
+                    left: (box.x - (box.w / 2)) * canvasSize.width,
+                    top: (box.y - (box.h / 2)) * canvasSize.height,
+                    width: (box.w * canvasSize.width).clamp(24.0, canvasSize.width),
+                    height: (box.h * canvasSize.height).clamp(24.0, canvasSize.height),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => onTapImageSlot!(box.id),
+                    ),
+                  ),
+              ],
               if (interactiveMove && !suspendItemGestures) ...<Widget>[
                 for (final RenderCommand cmd in scene.commands)
                   if (cmd is DrawTextCommand || cmd is DrawImageCommand)
@@ -827,6 +929,11 @@ class SceneCanvas extends StatelessWidget {
                       scaleY: scaleY,
                       canvasSize: canvasSize,
                     ),
+                for (final CustomPhotoBox box in customPhotoBoxes)
+                  _buildInteractiveCustomPhotoBox(
+                    box: box,
+                    canvasSize: canvasSize,
+                  ),
                 for (final CustomTextBox box in customTextBoxes)
                   _buildInteractiveCustomBox(
                     box: box,
@@ -1433,6 +1540,187 @@ class SceneCanvas extends StatelessWidget {
       ),
     );
   }
+  Widget _buildInteractiveCustomPhotoBox({
+    required CustomPhotoBox box,
+    required Size canvasSize,
+  }) {
+    final bool selected = selectedCustomPhotoId == box.id;
+    final double w = (box.w * canvasSize.width).clamp(24.0, canvasSize.width);
+    final double h = (box.h * canvasSize.height).clamp(24.0, canvasSize.height);
+    final double left = (box.x * canvasSize.width) - (w / 2);
+    final double top = (box.y * canvasSize.height) - (h / 2);
+    const double pad = 12.0;
+
+    void applyRect(double newLeft, double newTop, double newW, double newH) {
+      final double minW = canvasSize.width * 0.08;
+      final double minH = canvasSize.height * 0.08;
+      final double cw = newW.clamp(minW, canvasSize.width * 0.95);
+      final double ch = newH.clamp(minH, canvasSize.height * 0.95);
+      final double cx = ((newLeft + (cw / 2)) / canvasSize.width).clamp(0.04, 0.96);
+      final double cy = ((newTop + (ch / 2)) / canvasSize.height).clamp(0.04, 0.96);
+      onUpdateCustomPhotoRect?.call(
+        box.id,
+        cx,
+        cy,
+        cw / canvasSize.width,
+        ch / canvasSize.height,
+      );
+    }
+
+    void scaleFromCorner({
+      required Offset delta,
+      required bool anchorRight,
+      required bool anchorBottom,
+    }) {
+      final double diagSq = (w * w) + (h * h);
+      if (diagSq <= 0) {
+        return;
+      }
+      final double sx = anchorRight ? -delta.dx : delta.dx;
+      final double sy = anchorBottom ? -delta.dy : delta.dy;
+      final double scale = (1.0 + ((sx * w) + (sy * h)) / diagSq).clamp(0.5, 2.0);
+      final double nw = w * scale;
+      final double nh = h * scale;
+      final double nl = anchorRight ? (left + w - nw) : left;
+      final double nt = anchorBottom ? (top + h - nh) : top;
+      applyRect(nl, nt, nw, nh);
+    }
+
+    return Positioned(
+      left: left - pad,
+      top: top - pad,
+      width: w + (pad * 2),
+      height: h + (pad * 2),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          Positioned(
+            left: pad,
+            top: pad,
+            width: w,
+            height: h,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                onSelectLayer?.call(null);
+                onSelectCustomBox?.call(null);
+                onSelectOrderLink?.call(null);
+                onSelectCustomPhoto?.call(box.id);
+              },
+              onPanStart: (_) {
+                onSelectLayer?.call(null);
+                onSelectCustomBox?.call(null);
+                onSelectOrderLink?.call(null);
+                onSelectCustomPhoto?.call(box.id);
+              },
+              onPanUpdate: (DragUpdateDetails d) =>
+                  applyRect(left + d.delta.dx, top + d.delta.dy, w, h),
+              child: Container(
+                decoration: selected
+                    ? BoxDecoration(
+                        border: Border.all(
+                          color: const Color(0xFF4F46E5),
+                          width: 1.6,
+                        ),
+                      )
+                    : null,
+              ),
+            ),
+          ),
+          if (selected) ...<Widget>[
+            Positioned(
+              left: pad - 10,
+              top: pad - 10,
+              child: _ResizeHandleDot(
+                color: const Color(0xFF4F46E5),
+                onDrag: (Offset d) => scaleFromCorner(
+                  delta: d,
+                  anchorRight: true,
+                  anchorBottom: true,
+                ),
+              ),
+            ),
+            Positioned(
+              right: pad - 10,
+              top: pad - 10,
+              child: _ResizeHandleDot(
+                color: const Color(0xFF4F46E5),
+                onDrag: (Offset d) => scaleFromCorner(
+                  delta: d,
+                  anchorRight: false,
+                  anchorBottom: true,
+                ),
+              ),
+            ),
+            Positioned(
+              left: pad - 10,
+              bottom: pad - 10,
+              child: _ResizeHandleDot(
+                color: const Color(0xFF4F46E5),
+                onDrag: (Offset d) => scaleFromCorner(
+                  delta: d,
+                  anchorRight: true,
+                  anchorBottom: false,
+                ),
+              ),
+            ),
+            Positioned(
+              right: pad - 10,
+              bottom: pad - 10,
+              child: _ResizeHandleDot(
+                color: const Color(0xFF4F46E5),
+                onDrag: (Offset d) => scaleFromCorner(
+                  delta: d,
+                  anchorRight: false,
+                  anchorBottom: false,
+                ),
+              ),
+            ),
+            Positioned(
+              left: pad + (w / 2) - 10,
+              top: pad - 10,
+              child: _ResizeEdgeBar(
+                vertical: false,
+                color: const Color(0xFF4F46E5),
+                onDrag: (Offset d) =>
+                    applyRect(left, top + d.dy, w, h - d.dy),
+              ),
+            ),
+            Positioned(
+              left: pad + (w / 2) - 10,
+              bottom: pad - 10,
+              child: _ResizeEdgeBar(
+                vertical: false,
+                color: const Color(0xFF4F46E5),
+                onDrag: (Offset d) =>
+                    applyRect(left, top, w, h + d.dy),
+              ),
+            ),
+            Positioned(
+              left: pad - 10,
+              top: pad + (h / 2) - 10,
+              child: _ResizeEdgeBar(
+                vertical: true,
+                color: const Color(0xFF4F46E5),
+                onDrag: (Offset d) =>
+                    applyRect(left + d.dx, top, w - d.dx, h),
+              ),
+            ),
+            Positioned(
+              right: pad - 10,
+              top: pad + (h / 2) - 10,
+              child: _ResizeEdgeBar(
+                vertical: true,
+                color: const Color(0xFF4F46E5),
+                onDrag: (Offset d) =>
+                    applyRect(left, top, w + d.dx, h),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class _ResizeHandleDot extends StatelessWidget {
@@ -1523,6 +1811,8 @@ class _RenderScenePainter extends CustomPainter {
     required this.palette,
     this.photoImage,
     this.photoImages = const <String, ui.Image>{},
+    this.photoTransforms = const <String, PhotoTransform>{},
+    this.customPhotoBoxes = const <CustomPhotoBox>[],
     this.customTextBoxes = const <CustomTextBox>[],
     this.orderLinkBar = const OrderLinkBarConfig(),
     this.selectedLayerIndex,
@@ -1532,6 +1822,8 @@ class _RenderScenePainter extends CustomPainter {
   final ColorPalette palette;
   final ui.Image? photoImage;
   final Map<String, ui.Image> photoImages;
+  final Map<String, PhotoTransform> photoTransforms;
+  final List<CustomPhotoBox> customPhotoBoxes;
   final List<CustomTextBox> customTextBoxes;
   final OrderLinkBarConfig orderLinkBar;
   final int? selectedLayerIndex;
@@ -1550,6 +1842,15 @@ class _RenderScenePainter extends CustomPainter {
     );
     canvas.restore();
 
+    if (customPhotoBoxes.isNotEmpty) {
+      paintCustomPhotoBoxes(
+        canvas,
+        size,
+        customPhotoBoxes,
+        photoImages,
+        photoTransforms,
+      );
+    }
     if (customTextBoxes.isNotEmpty) {
       paintCustomTextBoxes(canvas, size, customTextBoxes);
     }
@@ -1564,6 +1865,8 @@ class _RenderScenePainter extends CustomPainter {
         oldDelegate.palette != palette ||
         oldDelegate.photoImage != photoImage ||
         oldDelegate.photoImages != photoImages ||
+        oldDelegate.photoTransforms != photoTransforms ||
+        oldDelegate.customPhotoBoxes != customPhotoBoxes ||
         oldDelegate.customTextBoxes != customTextBoxes ||
         oldDelegate.orderLinkBar != orderLinkBar ||
         oldDelegate.selectedLayerIndex != selectedLayerIndex;
