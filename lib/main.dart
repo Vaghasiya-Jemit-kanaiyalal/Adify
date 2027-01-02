@@ -11,6 +11,7 @@ import 'app/providers.dart';
 import 'core/l10n/app_strings.dart';
 import 'core/security/log_redactor.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/go_poster_splash.dart';
 import 'data/remote/supabase_config.dart';
 import 'features/export/export_service.dart';
 
@@ -58,7 +59,9 @@ class PosterMintApp extends ConsumerWidget {
         if (child == null) {
           return const SizedBox.shrink();
         }
-        return MobilePreviewFrame(child: child);
+        return MobilePreviewFrame(
+          child: GoPosterSplashOverlay(child: child),
+        );
       },
     );
   }

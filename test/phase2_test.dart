@@ -159,6 +159,27 @@ void main() {
       );
       expect(saved.bindings, isEmpty);
     });
+
+    test('migration strategy preserves existing user designs across reopen',
+        () async {
+      await db.into(db.designRows).insert(
+            DesignRowsCompanion.insert(
+              id: 'd_keep',
+              userId: 'user_keep',
+              title: 'Shop A',
+              templateId: 'tpl_visiting_card_burger',
+              templateVersion: 1,
+              bindingsJson: '{"business.name":"Shop A"}',
+              updatedAt: DateTime.now().toUtc(),
+            ),
+          );
+      // Run upgrade path from v1 -> v1 explicitly; rows must survive untouched.
+      await db.migration.onUpgrade(db.createMigrator(), 1, 1);
+      final List<SavedDesign> rows =
+          await LocalDesignRepository(db).listByUser('user_keep');
+      expect(rows.length, 1);
+      expect(rows.first.title, 'Shop A');
+    });
   });
 
   group('Bundled templates & UI smoke test', () {

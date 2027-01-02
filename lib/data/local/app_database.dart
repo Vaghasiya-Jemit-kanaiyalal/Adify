@@ -62,6 +62,25 @@ class AppDatabase extends _$AppDatabase {
   @override
   int get schemaVersion => 1;
 
+  /// Explicit additive-only migration strategy so future app updates
+  /// never drop or wipe existing user designs, business profiles, or consents.
+  ///
+  /// When bumping `schemaVersion` (e.g. 1 → 2):
+  /// - ONLY add new tables (`m.createTable(...)`) or nullable/defaulted columns
+  ///   (`m.addColumn(...)`). Never call `deleteTable` or recreate existing tables.
+  /// - Add a regression test asserting v1 rows survive the upgrade unchanged.
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (Migrator m) => m.createAll(),
+        onUpgrade: (Migrator m, int from, int to) async {
+          // Reserved for future additive migrations:
+          // if (from < 2) { ... }
+        },
+        beforeOpen: (OpeningDetails details) async {
+          await customStatement('PRAGMA foreign_keys = ON');
+        },
+      );
+
   static QueryExecutor _openConnection() {
     return driftDatabase(name: 'postermint_local');
   }

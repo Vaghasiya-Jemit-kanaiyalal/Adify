@@ -117,6 +117,11 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
+      fontFamily: 'NotoSans',
+      fontFamilyFallback: const <String>[
+        'NotoSansDevanagari',
+        'NotoSansGujarati',
+      ],
       scaffoldBackgroundColor: surfaceSubtle,
       dividerTheme: const DividerThemeData(
         color: borderSubtle,

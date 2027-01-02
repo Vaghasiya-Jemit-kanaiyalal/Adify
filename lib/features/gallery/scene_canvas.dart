@@ -26,6 +26,11 @@ class FlutterTextMeasurer implements TextMeasurer {
       text: TextSpan(
         text: text,
         style: TextStyle(
+          fontFamily: 'NotoSans',
+          fontFamilyFallback: const <String>[
+            'NotoSansDevanagari',
+            'NotoSansGujarati',
+          ],
           fontSize: fontSize,
           fontWeight: isListBlock ? FontWeight.w600 : FontWeight.w700,
           height: isListBlock ? 1.48 : 1.15,
@@ -289,6 +294,11 @@ void paintRenderScene(
           text: TextSpan(
             text: cmd.text,
             style: TextStyle(
+              fontFamily: 'NotoSans',
+              fontFamilyFallback: const <String>[
+                'NotoSansDevanagari',
+                'NotoSansGujarati',
+              ],
               color: _parseColor(cmd.colorHex),
               fontSize: cmd.fontSize,
               fontWeight: isListBlock ? FontWeight.w600 : FontWeight.w700,
@@ -728,6 +738,11 @@ void paintCustomTextBoxes(
       text: TextSpan(
         text: box.text,
         style: TextStyle(
+          fontFamily: 'NotoSans',
+          fontFamilyFallback: const <String>[
+            'NotoSansDevanagari',
+            'NotoSansGujarati',
+          ],
           color: _parseColor(box.colorHex),
           fontSize: fontSize,
           fontWeight: FontWeight.w700,

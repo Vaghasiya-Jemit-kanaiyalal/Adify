@@ -14,6 +14,8 @@ GoogleService-Info.plist
 play-store-credentials.json
 supabase/.env*
 supabase/.temp/
+run_dev.local.bat
+build_release.local.bat
 supabase/functions/**/.env*
 
 # Flutter / Dart build & caches
