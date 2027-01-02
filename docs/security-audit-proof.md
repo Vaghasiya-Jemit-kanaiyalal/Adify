@@ -50,6 +50,6 @@ Date: 31 December 2026 | Scope: Original DukaanKit System Design v1 -> Hardened 
   - **Finding & Fix prepared**: `anon` and `authenticated` carried unnecessary `TRUNCATE`, `REFERENCES`, `TRIGGER` grants on `public` tables (`relacl`), and `feedback_submissions` did not have `FORCE ROW LEVEL SECURITY`. Added additive migration `supabase/migrations/0006_harden_grants_and_rls.sql` to revoke those privileges and force RLS (pending `supabase db push --remote`).
 - **Android Device Privacy**: `allowBackup="false"`, `fullBackupContent="false"`, `usesCleartextTraffic="false"`, `data_extraction_rules.xml` blocks cloud backup & device-to-device transfer, `FileProvider` `exported="false"` scoped to `cache/exports/`.
 - **Remaining Pre-Scale Notes**:
-  - Unauthenticated guests can submit to `submit-feedback` (required for guest feedback/Pro interest); add edge/WAF rate limiting if bot spam appears.
+  - Guest spam protection added in `0007_feedback_spam_protection.sql` + `submit-feedback/index.ts` (keyed SHA-256 `ip_hash` never storing raw IPs, 5/hr & 12/day per IP, 200/hr global guest circuit breaker, 10-min duplicate guard; pending `supabase db push --remote` + `supabase functions deploy submit-feedback --no-verify-jwt`).
   - `supabase test db` (pgTAP) remains unrun locally (no Docker Postgres).
   - OTP cloud login (`Coming soon`) and Razorpay/Play Billing are not live yet; verify exact least-privilege `authenticated` grants before enabling cloud sync.

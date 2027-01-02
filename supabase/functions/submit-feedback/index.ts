@@ -14,6 +14,32 @@ const MAX_BODY_BYTES = 4096;
 const MAX_MESSAGE_LEN = 500;
 const MAX_CONTACT_LEN = 100;
 const MAX_AUTH_SUBMISSIONS_PER_HOUR = 10;
+const MAX_IP_SUBMISSIONS_PER_HOUR = 5;
+const MAX_IP_SUBMISSIONS_PER_DAY = 12;
+const MAX_GLOBAL_GUEST_PER_HOUR = 200;
+const DEDUPE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+
+async function sha256Hex(input: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(input),
+  );
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function extractClientIp(req: Request): string {
+  const cfIp = req.headers.get("cf-connecting-ip")?.trim();
+  if (cfIp && cfIp.length > 0 && cfIp.length <= 64) {
+    return cfIp;
+  }
+  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (forwarded && forwarded.length > 0 && forwarded.length <= 64) {
+    return forwarded;
+  }
+  return "unknown";
+}
 
 const corsHeaders: Record<string, string> = {
   ...securityHeaders,
@@ -169,15 +195,65 @@ Deno.serve(async (req: Request): Promise<Response> => {
       }
     }
 
-    // Light anti-spam check for signed-in users.
+    // Privacy-preserving keyed hashes (raw IP is NEVER stored or logged).
+    const salt =
+      Deno.env.get("IP_HASH_SALT")?.trim() ||
+      (await sha256Hex(`goposter_feedback_salt:${serviceKey}`));
+    const clientIp = extractClientIp(req);
+    const ipHash = await sha256Hex(`${salt}:ip:${clientIp}`);
+    const dedupeHash = await sha256Hex(
+      `${salt}:dedupe:${ipHash}:${kind}:${message.toLowerCase()}`,
+    );
+
+    const nowMs = Date.now();
+    const oneHourAgo = new Date(nowMs - 3600_000).toISOString();
+    const oneDayAgo = new Date(nowMs - 24 * 3600_000).toISOString();
+    const dedupeSince = new Date(nowMs - DEDUPE_WINDOW_MS).toISOString();
+
+    // 1. Silent duplicate guard (same IP + kind + message within 10 min).
+    const { count: dupCount } = await adminClient
+      .from("feedback_submissions")
+      .select("id", { count: "exact", head: true })
+      .eq("dedupe_hash", dedupeHash)
+      .gte("created_at", dedupeSince);
+    if ((dupCount ?? 0) > 0) {
+      return respond({ ok: true, deduped: true }, 200);
+    }
+
+    // 2. Per-user rate limit when signed in.
     if (verifiedUserId) {
-      const oneHourAgo = new Date(Date.now() - 3600_000).toISOString();
       const { count } = await adminClient
         .from("feedback_submissions")
         .select("id", { count: "exact", head: true })
         .eq("user_id", verifiedUserId)
         .gte("created_at", oneHourAgo);
       if ((count ?? 0) >= MAX_AUTH_SUBMISSIONS_PER_HOUR) {
+        return respond({ error: "RATE_LIMITED" }, 429);
+      }
+    } else {
+      // 3. Per-IP-hash guest limits (hourly + daily) + global circuit breaker.
+      const [ipHourRes, ipDayRes, globalHourRes] = await Promise.all([
+        adminClient
+          .from("feedback_submissions")
+          .select("id", { count: "exact", head: true })
+          .eq("ip_hash", ipHash)
+          .gte("created_at", oneHourAgo),
+        adminClient
+          .from("feedback_submissions")
+          .select("id", { count: "exact", head: true })
+          .eq("ip_hash", ipHash)
+          .gte("created_at", oneDayAgo),
+        adminClient
+          .from("feedback_submissions")
+          .select("id", { count: "exact", head: true })
+          .is("user_id", null)
+          .gte("created_at", oneHourAgo),
+      ]);
+      if (
+        (ipHourRes.count ?? 0) >= MAX_IP_SUBMISSIONS_PER_HOUR ||
+        (ipDayRes.count ?? 0) >= MAX_IP_SUBMISSIONS_PER_DAY ||
+        (globalHourRes.count ?? 0) >= MAX_GLOBAL_GUEST_PER_HOUR
+      ) {
         return respond({ error: "RATE_LIMITED" }, 429);
       }
     }
@@ -191,6 +267,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
         message,
         contact,
         app_language: appLanguage,
+        ip_hash: ipHash,
+        dedupe_hash: dedupeHash,
       });
     if (insertErr) {
       // Log error code only (never log message, contact, or tokens).
