@@ -14,7 +14,7 @@ import '../gallery/scene_canvas.dart';
 import 'export_storage.dart';
 import 'mockup_renderer.dart';
 
-enum ExportFormat { png, pdf }
+enum ExportFormat { png, pdf, fullScreen }
 
 class ExportResult {
   const ExportResult({
@@ -116,6 +116,7 @@ class ExportService {
     Map<String, ui.Image> photoImages = const <String, ui.Image>{},
     int dpi = 300,
     bool applyWatermark = false,
+    bool trimOnly = false,
   }) async {
     final RenderScene scene = SceneBuilder.build(
       schema: schema,
@@ -140,6 +141,24 @@ class ExportService {
       scene.pixelSize.width.toDouble(),
       scene.pixelSize.height.toDouble(),
     );
+    final Rect trimRect = Rect.fromLTWH(
+      scene.trimRect.x,
+      scene.trimRect.y,
+      scene.trimRect.width,
+      scene.trimRect.height,
+    );
+    final int outW = trimOnly
+        ? scene.trimRect.width.round().clamp(16, 8192)
+        : scene.pixelSize.width;
+    final int outH = trimOnly
+        ? scene.trimRect.height.round().clamp(16, 8192)
+        : scene.pixelSize.height;
+
+    if (trimOnly) {
+      canvas.save();
+      canvas.clipRect(Rect.fromLTWH(0, 0, outW.toDouble(), outH.toDouble()));
+      canvas.translate(-trimRect.left, -trimRect.top);
+    }
     paintRenderScene(
       canvas,
       scene,
@@ -166,32 +185,29 @@ class ExportService {
         palette: paletteOverride ?? schema.colors,
       );
     }
+    if (trimOnly) {
+      canvas.restore();
+    }
     if (applyWatermark) {
       paintExportWatermark(
         canvas,
-        Rect.fromLTWH(
-          scene.trimRect.x,
-          scene.trimRect.y,
-          scene.trimRect.width,
-          scene.trimRect.height,
-        ),
+        trimOnly
+            ? Rect.fromLTWH(0, 0, outW.toDouble(), outH.toDouble())
+            : trimRect,
       );
     }
 
     final ui.Picture picture = recorder.endRecording();
     ui.Image? rendered;
     try {
-      rendered = await picture.toImage(
-        scene.pixelSize.width,
-        scene.pixelSize.height,
-      );
+      rendered = await picture.toImage(outW, outH);
       final ByteData? data = await rendered.toByteData(
         format: ui.ImageByteFormat.png,
       );
       if (data == null) {
         throw StateError('PNG encoding failed');
       }
-      return (data.buffer.asUint8List(), scene.pixelSize);
+      return (data.buffer.asUint8List(), PixelSize(width: outW, height: outH));
     } finally {
       rendered?.dispose();
       picture.dispose();
@@ -398,6 +414,7 @@ class ExportService {
       photoImages: photoImages,
       dpi: 300,
       applyWatermark: applyWatermark,
+      trimOnly: format == ExportFormat.fullScreen,
     );
 
     final String ext = format == ExportFormat.pdf ? 'pdf' : 'png';

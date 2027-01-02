@@ -292,8 +292,17 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
 
   // Interactive zoom, pan/move mode, component offsets, and extra textboxes.
   final Set<int> _activePointers = <int>{};
+  final Map<int, Offset> _pointerPositions = <int, Offset>{};
+  double? _lastPinchDist;
   bool _moveMode = true;
   double _zoomScale = 1.0;
+
+  bool get _hasSelectedScalableItem =>
+      _moveMode &&
+      (_selectedLayerIndex != null ||
+          _selectedCustomBoxId != null ||
+          _selectedCustomPhotoId != null ||
+          _selectedOrderLinkType != null);
   Map<int, LayerOffset> _layerOffsets = <int, LayerOffset>{};
   List<CustomTextBox> _customTextBoxes = <CustomTextBox>[];
   List<CustomPhotoBox> _customPhotoBoxes = <CustomPhotoBox>[];
@@ -443,6 +452,119 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       _transformCtrl.value = Matrix4.identity()
         ..scaleByDouble(clamped, clamped, 1.0, 1.0);
     });
+  }
+
+  void _clearSelection() {
+    setState(() {
+      _selectedLayerIndex = null;
+      _selectedCustomBoxId = null;
+      _selectedCustomPhotoId = null;
+      _selectedOrderLinkType = null;
+      _lastPinchDist = null;
+    });
+  }
+
+  /// Smoothly scales whichever text, photo frame, extra box, or order link
+  /// button is currently selected using a two-finger pinch ratio.
+  void _scaleSelectedItem(double ratio) {
+    final EditorHistory<EditorSnapshot>? h = _history;
+    final TemplateCatalogItem? tpl = _template;
+    if (h == null || tpl == null || !ratio.isFinite) {
+      return;
+    }
+    final double factor = ratio.clamp(0.86, 1.16);
+    if ((factor - 1.0).abs() < 0.004) {
+      return;
+    }
+
+    if (_selectedCustomPhotoId != null) {
+      final CustomPhotoBox? box = _findCustomPhoto(_selectedCustomPhotoId!);
+      if (box != null) {
+        _updateCustomPhotoBox(
+          box.copyWith(w: box.w * factor, h: box.h * factor),
+          coalesceKey: 'pinch_ep_${box.id}',
+        );
+      }
+      return;
+    }
+
+    if (_selectedCustomBoxId != null) {
+      final String id = _selectedCustomBoxId!;
+      setState(() {
+        _customTextBoxes = _customTextBoxes
+            .map(
+              (CustomTextBox b) => b.id == id
+                  ? b.copyWith(fontSizeFrac: b.fontSizeFrac * factor)
+                  : b,
+            )
+            .toList(growable: false);
+        _commitHistory(
+          _snapshotWithRuntimeState(h.current),
+          coalesceKey: 'pinch_tb_$id',
+          window: const Duration(milliseconds: 500),
+        );
+      });
+      return;
+    }
+
+    if (_selectedOrderLinkType != null) {
+      final OrderLinkType t = _selectedOrderLinkType!;
+      final OrderLinkBarConfig bar = _validatedOrderLinkBar;
+      final int idx = bar.links.indexWhere((OrderLink l) => l.type == t);
+      if (idx >= 0) {
+        final OrderLink link = bar.links[idx];
+        final double oldW = link.wFrac ??
+            (_linkRects[t]?.$3 ?? (bar.links.length == 1 ? 0.92 : 0.44));
+        final double oldH = link.hFrac ??
+            (_linkRects[t]?.$4 ?? bar.size.barHeightFrac);
+        final double oldX = link.xFrac ??
+            (_linkRects[t]?.$1 ?? ((1.0 - oldW) / 2));
+        final double oldY = link.yFrac ??
+            (_linkRects[t]?.$2 ?? (1.0 - oldH - 0.024));
+        final double newW = (oldW * factor).clamp(0.14, 0.98);
+        final double newH = (oldH * factor).clamp(0.04, 0.45);
+        final double newX = (oldX - ((newW - oldW) / 2)).clamp(0.0, 1.0 - newW);
+        final double newY = (oldY - ((newH - oldH) / 2)).clamp(0.0, 1.0 - newH);
+        _onUpdateOrderLinkRect(t, newX, newY, newW, newH);
+      }
+      return;
+    }
+
+    if (_selectedLayerIndex != null) {
+      final int idx = _selectedLayerIndex!;
+      if (idx < 0 || idx >= tpl.schema.layers.length) {
+        return;
+      }
+      final TemplateLayer layer = tpl.schema.layers[idx];
+      final FractionalBox baseBox;
+      if (layer is TextLayer) {
+        baseBox = layer.box;
+      } else if (layer is ImageLayer) {
+        baseBox = layer.box;
+      } else {
+        return;
+      }
+      final LayerOffset cur = _layerOffsets[idx] ?? LayerOffset.zero;
+      final double curW = (baseBox.w + cur.dw).clamp(0.06, 1.2);
+      final double curH = (baseBox.h + cur.dh).clamp(0.05, 1.2);
+      final double nextW = (curW * factor).clamp(0.06, 1.2);
+      final double nextH = (curH * factor).clamp(0.05, 1.2);
+      final double dw = nextW - baseBox.w;
+      final double dh = nextH - baseBox.h;
+      final double dx = cur.dx - ((nextW - curW) / 2);
+      final double dy = cur.dy - ((nextH - curH) / 2);
+      final LayerOffset updated =
+          LayerOffset(dx: dx, dy: dy, dw: dw, dh: dh).clamped();
+      setState(() {
+        _layerOffsets = Map<int, LayerOffset>.from(_layerOffsets)
+          ..[idx] = updated;
+        _commitHistory(
+          _snapshotWithRuntimeState(h.current),
+          coalesceKey: 'pinch_layer_$idx',
+          window: const Duration(milliseconds: 500),
+        );
+      });
+    }
   }
 
   void _onDragLayerDelta(int layerIndex, double dxFrac, double dyFrac) {
@@ -1699,14 +1821,43 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                             onPointerDown: (PointerDownEvent event) {
                               final bool wasMulti = _activePointers.length >= 2;
                               _activePointers.add(event.pointer);
+                              _pointerPositions[event.pointer] = event.position;
+                              if (_activePointers.length == 2) {
+                                final List<Offset> pts = _pointerPositions.values
+                                    .take(2)
+                                    .toList(growable: false);
+                                _lastPinchDist = (pts[0] - pts[1]).distance;
+                              } else {
+                                _lastPinchDist = null;
+                              }
                               final bool isMulti = _activePointers.length >= 2;
                               if (isMulti != wasMulti) {
                                 setState(() {});
                               }
                             },
+                            onPointerMove: (PointerMoveEvent event) {
+                              if (!_pointerPositions.containsKey(event.pointer)) {
+                                return;
+                              }
+                              _pointerPositions[event.pointer] = event.position;
+                              if (_activePointers.length == 2 &&
+                                  _hasSelectedScalableItem) {
+                                final List<Offset> pts = _pointerPositions.values
+                                    .take(2)
+                                    .toList(growable: false);
+                                final double dist = (pts[0] - pts[1]).distance;
+                                final double? prev = _lastPinchDist;
+                                if (prev != null && prev > 12 && dist > 12) {
+                                  _scaleSelectedItem(dist / prev);
+                                }
+                                _lastPinchDist = dist;
+                              }
+                            },
                             onPointerUp: (PointerUpEvent event) {
                               final bool wasMulti = _activePointers.length >= 2;
                               _activePointers.remove(event.pointer);
+                              _pointerPositions.remove(event.pointer);
+                              _lastPinchDist = null;
                               final bool isMulti = _activePointers.length >= 2;
                               if (isMulti != wasMulti) {
                                 setState(() {});
@@ -1715,6 +1866,8 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                             onPointerCancel: (PointerCancelEvent event) {
                               final bool wasMulti = _activePointers.length >= 2;
                               _activePointers.remove(event.pointer);
+                              _pointerPositions.remove(event.pointer);
+                              _lastPinchDist = null;
                               final bool isMulti = _activePointers.length >= 2;
                               if (isMulti != wasMulti) {
                                 setState(() {});
@@ -1722,9 +1875,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                             },
                             child: InteractiveViewer(
                               transformationController: _transformCtrl,
-                              panEnabled:
-                                  !_moveMode || _activePointers.length >= 2,
-                              scaleEnabled: true,
+                              panEnabled: !_moveMode ||
+                                  (_activePointers.length >= 2 &&
+                                      !_hasSelectedScalableItem),
+                              scaleEnabled: !_hasSelectedScalableItem,
                               minScale: 0.6,
                               maxScale: 3.5,
                               boundaryMargin: const EdgeInsets.all(80),
@@ -1858,10 +2012,26 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                                         : Icons.pan_tool_outlined,
                                     label: _moveMode ? 'Move' : 'Pan',
                                     active: _moveMode,
-                                    onTap: () => setState(
-                                      () => _moveMode = !_moveMode,
-                                    ),
+                                    onTap: () => setState(() {
+                                      _moveMode = !_moveMode;
+                                      if (!_moveMode) {
+                                        _selectedLayerIndex = null;
+                                        _selectedCustomBoxId = null;
+                                        _selectedCustomPhotoId = null;
+                                        _selectedOrderLinkType = null;
+                                        _lastPinchDist = null;
+                                      }
+                                    }),
                                   ),
+                                  if (_hasSelectedScalableItem) ...<Widget>[
+                                    const SizedBox(width: 4),
+                                    _StageToolChip(
+                                      icon: Icons.check_rounded,
+                                      label: 'Done',
+                                      active: false,
+                                      onTap: _clearSelection,
+                                    ),
+                                  ],
                                   const SizedBox(width: 4),
                                   _StageIconBtn(
                                     icon: Icons.zoom_out,
@@ -1933,34 +2103,10 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
                             padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.sm,
                             ),
-                            child: SegmentedButton<int>(
-                              showSelectedIcon: false,
-                              segments: const <ButtonSegment<int>>[
-                                ButtonSegment<int>(
-                                  value: 0,
-                                  icon: Icon(Icons.text_fields, size: 17),
-                                  label: Text('Text'),
-                                ),
-                                ButtonSegment<int>(
-                                  value: 1,
-                                  icon: Icon(Icons.palette_outlined, size: 17),
-                                  label: Text('Color'),
-                                ),
-                                ButtonSegment<int>(
-                                  value: 2,
-                                  icon: Icon(Icons.photo_outlined, size: 17),
-                                  label: Text('Photo'),
-                                ),
-                                ButtonSegment<int>(
-                                  value: 3,
-                                  icon: Icon(Icons.link, size: 17),
-                                  label: Text('Links'),
-                                ),
-                              ],
-                              selected: <int>{_activeTool},
-                              onSelectionChanged: (Set<int> s) {
-                                setState(() => _activeTool = s.first);
-                              },
+                            child: _EditorToolBar(
+                              activeIndex: _activeTool,
+                              onSelect: (int idx) =>
+                                  setState(() => _activeTool = idx),
                             ),
                           ),
                           const Divider(height: 14),
@@ -2360,6 +2506,81 @@ class _TextToolPanel extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _EditorToolBar extends StatelessWidget {
+  const _EditorToolBar({
+    required this.activeIndex,
+    required this.onSelect,
+  });
+
+  final int activeIndex;
+  final ValueChanged<int> onSelect;
+
+  static const List<(int, IconData, String)> _items =
+      <(int, IconData, String)>[
+    (0, Icons.text_fields, 'Text'),
+    (1, Icons.palette_outlined, 'Color'),
+    (2, Icons.photo_outlined, 'Photo'),
+    (3, Icons.link, 'Links'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppTheme.surfaceSubtle,
+        borderRadius: BorderRadius.circular(AppRadii.control + 2),
+        border: Border.all(color: AppTheme.borderSubtle),
+      ),
+      child: Row(
+        children: _items.map(((int, IconData, String) item) {
+          final bool active = item.$1 == activeIndex;
+          return Expanded(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppRadii.control),
+              onTap: () => onSelect(item.$1),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                decoration: BoxDecoration(
+                  color: active ? AppTheme.brandBlueSoft : Colors.transparent,
+                  borderRadius: BorderRadius.circular(AppRadii.control),
+                  border: active
+                      ? Border.all(color: AppTheme.brandBlueBorder)
+                      : null,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(
+                      item.$2,
+                      size: 18,
+                      color: active ? AppTheme.brandBlue : AppTheme.inkMuted,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item.$3,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.visible,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                        color: active
+                            ? AppTheme.brandBlueDeep
+                            : AppTheme.inkSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }).toList(growable: false),
+      ),
     );
   }
 }
@@ -3286,7 +3507,7 @@ class _ExportBottomSheet extends StatefulWidget {
 }
 
 class _ExportBottomSheetState extends State<_ExportBottomSheet> {
-  int _mode = 1; // 0 = Print 300 DPI, 1 = Mockup Flat-Lay
+  late int _mode; // 0 = Print 300 DPI / Clickable PDF, 1 = Mockup Flat-Lay
   MockupLayout _layout = MockupLayout.stackedPair;
   MockupBackdrop _backdrop = MockupBackdrop.studioPaper;
   ui.Image? _watermarkIcon;
@@ -3294,6 +3515,9 @@ class _ExportBottomSheetState extends State<_ExportBottomSheet> {
   @override
   void initState() {
     super.initState();
+    // Default to Print/PDF whenever order links are present so users immediately
+    // see the clickable PDF export (PNG/Mockup images are static).
+    _mode = widget.orderLinkBar.isNotEmpty ? 0 : 1;
     if (widget.applyWatermark) {
       _loadPreviewWatermark();
     }
@@ -3363,13 +3587,21 @@ class _ExportBottomSheetState extends State<_ExportBottomSheet> {
               segments: const <ButtonSegment<int>>[
                 ButtonSegment<int>(
                   value: 0,
-                  icon: Icon(Icons.print_outlined, size: 18),
-                  label: Text('Print (300 DPI)'),
+                  icon: Icon(Icons.crop_free_rounded, size: 18),
+                  label: Text(
+                    'Full / PDF',
+                    maxLines: 1,
+                    softWrap: false,
+                  ),
                 ),
                 ButtonSegment<int>(
                   value: 1,
                   icon: Icon(Icons.layers_outlined, size: 18),
-                  label: Text('Mockup Flat-Lay'),
+                  label: Text(
+                    'Mockup',
+                    maxLines: 1,
+                    softWrap: false,
+                  ),
                 ),
               ],
               selected: <int>{_mode},
@@ -3379,23 +3611,91 @@ class _ExportBottomSheetState extends State<_ExportBottomSheet> {
             ),
             const SizedBox(height: AppSpacing.lg),
             if (_mode == 0) ...<Widget>[
-              Text(
-                'Exact trim + bleed dimensions. Export as PDF to keep bottom Swiggy / Zomato / Website buttons clickable.',
-                style: theme.textTheme.bodySmall,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              ElevatedButton.icon(
-                onPressed: () => widget.onExportPrint(ExportFormat.png),
-                icon: const Icon(Icons.image_outlined),
-                label: const Text('Export 300 DPI PNG'),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              OutlinedButton.icon(
-                onPressed: () => widget.onExportPrint(ExportFormat.pdf),
-                icon: const Icon(Icons.picture_as_pdf_outlined),
-                label: const Text('Export Print PDF (300 DPI raster)'),
-              ),
+              if (widget.orderLinkBar.isNotEmpty)
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.sm + 2),
+                  margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: AppTheme.brandBlueSoft,
+                    borderRadius: BorderRadius.circular(AppRadii.control),
+                    border: Border.all(color: AppTheme.brandBlueBorder),
+                  ),
+                  child: const Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.link_rounded,
+                        size: 17,
+                        color: AppTheme.brandBlue,
+                      ),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Export as PDF to keep Swiggy / Zomato / Website buttons clickable. PNG images are static.',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.brandBlueDeep,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Text(
+                  'Exact trim + bleed dimensions for WhatsApp or print shops.',
+                  style: theme.textTheme.bodySmall,
+                ),
+              const SizedBox(height: AppSpacing.xs),
+              if (widget.orderLinkBar.isNotEmpty) ...<Widget>[
+                ElevatedButton.icon(
+                  onPressed: () => widget.onExportPrint(ExportFormat.pdf),
+                  icon: const Icon(Icons.picture_as_pdf_outlined),
+                  label: const Text('Export Clickable PDF (Links Work)'),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                OutlinedButton.icon(
+                  onPressed: () => widget.onExportPrint(ExportFormat.fullScreen),
+                  icon: const Icon(Icons.fullscreen_rounded),
+                  label: const Text('Full Screen PNG (No Background)'),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                OutlinedButton.icon(
+                  onPressed: () => widget.onExportPrint(ExportFormat.png),
+                  icon: const Icon(Icons.print_outlined),
+                  label: const Text('Print 300 DPI PNG (With Bleed)'),
+                ),
+              ] else ...<Widget>[
+                ElevatedButton.icon(
+                  onPressed: () => widget.onExportPrint(ExportFormat.fullScreen),
+                  icon: const Icon(Icons.fullscreen_rounded),
+                  label: const Text('Full Screen PNG (No Background)'),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                OutlinedButton.icon(
+                  onPressed: () => widget.onExportPrint(ExportFormat.png),
+                  icon: const Icon(Icons.image_outlined),
+                  label: const Text('Export 300 DPI PNG (With Bleed)'),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                OutlinedButton.icon(
+                  onPressed: () => widget.onExportPrint(ExportFormat.pdf),
+                  icon: const Icon(Icons.picture_as_pdf_outlined),
+                  label: const Text('Export Print PDF (300 DPI raster)'),
+                ),
+              ],
             ] else ...<Widget>[
+              if (widget.orderLinkBar.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Text(
+                    'Note: Mockup exports as a static PNG image (buttons are not clickable). Use Print → Clickable PDF for live links.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: const Color(0xFF92400E),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadii.control + 4),
                 child: AspectRatio(
