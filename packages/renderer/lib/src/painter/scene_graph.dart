@@ -321,11 +321,11 @@ class SceneBuilder {
           if (safeText.isEmpty) {
             continue;
           }
-          // Template font bounds are authored at 300 DPI reference. Scale them
-          // proportionally on millimeter templates so live preview (120 DPI),
-          // mockup (240 DPI), and print export (300 DPI) match identically.
+          // Scale font bounds relative to the 120 DPI live-editor reference so
+          // exported 300 DPI prints, 240 DPI mockups, and 96 DPI previews keep
+          // the exact bold proportions and spacing seen while editing.
           final double fontScale =
-              schema.size.unit == CanvasUnit.mm ? (dpi / 300.0) : 1.0;
+              schema.size.unit == CanvasUnit.mm ? (dpi / 120.0) : 1.0;
           final FittedTextResult fit = LayoutEngine.fitText(
             text: safeText,
             font: layer.font,
