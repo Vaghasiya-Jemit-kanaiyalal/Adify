@@ -107,6 +107,35 @@ void main() {
   });
 
   group('SceneBuilder EN/HI/GU & autoFit bounds', () {
+    test('mm templates preserve exact proportional font size across 120 DPI preview and 300 DPI export', () {
+      final TemplateSchema schema = TemplateValidator.parseJson(
+        jsonEncode(_baseValidTemplate()),
+      );
+      final _FakeTextMeasurer measurer = _FakeTextMeasurer();
+      final TemplateBindings bindings = const TemplateBindings(
+        texts: <String, String>{'business.name': 'Spice Bite'},
+      );
+      final RenderScene preview = SceneBuilder.build(
+        schema: schema,
+        bindings: bindings,
+        measurer: measurer,
+        dpi: 120,
+      );
+      final RenderScene export = SceneBuilder.build(
+        schema: schema,
+        bindings: bindings,
+        measurer: measurer,
+        dpi: 300,
+      );
+      final DrawTextCommand pText =
+          preview.commands.whereType<DrawTextCommand>().single;
+      final DrawTextCommand eText =
+          export.commands.whereType<DrawTextCommand>().single;
+      final double previewRatio = pText.fontSize / preview.pixelSize.width;
+      final double exportRatio = eText.fontSize / export.pixelSize.width;
+      expect((previewRatio - exportRatio).abs(), lessThan(0.002));
+    });
+
     test('renders long English, Hindi, and Gujarati names with bounded iterations', () {
       final TemplateSchema schema = TemplateValidator.parseJson(
         jsonEncode(_baseValidTemplate()),

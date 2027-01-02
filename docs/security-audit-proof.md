@@ -40,3 +40,16 @@ Date: 31 December 2026 | Scope: Original DukaanKit System Design v1 -> Hardened 
 ## Explicitly Accepted MVP Trade-Offs
 - **Client-side watermark bypass (S-A1)**: A reverse-engineered/modified APK can bypass local watermark drawing because rendering runs on-device for zero cost & offline support. Mitigated by gating premium template schema access server-side and keeping billing server-authoritative. Revisit server-side watermarking only if abuse impacts revenue.
 - **Raster text inside PDF (S-A2)**: Non-vector text in MVP PDFs is accepted to guarantee accurate Hindi and Gujarati HarfBuzz shaping. Printer proof required before claiming print perfection.
+
+## Live Security & Privacy Audit (2027-01-02)
+- **Git & Secrets**: `gitleaks detect` across 15 commits reported `0` leaks. `android/upload-keystore.jks`, `android/key.properties`, `run_dev.local.bat`, `build_release.local.bat`, and `supabase/.temp/` verified gitignored.
+- **Client Code**: Zero `sb_secret_`, `service_role`, bot tokens, Resend keys, or plain `http://` network calls in `lib/`.
+- **Live Supabase Database (`suytullmxadtxgxipyyu`)**:
+  - RLS enabled (`relrowsecurity = true`) on all **16/16** `public` tables (`relforcerowsecurity = true` on 15/16; `feedback_submissions` hardened in migration `0006_harden_grants_and_rls.sql`).
+  - **Live negative test**: `GET /rest/v1/feedback_submissions?select=*` using the public `sb_publishable_` key returned **`HTTP 401 Unauthorized` (`42501 permission denied for table feedback_submissions`)**.
+  - **Finding & Fix prepared**: `anon` and `authenticated` carried unnecessary `TRUNCATE`, `REFERENCES`, `TRIGGER` grants on `public` tables (`relacl`), and `feedback_submissions` did not have `FORCE ROW LEVEL SECURITY`. Added additive migration `supabase/migrations/0006_harden_grants_and_rls.sql` to revoke those privileges and force RLS (pending `supabase db push --remote`).
+- **Android Device Privacy**: `allowBackup="false"`, `fullBackupContent="false"`, `usesCleartextTraffic="false"`, `data_extraction_rules.xml` blocks cloud backup & device-to-device transfer, `FileProvider` `exported="false"` scoped to `cache/exports/`.
+- **Remaining Pre-Scale Notes**:
+  - Unauthenticated guests can submit to `submit-feedback` (required for guest feedback/Pro interest); add edge/WAF rate limiting if bot spam appears.
+  - `supabase test db` (pgTAP) remains unrun locally (no Docker Postgres).
+  - OTP cloud login (`Coming soon`) and Razorpay/Play Billing are not live yet; verify exact least-privilege `authenticated` grants before enabling cloud sync.

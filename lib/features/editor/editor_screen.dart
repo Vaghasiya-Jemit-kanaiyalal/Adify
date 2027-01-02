@@ -231,7 +231,8 @@ class EditorScreen extends ConsumerStatefulWidget {
   ConsumerState<EditorScreen> createState() => _EditorScreenState();
 }
 
-class _EditorScreenState extends ConsumerState<EditorScreen> {
+class _EditorScreenState extends ConsumerState<EditorScreen>
+    with WidgetsBindingObserver {
   static const List<ColorPalette> _palettePresets = <ColorPalette>[
     ColorPalette(
       primary: '#B91C1C',
@@ -279,6 +280,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   String _activePhotoBind = 'photo';
   EditorSnapshot? _savedSnapshot;
   bool _allowPop = false;
+  bool _leaveDialogOpen = false;
+  bool _leftAppWithUnsaved = false;
+  bool _pickingPhoto = false;
   String? _designId;
   int _revision = 0;
   int _activeTool = 0; // 0 = Text, 1 = Colors, 2 = Photo, 3 = Links
@@ -933,7 +937,31 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      if (!_pickingPhoto && _hasUnsavedChanges) {
+        _leftAppWithUnsaved = true;
+      }
+    } else if (state == AppLifecycleState.resumed) {
+      if (_leftAppWithUnsaved && mounted && _hasUnsavedChanges) {
+        _leftAppWithUnsaved = false;
+        Future<void>.microtask(_confirmLeaveEditor);
+      } else {
+        _leftAppWithUnsaved = false;
+      }
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _transformCtrl.dispose();
     for (final ui.Image img in _photoArchive.values) {
       img.dispose();
@@ -1184,12 +1212,18 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       return;
     }
     final String targetBind = bind ?? _activePhotoBind;
-    final XFile? file = await _picker.pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 2048,
-      maxHeight: 2048,
-      imageQuality: 90,
-    );
+    final XFile? file;
+    _pickingPhoto = true;
+    try {
+      file = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 2048,
+        maxHeight: 2048,
+        imageQuality: 90,
+      );
+    } finally {
+      _pickingPhoto = false;
+    }
     if (file == null) {
       return;
     }
@@ -1288,6 +1322,9 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
   }
 
   Future<void> _confirmLeaveEditor() async {
+    if (_leaveDialogOpen) {
+      return;
+    }
     if (!_hasUnsavedChanges) {
       setState(() => _allowPop = true);
       if (mounted) {
@@ -1295,32 +1332,39 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       }
       return;
     }
-    final String? choice = await showDialog<String>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('Unsaved changes'),
-        content: const Text(
-          'Do you want to save your design before leaving?',
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop('stay'),
-            child: const Text('Keep editing'),
+    _leaveDialogOpen = true;
+    final String? choice;
+    try {
+      choice = await showDialog<String>(
+        context: context,
+        barrierDismissible: true,
+        builder: (BuildContext ctx) => AlertDialog(
+          title: const Text('Unsaved changes'),
+          content: const Text(
+            'Do you want to save your design before leaving?',
           ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop('discard'),
-            child: const Text(
-              'Discard',
-              style: TextStyle(color: AppTheme.danger),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop('continue'),
+              child: const Text('Continue'),
             ),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(ctx).pop('save'),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop('discard'),
+              child: const Text(
+                'Discard',
+                style: TextStyle(color: AppTheme.danger),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(ctx).pop('save'),
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      _leaveDialogOpen = false;
+    }
     if (!mounted) {
       return;
     }
@@ -1334,6 +1378,7 @@ class _EditorScreenState extends ConsumerState<EditorScreen> {
       setState(() => _allowPop = true);
       Navigator.of(context).pop();
     }
+    // Null (outside tap / system back) or 'continue' cancels leaving.
   }
 
   Future<bool> _save() async {

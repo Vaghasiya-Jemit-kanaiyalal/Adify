@@ -321,14 +321,19 @@ class SceneBuilder {
           if (safeText.isEmpty) {
             continue;
           }
+          // Template font bounds are authored at 300 DPI reference. Scale them
+          // proportionally on millimeter templates so live preview (120 DPI),
+          // mockup (240 DPI), and print export (300 DPI) match identically.
+          final double fontScale =
+              schema.size.unit == CanvasUnit.mm ? (dpi / 300.0) : 1.0;
           final FittedTextResult fit = LayoutEngine.fitText(
             text: safeText,
             font: layer.font,
             bounds: bounds,
             maxLines: layer.maxLines,
             autoFit: layer.autoFit,
-            minFontSize: layer.minFontSize,
-            maxFontSize: layer.maxFontSize,
+            minFontSize: layer.minFontSize * fontScale,
+            maxFontSize: layer.maxFontSize * fontScale,
             measurer: measurer,
           );
           commands.add(

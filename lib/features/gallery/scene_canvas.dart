@@ -506,7 +506,7 @@ Rect computeOrderLinkRect(
 ) {
   final int count = config.links.length;
   final double defaultBarH =
-      (size.height * config.size.barHeightFrac).clamp(18.0, 260.0);
+      (size.height * config.size.barHeightFrac).clamp(12.0, size.height * 0.40);
   final double defaultBtnH = defaultBarH * 0.84;
   final double barW = size.width * 0.92;
   final double gap = barW * 0.03;
@@ -519,10 +519,10 @@ Rect computeOrderLinkRect(
 
   final OrderLink link = config.links[index];
   final double w = link.wFrac != null && link.wFrac!.isFinite
-      ? (link.wFrac! * size.width).clamp(36.0, size.width)
+      ? (link.wFrac! * size.width).clamp(size.width * 0.08, size.width)
       : defaultBtnW;
   final double h = link.hFrac != null && link.hFrac!.isFinite
-      ? (link.hFrac! * size.height).clamp(16.0, size.height * 0.45)
+      ? (link.hFrac! * size.height).clamp(size.height * 0.03, size.height * 0.45)
       : defaultBtnH;
   final double left = link.xFrac != null && link.xFrac!.isFinite
       ? (link.xFrac! * size.width).clamp(0.0, (size.width - w).clamp(0.0, size.width))
@@ -570,7 +570,7 @@ void paintOrderLinksBar(
     final OrderLink link = links[i];
     final Rect slotRect = computeOrderLinkRect(size, config, i);
     final double fontSize =
-        (slotRect.height * config.size.fontFactor).clamp(7.0, 64.0);
+        (slotRect.height * config.size.fontFactor).clamp(4.0, 400.0);
     final Color accentColor = _resolveOrderLinkColor(link, config, palette);
     final String accentHex =
         '#${(accentColor.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
@@ -593,7 +593,7 @@ void paintOrderLinksBar(
       final double radius = switch (config.shape) {
         OrderLinkShape.pill => slotRect.height / 2,
         OrderLinkShape.rounded => slotRect.height * 0.24,
-        OrderLinkShape.square => (slotRect.height * 0.08).clamp(2.0, 6.0),
+        OrderLinkShape.square => (slotRect.height * 0.08).clamp(1.0, 32.0),
         OrderLinkShape.oval => slotRect.height / 2,
       };
       final RRect shapeRect = RRect.fromRectAndRadius(
@@ -621,6 +621,11 @@ void paintOrderLinksBar(
       text: TextSpan(
         text: '${link.displayLabel} →',
         style: TextStyle(
+          fontFamily: 'NotoSans',
+          fontFamilyFallback: const <String>[
+            'NotoSansDevanagari',
+            'NotoSansGujarati',
+          ],
           color: textColor,
           fontSize: fontSize,
           fontWeight: FontWeight.w700,
@@ -634,7 +639,7 @@ void paintOrderLinksBar(
       maxLines: 1,
       ellipsis: '…',
       textDirection: TextDirection.ltr,
-    )..layout(maxWidth: (slotRect.width - 8).clamp(8.0, size.width));
+    )..layout(maxWidth: (slotRect.width * 0.92).clamp(8.0, size.width));
     tp.paint(
       canvas,
       Offset(
@@ -713,7 +718,7 @@ void paintCustomPhotoBoxes(
         Paint()
           ..color = _parseColor(box.borderColorHex)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = (box.borderWidthFrac * rect.shortestSide).clamp(0.8, 40.0),
+          ..strokeWidth = (box.borderWidthFrac * rect.shortestSide).clamp(0.8, 120.0),
       );
     }
   }
@@ -733,7 +738,7 @@ void paintCustomTextBoxes(
     if (box.text.trim().isEmpty) {
       continue;
     }
-    final double fontSize = (box.fontSizeFrac * minSide).clamp(6.0, 220.0);
+    final double fontSize = (box.fontSizeFrac * minSide).clamp(2.0, 1200.0);
     final TextPainter tp = TextPainter(
       text: TextSpan(
         text: box.text,
